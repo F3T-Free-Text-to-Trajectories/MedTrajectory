@@ -57,7 +57,8 @@ docker node update --label-add medtraj.data=true <node-name>
 cp deploy/stack.env.example deploy/stack.env
 #    edit DOCKERHUB_NAMESPACE (your Docker Hub user/org) and MEDTRAJ_VERSION (e.g. latest or 0.1.0)
 
-# 3. Log in so the private images can be pulled; --with-registry-auth passes this to the nodes
+# 3. Log in (recommended): the images are public, but authenticated pulls get a higher Docker Hub
+#    rate limit (100/hour instead of 10/hour per IP). --with-registry-auth passes this to the nodes.
 docker login
 
 # 4. Create secrets and deploy

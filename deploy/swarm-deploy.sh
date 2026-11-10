@@ -4,7 +4,8 @@
 #   ./deploy/swarm-deploy.sh             create missing secrets, then deploy/update the stack
 #   ./deploy/swarm-deploy.sh secrets     only create missing secrets
 #
-# Run on a swarm manager after `docker login` (the images are private on Docker Hub).
+# Run on a swarm manager. `docker login` first is recommended: the images are public, but
+# authenticated pulls get a higher Docker Hub rate limit.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
