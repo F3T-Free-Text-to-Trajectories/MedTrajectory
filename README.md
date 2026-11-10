@@ -39,6 +39,9 @@ creates the project **"Demo: synthetic psychosis cohort"** and loads the synthet
 `analyst` and `viewer`, with password `MEDTRAJ_DEMO_USER_PASSWORD`, so you can see how each role is restricted.
 Extraction of the demo notes takes about a minute; progress is shown on *Data & pipeline*.
 
+To deploy on a **Docker Swarm** using the images CI publishes to Docker Hub, see
+[docs/DEPLOY-SWARM.md](docs/DEPLOY-SWARM.md) (`docker-stack.yml`, `deploy/swarm-deploy.sh`).
+
 Optional profiles:
 
 ```bash
@@ -203,6 +206,8 @@ All endpoints are under `/api` and require a bearer token except `POST /api/auth
 | `GET/POST/PUT /admin/users` | admin |
 
 ## Information governance notes
+* Passwords and tokens can be supplied as files in `/run/secrets` (Docker or Swarm secrets) instead of environment
+  variables. The Swarm deployment does this by default.
 * Intended for **de-identified** data inside a trusted research environment, such as CRIS within SLaM's
   secure infrastructure. With the bundled Ollama, no text leaves the environment.
 * The Compose file disables the OpenSearch security plugin for local development. For real data:

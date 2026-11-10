@@ -1,0 +1,219 @@
+# MedTrajectory: Docker Swarm stack.
+#
+# Deploy with ./deploy/swarm-deploy.sh (creates the secrets, then runs docker stack deploy).
+# See docs/DEPLOY-SWARM.md for the full guide.
+#
+# Settings come from deploy/stack.env (non-secret) and Docker secrets (passwords and tokens).
+# Images are pulled from Docker Hub: ${DOCKERHUB_NAMESPACE}/medtraj-*:${MEDTRAJ_VERSION}.
+
+version: "3.9"
+
+x-app-update: &app-update
+  update_config:
+    parallelism: 1
+    order: start-first
+    failure_action: rollback
+    monitor: 60s
+  rollback_config:
+    parallelism: 1
+    order: stop-first
+  restart_policy:
+    condition: any
+    delay: 10s
+
+x-data-node: &data-node
+  placement:
+    constraints:
+      - node.labels.medtraj.data == true
+  restart_policy:
+    condition: any
+    delay: 10s
+
+services:
+  # ------------------------------------------------------------------ data services (pinned to the data node)
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    environment:
+      - discovery.type=single-node
+      - OPENSEARCH_JAVA_OPTS=-Xms${OPENSEARCH_HEAP:-1g} -Xmx${OPENSEARCH_HEAP:-1g}
+      # Inside the private overlay network only. See the guide before using real patient data.
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    deploy:
+      <<: *data-node
+      resources:
+        limits: { memory: 3G }
+
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    deploy:
+      <<: *data-node
+      resources:
+        limits: { memory: 1G }
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medtraj
+      POSTGRES_USER: medtraj
+      POSTGRES_PASSWORD_FILE: /run/secrets/DB_PASSWORD
+    secrets:
+      - source: medtraj_db_password
+        target: DB_PASSWORD
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medtraj -d medtraj"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    deploy:
+      <<: *data-node
+      resources:
+        limits: { memory: 512M }
+
+  # ------------------------------------------------------------------ application services
+  api-service:
+    image: ${DOCKERHUB_NAMESPACE:?set DOCKERHUB_NAMESPACE in deploy/stack.env}/medtraj-api-service:${MEDTRAJ_VERSION:-latest}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/medtraj
+      DB_USERNAME: medtraj
+      OPENSEARCH_URL: http://opensearch:9200
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      MEDTRAJ_ADMIN_USERNAME: ${MEDTRAJ_ADMIN_USERNAME:-admin}
+      MEDTRAJ_DEMO_ENABLED: ${MEDTRAJ_DEMO_ENABLED:-false}
+      JAVA_OPTS: -XX:MaxRAMPercentage=75
+    # Passwords and tokens are read from /run/secrets/<NAME> (Spring configtree import).
+    secrets:
+      - source: medtraj_db_password
+        target: DB_PASSWORD
+      - source: medtraj_jwt_secret
+        target: MEDTRAJ_JWT_SECRET
+      - source: medtraj_service_token
+        target: MEDTRAJ_SERVICE_TOKEN
+      - source: medtraj_admin_password
+        target: MEDTRAJ_ADMIN_PASSWORD
+      - source: medtraj_demo_user_password
+        target: MEDTRAJ_DEMO_USER_PASSWORD
+    networks: [backend, frontend]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+    deploy:
+      <<: *app-update
+      # Keep a single replica: first-start bootstrap and the analytics cache assume one API instance.
+      replicas: 1
+      resources:
+        limits: { memory: 1536M }
+
+  extraction-service:
+    image: ${DOCKERHUB_NAMESPACE}/medtraj-extraction-service:${MEDTRAJ_VERSION:-latest}
+    environment:
+      OPENSEARCH_URL: http://opensearch:9200
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      API_BASE_URL: http://api-service:8080
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
+      EXTRACTION_CONCURRENCY: ${EXTRACTION_CONCURRENCY:-3}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
+      JAVA_OPTS: -XX:MaxRAMPercentage=75
+    secrets:
+      - source: medtraj_service_token
+        target: MEDTRAJ_SERVICE_TOKEN
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8081 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+    deploy:
+      <<: *app-update
+      # Scales horizontally; Kafka spreads notes across replicas (up to 6, the partition count).
+      replicas: ${EXTRACTION_REPLICAS:-2}
+      resources:
+        limits: { memory: 1G }
+
+  frontend:
+    image: ${DOCKERHUB_NAMESPACE}/medtraj-frontend:${MEDTRAJ_VERSION:-latest}
+    ports:
+      - target: 80
+        published: ${HTTP_PORT:-8088}
+        protocol: tcp
+        mode: ingress
+    networks: [frontend]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      <<: *app-update
+      replicas: ${FRONTEND_REPLICAS:-2}
+      resources:
+        limits: { memory: 128M }
+
+networks:
+  # Databases, Kafka and service-to-service traffic (including /internal) stay on this network.
+  backend:
+    driver: overlay
+    driver_opts:
+      encrypted: "true"
+  # Only the frontend (nginx) and the API share this network.
+  frontend:
+    driver: overlay
+
+volumes:
+  opensearch-data:
+  kafka-data:
+  postgres-data:
+
+# Created once by deploy/swarm-deploy.sh (or by hand with `docker secret create`).
+secrets:
+  medtraj_db_password:
+    external: true
+  medtraj_jwt_secret:
+    external: true
+  medtraj_service_token:
+    external: true
+  medtraj_admin_password:
+    external: true
+  medtraj_demo_user_password:
+    external: true

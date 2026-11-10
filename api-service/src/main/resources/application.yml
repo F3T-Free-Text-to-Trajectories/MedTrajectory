@@ -4,6 +4,10 @@ server:
   shutdown: graceful
 
 spring:
+  config:
+    # Docker / Swarm secrets: a file /run/secrets/MEDTRAJ_JWT_SECRET becomes the property MEDTRAJ_JWT_SECRET,
+    # which the ${...} placeholders below resolve exactly like an environment variable.
+    import: "optional:configtree:${MEDTRAJ_SECRETS_DIR:/run/secrets}/"
   application:
     name: api-service
   datasource:

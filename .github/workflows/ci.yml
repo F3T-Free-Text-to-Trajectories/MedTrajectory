@@ -53,9 +53,19 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  stack-file:
+    name: Validate Swarm stack file
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose config (schema and interpolation)
+        run: |
+          set -a; . deploy/stack.env.example; set +a
+          docker compose -f docker-stack.yml config -q
+
   images:
     name: Docker image (${{ matrix.image }})
-    needs: [backend, frontend]
+    needs: [backend, frontend, stack-file]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true

@@ -1,0 +1,9 @@
+target/
+node_modules/
+frontend/dist/
+.env
+.idea/
+*.iml
+.vscode/
+.DS_Store
+deploy/stack.env
