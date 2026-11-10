@@ -1,0 +1,46 @@
+server:
+  port: 8081
+  shutdown: graceful
+
+spring:
+  application:
+    name: extraction-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      max-poll-records: 50
+      properties:
+        # LLM calls can be slow; allow plenty of time between polls
+        max.poll.interval.ms: 900000
+    producer:
+      acks: all
+
+medtraj:
+  opensearch:
+    url: ${OPENSEARCH_URL:http://localhost:9200}
+    username: ${OPENSEARCH_USERNAME:}
+    password: ${OPENSEARCH_PASSWORD:}
+    index-prefix: ${OPENSEARCH_INDEX_PREFIX:medtraj}
+  extraction:
+    mode: ${EXTRACTION_MODE:RULES}
+    concurrency: ${EXTRACTION_CONCURRENCY:3}
+    api-base-url: ${API_BASE_URL:http://localhost:8080}
+    service-token: ${MEDTRAJ_SERVICE_TOKEN:}
+    llm:
+      base-url: ${LLM_BASE_URL:http://localhost:11434/v1}
+      model: ${LLM_MODEL:llama3.1:8b}
+      api-key: ${LLM_API_KEY:}
+      timeout: ${LLM_TIMEOUT:120s}
+      max-chars: ${LLM_MAX_CHARS:6000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    uk.ac.kcl.medtraj: INFO
+    org.apache.kafka: WARN

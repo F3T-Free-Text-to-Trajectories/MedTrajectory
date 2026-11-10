@@ -1,0 +1,235 @@
+# MedTrajectory
+
+**From Free Text to Trajectories: a data tool for analysing medication patterns in psychosis care.**
+
+Prototype built for the Wellcome Mental Health Data Prize (application A7MY114, King's College London / NIHR Maudsley BRC).
+MedTrajectory takes structured prescribing records and unstructured clinical notes, extracts the
+in-scope medications from the notes, and turns both into research-ready medication trajectories.
+For each medication it records dose, treatment response, side effects and adherence. From the
+trajectories it derives polypharmacy, treatment failure, treatment-resistance criteria and clozapine timing.
+It is a research and service-analysis tool for population-level questions. **It is not for individual clinical decision-making.**
+
+![Architecture](docs/architecture.svg)
+
+| Component | Technology | Role |
+|---|---|---|
+| `frontend` | React 18 + Vite, served by nginx | Responsive UI: cohort dashboard, patient timelines, documents, uploads, scope, ontology, users |
+| `api-service` | Spring Boot 3.5, Spring Security (JWT), Hibernate/JPA, Lombok | Users, projects and per-project access control, ontology, CSV upload, job tracking, analytics, exports, audit |
+| `extraction-service` | Spring Boot 3.5, Spring Kafka | Kafka worker that extracts medication information from notes (rules, open LLM, or hybrid) |
+| `medtraj-core` | Plain Java 21, no dependencies | Extraction engine and trajectory analytics (episodes, polypharmacy, treatment failure, cohort summaries) |
+| `medtraj-common` | Spring | OpenSearch document store, index mappings, pipeline events |
+| OpenSearch 2.19 | | **Primary store** for notes, extracted mentions and structured medication records |
+| Kafka 3.9 (KRaft) | | Data pipeline: `medtraj.documents.ingested` → workers → `medtraj.pipeline.events` |
+| PostgreSQL 16 | | Users, projects, memberships, ontology, jobs, audit log (via Hibernate) |
+| Ollama (optional) | | Serves an open-weight LLM inside the secure environment |
+
+## Quick start
+
+Requires Docker with Compose v2 and about 4 GB of free memory.
+
+```bash
+cp .env.example .env          # change the secrets
+docker compose up --build     # first build takes a few minutes
+open http://localhost:8088
+```
+
+Sign in as `admin` with the `MEDTRAJ_ADMIN_PASSWORD` from `.env`. With `MEDTRAJ_DEMO_ENABLED=true`, the first start
+creates the project **"Demo: synthetic psychosis cohort"** and loads the synthetic dataset in `sample-data/`
+(80 simulated patients, about 2,000 notes and 2,400 prescription records). It also creates two demo accounts,
+`analyst` and `viewer`, with password `MEDTRAJ_DEMO_USER_PASSWORD`, so you can see how each role is restricted.
+Extraction of the demo notes takes about a minute; progress is shown on *Data & pipeline*.
+
+Optional profiles:
+
+```bash
+docker compose --profile tools up -d   # OpenSearch Dashboards :5601, Kafka UI :8090
+docker compose --profile llm up -d     # Ollama, for LLM or hybrid extraction (see below)
+```
+
+## What it does
+
+### Users, projects and access control
+* Administrators create user accounts and projects. Users see **only the projects they are members of**.
+  Requests for any other project return 404, so a project's existence is not revealed.
+* Project roles:
+  * **Viewer**: small-number-suppressed cohort analytics only.
+  * **Analyst**: adds pseudonymised patient timelines, documents, uploads and CSV exports.
+  * **Owner**: adds members, medication scope and analytic settings.
+* Every OpenSearch document carries its `projectId`, and every query is filtered by it.
+* Logins, uploads, patient-level views, exports and configuration changes are written to an audit log.
+
+### Data upload
+CSV files with flexible header names and UTF-8 or BOM encoding. Dates may be `yyyy-mm-dd`, `dd/mm/yyyy`, ISO timestamps or `04 Mar 2021`.
+
+| File | Required columns | Optional |
+|---|---|---|
+| Clinical notes | `patient_id`, `date`, `text` | `note_type` |
+| Medication records | `patient_id`, `medication` (or `drug`), `date` | `dose` |
+
+Invalid rows are rejected and reported back with their row numbers. Medication strings such as
+`OLANZAPINE 10MG TABLETS` or `Risperdal Consta 37.5mg` are normalised to the ontology, and unmapped
+records are counted.
+
+### Pipeline (Kafka)
+1. **Upload.** Notes are indexed in OpenSearch as `PENDING` and one event per note is published to
+   `medtraj.documents.ingested`. Events are keyed by patient so that each patient's notes stay in order.
+2. **Extract.** Each `extraction-service` instance consumes these events. It fetches the project's
+   in-scope medications (cached by scope version), extracts mentions, stores them in the `medtraj-mentions`
+   index, and reports success or failure on `medtraj.pipeline.events`.
+3. **Track.** The API consumes the pipeline events and updates the job's progress, which the UI polls.
+   Scale out with `EXTRACTION_REPLICAS`. Owners can **re-run extraction** after changing the scope.
+
+### Medication ontology and project scope
+The bundled ontology covers 54 UK psychotropics and related medicines across six classes:
+antipsychotics, antidepressants, mood stabilisers, anxiolytics/hypnotics, anticholinergics and others.
+Each entry has its ATC code and brand and alternative names (e.g. *Zyprexa*, *Xeplion*, *Clopixol*, *Priadel*).
+Administrators can edit it in the UI. Each project selects its **analysis scope** from it, and only
+in-scope medications are extracted and analysed.
+
+### Extraction: what is identified in each note
+For each in-scope medication mention:
+
+* **Dose, frequency and route.**
+* **Action:** start, stop, increase, decrease, continue, or switch from/to.
+* **Certainty:** current, historical, hypothetical/planned, or negated/declined.
+  Only *current* mentions create exposure.
+* **Treatment response:** good, partial, none, or worsening/relapse.
+* **Adherence.**
+* **Discontinuation reason:** adverse effect, inefficacy, non-adherence, or patient choice.
+* **Side effects:** about 30 canonical effects, with negation detection.
+
+Every result keeps character offsets and the evidence sentence, so it can be checked against the source note in the UI.
+
+| `EXTRACTION_MODE` | How it works |
+|---|---|
+| `RULES` (default) | Transparent, deterministic extractor. The lexicons are in `ClinicalLexicons.java` so clinicians and lived-experience advisors can review exactly what is matched. Handles coordinated lists, switch "from/to" phrasing, causal "due to …" links, NegEx-style negation and outcomes reported in the following sentence. |
+| `LLM` | Open-weight model via any OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp). The model returns strict JSON, and every item is grounded back in the text: the drug is normalised to the project scope and the evidence and offsets are located in the note. Items that cannot be grounded are dropped. Falls back to rules on error. |
+| `HYBRID` | Rules for spans and doses; the LLM's reading of context (certainty, action, response, side effects) where they agree on a mention. |
+
+To use the LLM modes with the bundled Ollama:
+
+```bash
+docker compose --profile llm up -d ollama
+docker compose exec ollama ollama pull llama3.1:8b
+# in .env: EXTRACTION_MODE=HYBRID, then
+docker compose up -d extraction-service
+```
+
+### Derived patterns (`medtraj-core/.../analytics`)
+* **Episodes.** Dated observations of the same medication, from notes and prescription records, are merged
+  when they are ≤ `maxGapDays` apart. An explicit stop or switch closes an episode. An episode near the end
+  of follow-up is *ongoing*; otherwise it *lapses* `graceDays` after the last evidence.
+* **Polypharmacy.**
+  * *Antipsychotic*: two or more antipsychotics at once.
+  * *Psychotropic*: at least `psychotropicThreshold` in-scope medications at once.
+  * Overlaps shorter than `polypharmacyMinOverlapDays` count as cross-titration, not polypharmacy.
+* **Treatment failure.** An antipsychotic stopped or switched after documented inadequate response,
+  intolerance, or both. Switches after non-adherence and switches with no documented reason are reported
+  separately and are not counted as failures.
+* **Treatment-resistance criteria.** Inadequate response documented for `minTrialsForTrs` different
+  non-clozapine antipsychotics. The tool then reports **clozapine start, trials before clozapine and
+  clozapine delay** (days from meeting the criteria to starting clozapine), plus patients who meet the
+  criteria but never start clozapine.
+* **Cohort summary.** Medication exposure, documented response by drug, side effects, common switch
+  sequences, first-line agents, trials per patient, antipsychotic combinations and discontinuation reasons.
+  Counts between 1 and `suppressionThreshold − 1` are **suppressed**.
+
+All assumptions are editable per project (*Settings & members*), shown alongside results, and
+used consistently in the exports.
+
+### Visualisation
+* **Patient timeline.** A responsive, zoomable SVG with one lane per medication:
+  * exposure episodes, with distinct markers for stopped, switched, lapsed and ongoing;
+  * note mentions coloured by treatment response;
+  * side-effect markers and prescription ticks;
+  * historical, planned and declined mentions drawn as dashed circles;
+  * a polypharmacy lane with shading, and a treatment-event lane.
+
+  Hover any mark for details and click a note mention to open the highlighted source text.
+  A table view of the episodes appears below the timeline.
+* **Cohort overview.** KPI tiles, exposure and response charts, switch sequences, side effects and the
+  assumptions used.
+
+### Research-ready exports (CSV)
+`episodes`, `patterns`, `polypharmacy`, `patients` (per-patient metrics) and `mentions`.
+The mentions export contains attributes and offsets but no note text.
+
+## Development
+
+```bash
+# Infrastructure only
+docker compose up -d opensearch kafka postgres
+
+# Back end (Java 21, Maven 3.9)
+mvn -B verify                                   # builds all modules and runs the tests
+export MEDTRAJ_JWT_SECRET=$(openssl rand -base64 48) MEDTRAJ_SERVICE_TOKEN=dev MEDTRAJ_ADMIN_PASSWORD=admin12345 \
+       MEDTRAJ_DEMO_ENABLED=true MEDTRAJ_DEMO_USER_PASSWORD=demo12345
+mvn -pl api-service spring-boot:run             # H2 in-memory unless DB_URL is set
+mvn -pl extraction-service spring-boot:run
+
+# Front end (Node 20+)
+cd frontend && npm install && npm run dev       # http://localhost:5173, proxies /api to :8080
+```
+
+Regenerate the synthetic dataset with `python3 tools/generate_synthetic_data.py --patients 80 --seed 42`.
+
+### Repository layout
+```
+medtraj-core/         extraction engine (nlp/) and trajectory analytics (analytics/), with unit tests
+medtraj-common/       OpenSearch client, index mappings, document store, Kafka event records
+api-service/          REST API, security, JPA entities, ingestion, analytics, exports, bootstrap
+extraction-service/   Kafka worker, scope cache, LLM and hybrid extractors
+frontend/             React UI (src/pages, src/components/Timeline.jsx)
+sample-data/          synthetic notes.csv and medications.csv
+tools/                synthetic data generator
+docs/                 design notes and architecture diagram
+```
+
+### API overview
+All endpoints are under `/api` and require a bearer token except `POST /api/auth/login`.
+
+| Endpoint | Role |
+|---|---|
+| `GET /projects`, `GET /projects/{id}` | member |
+| `POST /projects`, `DELETE /projects/{id}` | admin |
+| `GET/PUT /projects/{id}/scope`, `PUT /projects/{id}/settings`, `PUT/DELETE /projects/{id}/members` | owner |
+| `POST /projects/{id}/uploads/notes`, `POST /projects/{id}/uploads/medications`, `GET /projects/{id}/jobs` | analyst |
+| `POST /projects/{id}/reprocess` | owner |
+| `GET /projects/{id}/analytics/cohort`, `GET /projects/{id}/stats` | viewer |
+| `GET /projects/{id}/patients`, `GET /projects/{id}/patients/{pid}/trajectory` | analyst |
+| `GET /projects/{id}/documents?q=&patientId=&status=`, `GET /projects/{id}/documents/{docId}` | analyst |
+| `GET /projects/{id}/export/{episodes,patterns,polypharmacy,patients,mentions}.csv` | analyst |
+| `GET /ontology`; `POST/PUT /ontology` | any user; admin to edit |
+| `GET/POST/PUT /admin/users` | admin |
+
+## Information governance notes
+* Intended for **de-identified** data inside a trusted research environment, such as CRIS within SLaM's
+  secure infrastructure. With the bundled Ollama, no text leaves the environment.
+* The Compose file disables the OpenSearch security plugin for local development. For real data:
+  * enable TLS and authentication on OpenSearch (`OPENSEARCH_USERNAME` / `OPENSEARCH_PASSWORD` are supported) and on Kafka;
+  * keep `/internal/**` on the private network (nginx does not proxy it);
+  * replace every secret in `.env`, set `MEDTRAJ_DEMO_ENABLED=false`, and front the stack with HTTPS.
+* Patient-level views are restricted to analysts and are audited. Cohort outputs are suppressed by default (k = 10).
+* The schema is managed with `ddl-auto=update` for the prototype. Introduce Flyway migrations before production use.
+
+## Status and limitations
+**Tested end to end.** `mvn verify` builds all modules and passes the unit tests: 44 across core, extraction and ingest.
+The two services were then run against real OpenSearch 3.9 and Kafka 3.9 brokers. The checks covered:
+
+* demo bootstrap, and a pipeline run of 1,978 notes with 0 failures;
+* the cohort, trajectory, document and full-text search endpoints, and all five exports;
+* role enforcement (viewer, analyst, owner and non-member);
+* CSV validation and rejection reports;
+* a scope change followed by re-processing, and recalculation after a settings change;
+* the React UI in Chrome, including a browser upload.
+
+This is a prototype for the 9-month Prototyping Phase. The rule-based extractor has been tuned on the
+synthetic data and on the example phrasing in the tests; it **must be validated against annotated CRIS
+notes** before any findings are relied upon, as planned in the evaluation (accuracy and completeness
+relative to source data). Analytics are computed in memory per request (with caching by data version),
+which suits cohorts of tens of thousands of patients. Larger deployments would precompute trajectories
+in the pipeline.
+
+## Licence
+Intended for release under an OSI-approved open-source licence, in line with Wellcome's open access
+policy. Apache-2.0 is declared in `pom.xml`; confirm with KCL before publishing and add the full licence text as `LICENSE`.

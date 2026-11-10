@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "dynamic": false,
+    "properties": {
+      "projectId": {
+        "type": "keyword"
+      },
+      "recordId": {
+        "type": "keyword"
+      },
+      "patientId": {
+        "type": "keyword"
+      },
+      "rawDrug": {
+        "type": "text",
+        "fields": {
+          "raw": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "conceptId": {
+        "type": "keyword"
+      },
+      "conceptName": {
+        "type": "keyword"
+      },
+      "drugClass": {
+        "type": "keyword"
+      },
+      "date": {
+        "type": "date",
+        "format": "strict_date||strict_date_optional_time||epoch_millis"
+      },
+      "dose": {
+        "type": "keyword"
+      },
+      "jobId": {
+        "type": "keyword"
+      },
+      "uploadedAt": {
+        "type": "date",
+        "format": "strict_date||strict_date_optional_time||epoch_millis"
+      }
+    }
+  }
+}

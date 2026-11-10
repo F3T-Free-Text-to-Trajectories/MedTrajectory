@@ -1,0 +1,2384 @@
+patient_id,medication,date
+SYN-0003,AMISULPRIDE 800mg TABLETS,2017-04-02
+SYN-0003,Amisulpride 400mg TABLETS,2017-04-30
+SYN-0003,AMISULPRIDE 200mg orodispersible tablets,2017-05-28
+SYN-0003,AMISULPRIDE 800mg TABLETS,2017-06-25
+SYN-0003,AMISULPRIDE 200mg orodispersible tablets,2017-07-23
+SYN-0003,Amisulpride 800mg tabs,2017-08-20
+SYN-0003,AMISULPRIDE 200mg tabs,2017-09-17
+SYN-0003,AMISULPRIDE 200mg TABLETS,2017-10-15
+SYN-0003,Amisulpride 400mg tablets,2017-11-12
+SYN-0003,AMISULPRIDE 800mg orodispersible tablets,2017-12-10
+SYN-0003,Amisulpride 400mg orodispersible tablets,2018-01-07
+SYN-0003,Amisulpride 200mg tablets,2018-02-04
+SYN-0003,AMISULPRIDE 200mg TABLETS,2018-03-04
+SYN-0003,Amisulpride 200mg TABLETS,2018-04-01
+SYN-0003,Amisulpride 400mg TABLETS,2018-04-29
+SYN-0003,AMISULPRIDE 200mg tabs,2018-05-27
+SYN-0003,AMISULPRIDE 400mg tabs,2018-06-24
+SYN-0003,Amisulpride 200mg orodispersible tablets,2018-07-22
+SYN-0003,AMISULPRIDE 400mg tabs,2018-08-19
+SYN-0003,AMISULPRIDE 400mg orodispersible tablets,2018-10-14
+SYN-0003,AMISULPRIDE 400mg TABLETS,2018-11-11
+SYN-0003,Amisulpride 400mg tablets,2018-12-09
+SYN-0003,AMISULPRIDE 800mg orodispersible tablets,2019-02-03
+SYN-0003,Amisulpride 200mg tablets,2019-03-03
+SYN-0003,Amisulpride 200mg TABLETS,2019-03-31
+SYN-0003,AMISULPRIDE 200mg tablets,2019-04-28
+SYN-0003,Amisulpride 200mg tabs,2019-06-23
+SYN-0003,Amisulpride 800mg TABLETS,2019-07-21
+SYN-0003,Amisulpride 800mg tablets,2019-08-18
+SYN-0003,Amisulpride 400mg orodispersible tablets,2019-09-15
+SYN-0003,Amisulpride 400mg TABLETS,2019-10-13
+SYN-0003,AMISULPRIDE 800mg tabs,2019-11-10
+SYN-0003,AMISULPRIDE 400mg TABLETS,2019-12-08
+SYN-0003,Amisulpride 400mg tablets,2020-01-05
+SYN-0003,Amisulpride 400mg tabs,2020-02-02
+SYN-0003,Amisulpride 800mg tabs,2020-03-01
+SYN-0003,Amisulpride 200mg TABLETS,2020-03-29
+SYN-0003,Amisulpride 400mg TABLETS,2020-04-26
+SYN-0003,Amisulpride 800mg orodispersible tablets,2020-05-24
+SYN-0005,Amisulpride 800mg tablets,2019-01-21
+SYN-0005,Amisulpride 800mg TABLETS,2019-02-18
+SYN-0005,AMISULPRIDE 400mg tabs,2019-03-18
+SYN-0005,Amisulpride 400mg tabs,2019-04-15
+SYN-0005,Amisulpride 200mg TABLETS,2019-05-13
+SYN-0005,Amisulpride 200mg orodispersible tablets,2019-06-10
+SYN-0005,AMISULPRIDE 800mg TABLETS,2019-07-08
+SYN-0005,AMISULPRIDE 400mg TABLETS,2019-08-05
+SYN-0005,AMISULPRIDE 400mg orodispersible tablets,2019-09-02
+SYN-0005,Amisulpride 800mg tabs,2019-10-28
+SYN-0005,Lurasidone 74mg orodispersible tablets,2019-10-30
+SYN-0005,Lurasidone 74mg orodispersible tablets,2019-11-27
+SYN-0005,LURASIDONE 37mg tabs,2019-12-25
+SYN-0005,Lurasidone 37mg TABLETS,2020-01-22
+SYN-0005,Lurasidone 37mg tablets,2020-02-19
+SYN-0005,LURASIDONE 37mg TABLETS,2020-03-18
+SYN-0005,Lurasidone 37mg tabs,2020-04-15
+SYN-0005,Lurasidone 37mg TABLETS,2020-05-13
+SYN-0005,Lurasidone 37mg tablets,2020-06-10
+SYN-0005,LURASIDONE 74mg tabs,2020-07-08
+SYN-0005,Lurasidone 37mg tablets,2020-08-05
+SYN-0005,LURASIDONE 74mg tabs,2020-09-02
+SYN-0005,Lurasidone 37mg orodispersible tablets,2020-10-28
+SYN-0005,Lurasidone 74mg tabs,2020-11-25
+SYN-0005,Lurasidone 37mg tablets,2020-12-23
+SYN-0005,Lurasidone 74mg tabs,2021-02-17
+SYN-0005,Lurasidone 74mg tabs,2021-03-17
+SYN-0005,Lurasidone 74mg orodispersible tablets,2021-04-14
+SYN-0005,LURASIDONE 74mg TABLETS,2021-05-12
+SYN-0005,LURASIDONE 74mg TABLETS,2021-06-09
+SYN-0005,LURASIDONE 74mg TABLETS,2021-07-07
+SYN-0005,Lurasidone 37mg tabs,2021-08-04
+SYN-0005,Lurasidone 74mg tabs,2021-09-01
+SYN-0005,Lurasidone 74mg tablets,2021-09-29
+SYN-0005,Lurasidone 37mg orodispersible tablets,2021-10-27
+SYN-0005,LURASIDONE 37mg TABLETS,2021-11-24
+SYN-0005,LURASIDONE 74mg orodispersible tablets,2021-12-22
+SYN-0005,LURASIDONE 37mg tablets,2022-01-19
+SYN-0005,Lurasidone 37mg tabs,2022-02-16
+SYN-0007,AMISULPRIDE 200mg orodispersible tablets,2016-07-10
+SYN-0007,AMISULPRIDE 800mg orodispersible tablets,2016-08-07
+SYN-0007,AMISULPRIDE 400mg TABLETS,2016-09-04
+SYN-0007,AMISULPRIDE 200mg tabs,2016-10-02
+SYN-0007,AMISULPRIDE 400mg orodispersible tablets,2016-10-30
+SYN-0007,AMISULPRIDE 800mg orodispersible tablets,2016-12-25
+SYN-0007,Amisulpride 200mg tabs,2017-01-22
+SYN-0007,Amisulpride 200mg tabs,2017-02-19
+SYN-0007,AMISULPRIDE 400mg tabs,2017-03-19
+SYN-0007,Amisulpride 400mg tabs,2017-04-16
+SYN-0007,AMISULPRIDE 800mg tablets,2017-05-14
+SYN-0007,Amisulpride 200mg tablets,2017-06-11
+SYN-0007,Amisulpride 200mg tablets,2017-07-09
+SYN-0007,Amisulpride 200mg orodispersible tablets,2017-09-03
+SYN-0007,AMISULPRIDE 200mg tablets,2017-10-01
+SYN-0007,Amisulpride 800mg orodispersible tablets,2017-10-29
+SYN-0007,Amisulpride 400mg tablets,2017-11-26
+SYN-0007,Amisulpride 800mg tablets,2017-12-24
+SYN-0007,AMISULPRIDE 400mg tabs,2018-01-21
+SYN-0007,AMISULPRIDE 200mg orodispersible tablets,2018-02-18
+SYN-0007,AMISULPRIDE 200mg orodispersible tablets,2018-03-18
+SYN-0007,Amisulpride 400mg orodispersible tablets,2018-04-15
+SYN-0007,AMISULPRIDE 200mg tabs,2018-05-13
+SYN-0007,Amisulpride 400mg tablets,2018-06-10
+SYN-0007,AMISULPRIDE 800mg TABLETS,2018-07-08
+SYN-0007,Amisulpride 200mg TABLETS,2018-08-05
+SYN-0007,Amisulpride 200mg orodispersible tablets,2018-09-02
+SYN-0007,Amisulpride 800mg TABLETS,2018-09-30
+SYN-0007,Amisulpride 800mg tablets,2018-10-28
+SYN-0007,Amisulpride 200mg tablets,2018-12-23
+SYN-0007,AMISULPRIDE 200mg orodispersible tablets,2019-01-20
+SYN-0007,AMISULPRIDE 800mg TABLETS,2019-02-17
+SYN-0007,Amisulpride 400mg tabs,2019-03-17
+SYN-0007,Amisulpride 800mg orodispersible tablets,2019-04-14
+SYN-0007,Amisulpride 800mg TABLETS,2019-05-12
+SYN-0007,Amisulpride 400mg tabs,2019-06-09
+SYN-0009,QUETIAPINE 600mg orodispersible tablets,2019-02-23
+SYN-0009,QUETIAPINE 600mg orodispersible tablets,2019-03-23
+SYN-0009,QUETIAPINE 600mg tablets,2019-04-20
+SYN-0009,Quetiapine 400mg tablets,2019-05-18
+SYN-0009,Quetiapine 400mg tablets,2019-06-15
+SYN-0009,QUETIAPINE 200mg TABLETS,2019-07-13
+SYN-0009,QUETIAPINE 600mg tablets,2019-08-10
+SYN-0009,ARIPIPRAZOLE 30mg TABLETS,2019-08-24
+SYN-0009,Aripiprazole 20mg tablets,2019-09-21
+SYN-0009,Aripiprazole 30mg tablets,2019-10-19
+SYN-0009,Aripiprazole 15mg tablets,2019-11-16
+SYN-0009,ARIPIPRAZOLE 20mg tabs,2019-12-14
+SYN-0009,SERTRALINE 100mg tabs,2019-12-23
+SYN-0009,ARIPIPRAZOLE 30mg TABLETS,2020-01-11
+SYN-0009,Sertraline 50mg TABLETS,2020-01-20
+SYN-0009,Aripiprazole 10mg TABLETS,2020-02-08
+SYN-0009,SERTRALINE 50mg tabs,2020-02-17
+SYN-0009,Aripiprazole 30mg tablets,2020-03-07
+SYN-0009,SERTRALINE 100mg TABLETS,2020-03-16
+SYN-0009,ARIPIPRAZOLE 10mg tablets,2020-04-04
+SYN-0009,Sertraline 50mg tablets,2020-04-13
+SYN-0009,ARIPIPRAZOLE 30mg TABLETS,2020-05-02
+SYN-0009,Sertraline 50mg tabs,2020-05-11
+SYN-0009,ARIPIPRAZOLE 30mg orodispersible tablets,2020-05-30
+SYN-0009,Sertraline 100mg tabs,2020-06-08
+SYN-0009,Aripiprazole 15mg orodispersible tablets,2020-06-27
+SYN-0009,Sertraline 100mg orodispersible tablets,2020-07-06
+SYN-0009,ARIPIPRAZOLE 10mg TABLETS,2020-07-25
+SYN-0009,ARIPIPRAZOLE 30mg tablets,2020-08-22
+SYN-0009,ARIPIPRAZOLE 15mg tablets,2020-09-19
+SYN-0009,Aripiprazole 10mg tabs,2020-10-17
+SYN-0009,ARIPIPRAZOLE 20mg orodispersible tablets,2020-11-14
+SYN-0009,Aripiprazole 20mg TABLETS,2020-12-12
+SYN-0009,Aripiprazole 30mg tablets,2021-01-09
+SYN-0009,Aripiprazole 20mg tabs,2021-02-06
+SYN-0009,Aripiprazole 30mg TABLETS,2021-03-06
+SYN-0009,Aripiprazole 10mg TABLETS,2021-04-03
+SYN-0009,Aripiprazole 10mg orodispersible tablets,2021-05-01
+SYN-0009,ARIPIPRAZOLE 30mg orodispersible tablets,2021-05-29
+SYN-0009,ARIPIPRAZOLE 15mg TABLETS,2021-06-26
+SYN-0009,Aripiprazole 30mg orodispersible tablets,2021-07-24
+SYN-0009,ARIPIPRAZOLE 20mg orodispersible tablets,2021-08-21
+SYN-0009,Aripiprazole 15mg tablets,2021-09-18
+SYN-0009,ARIPIPRAZOLE 30mg orodispersible tablets,2021-10-16
+SYN-0009,ARIPIPRAZOLE 15mg tablets,2021-11-13
+SYN-0009,Aripiprazole 30mg tabs,2021-12-11
+SYN-0009,ARIPIPRAZOLE 10mg orodispersible tablets,2022-01-08
+SYN-0009,Aripiprazole 15mg tablets,2022-02-05
+SYN-0009,ARIPIPRAZOLE 20mg tablets,2022-03-05
+SYN-0009,ARIPIPRAZOLE 15mg orodispersible tablets,2022-04-02
+SYN-0009,Aripiprazole 10mg TABLETS,2022-04-30
+SYN-0009,ARIPIPRAZOLE 10mg tabs,2022-05-28
+SYN-0010,QUETIAPINE 200mg TABLETS,2019-08-23
+SYN-0010,Quetiapine 200mg TABLETS,2019-09-20
+SYN-0010,Quetiapine 600mg tablets,2019-10-18
+SYN-0010,Quetiapine 600mg orodispersible tablets,2019-11-15
+SYN-0010,QUETIAPINE 200mg TABLETS,2020-01-10
+SYN-0010,Quetiapine 600mg TABLETS,2020-02-07
+SYN-0010,Risperidone 2mg tabs,2020-02-13
+SYN-0010,RISPERIDONE 6mg TABLETS,2020-03-12
+SYN-0010,Sertraline 50mg tabs,2020-04-04
+SYN-0010,Risperidone 6mg orodispersible tablets,2020-04-09
+SYN-0010,RISPERIDONE 2mg tabs,2020-05-07
+SYN-0010,SERTRALINE 50mg tabs,2020-05-30
+SYN-0010,Risperidone 4mg TABLETS,2020-06-04
+SYN-0010,SERTRALINE 50mg TABLETS,2020-06-27
+SYN-0010,Risperidone 2mg orodispersible tablets,2020-07-02
+SYN-0010,Sertraline 50mg tablets,2020-07-25
+SYN-0010,RISPERIDONE 2mg tablets,2020-07-30
+SYN-0010,SERTRALINE 100mg tabs,2020-08-22
+SYN-0010,RISPERIDONE 2mg tabs,2020-08-27
+SYN-0010,SERTRALINE 100mg tablets,2020-09-19
+SYN-0010,RISPERIDONE 3mg orodispersible tablets,2020-09-24
+SYN-0010,Sertraline 100mg orodispersible tablets,2020-10-17
+SYN-0010,RISPERIDONE 2mg tablets,2020-10-22
+SYN-0010,Sertraline 50mg tabs,2020-11-14
+SYN-0010,Risperidone 4mg TABLETS,2020-11-19
+SYN-0010,Sertraline 50mg TABLETS,2020-12-12
+SYN-0010,RISPERIDONE 2mg TABLETS,2020-12-17
+SYN-0010,Sertraline 50mg tablets,2021-01-09
+SYN-0010,Risperidone 3mg TABLETS,2021-01-14
+SYN-0010,Sertraline 100mg tablets,2021-02-06
+SYN-0010,RISPERIDONE 2mg orodispersible tablets,2021-02-11
+SYN-0010,SERTRALINE 50mg orodispersible tablets,2021-03-06
+SYN-0010,Risperidone 3mg tabs,2021-03-11
+SYN-0010,Sertraline 100mg TABLETS,2021-04-03
+SYN-0010,RISPERIDONE 6mg orodispersible tablets,2021-04-08
+SYN-0010,Risperidone 4mg orodispersible tablets,2021-05-06
+SYN-0010,Risperidone 2mg TABLETS,2021-06-03
+SYN-0010,RISPERIDONE 6mg TABLETS,2021-07-01
+SYN-0010,Risperidone 2mg tablets,2021-07-29
+SYN-0010,Risperidone 3mg TABLETS,2021-08-26
+SYN-0010,Risperidone 2mg tabs,2021-09-23
+SYN-0010,Risperidone 3mg TABLETS,2021-11-18
+SYN-0010,Risperidone 2mg tablets,2021-12-16
+SYN-0010,Risperidone 2mg tablets,2022-01-13
+SYN-0010,RISPERIDONE 2mg orodispersible tablets,2022-02-10
+SYN-0010,Risperidone 2mg TABLETS,2022-03-10
+SYN-0010,Risperidone 3mg tabs,2022-05-05
+SYN-0010,Risperidone 3mg tabs,2022-06-02
+SYN-0010,RISPERIDONE 3mg tablets,2022-06-30
+SYN-0010,Risperidone 2mg TABLETS,2022-07-28
+SYN-0010,Risperidone 2mg orodispersible tablets,2022-08-25
+SYN-0012,AMISULPRIDE 800mg orodispersible tablets,2019-06-16
+SYN-0012,AMISULPRIDE 200mg tablets,2019-07-14
+SYN-0012,Haloperidol 10mg TABLETS,2019-08-01
+SYN-0012,Haloperidol 5mg TABLETS,2019-08-29
+SYN-0012,Haloperidol 2mg tablets,2019-09-26
+SYN-0012,HALOPERIDOL 10mg tabs,2019-10-24
+SYN-0012,Haloperidol 2mg tablets,2019-11-21
+SYN-0012,Haloperidol 2mg TABLETS,2019-12-19
+SYN-0012,Haloperidol 2mg tabs,2020-01-16
+SYN-0012,HALOPERIDOL 10mg tablets,2020-02-13
+SYN-0012,Haloperidol 5mg orodispersible tablets,2020-03-12
+SYN-0012,HALOPERIDOL 5mg TABLETS,2020-04-09
+SYN-0012,HALOPERIDOL 2mg tabs,2020-05-07
+SYN-0012,HALOPERIDOL 10mg tabs,2020-06-04
+SYN-0012,Haloperidol 5mg tabs,2020-07-30
+SYN-0012,Haloperidol 5mg tabs,2020-08-27
+SYN-0012,Haloperidol 5mg TABLETS,2020-09-24
+SYN-0012,HALOPERIDOL 5mg tabs,2020-10-22
+SYN-0012,HALOPERIDOL 2mg tablets,2020-11-19
+SYN-0012,HALOPERIDOL 10mg tabs,2020-12-17
+SYN-0012,Haloperidol 5mg tabs,2021-01-14
+SYN-0012,Haloperidol 2mg tablets,2021-04-08
+SYN-0012,HALOPERIDOL 5mg tabs,2021-05-06
+SYN-0012,Haloperidol 10mg tablets,2021-07-01
+SYN-0012,HALOPERIDOL 5mg tabs,2021-07-29
+SYN-0012,HALOPERIDOL 2mg tablets,2021-08-26
+SYN-0012,Haloperidol 10mg tabs,2021-09-23
+SYN-0012,HALOPERIDOL 2mg TABLETS,2021-10-21
+SYN-0013,Olanzapine 5mg TABLETS,2020-11-15
+SYN-0013,Olanzapine 10mg tabs,2020-12-13
+SYN-0013,OLANZAPINE 15mg TABLETS,2021-01-10
+SYN-0013,Olanzapine 15mg orodispersible tablets,2021-02-07
+SYN-0013,Olanzapine 20mg orodispersible tablets,2021-03-07
+SYN-0013,LURASIDONE 74mg tabs,2021-03-20
+SYN-0013,Lurasidone 74mg TABLETS,2021-04-17
+SYN-0013,Metformin 500mg tablets,2021-04-19
+SYN-0013,LURASIDONE 37mg TABLETS,2021-05-15
+SYN-0013,METFORMIN 500mg tablets,2021-05-17
+SYN-0013,Lurasidone 74mg tablets,2021-06-12
+SYN-0013,Metformin 500mg tabs,2021-06-14
+SYN-0013,Lurasidone 37mg tablets,2021-07-10
+SYN-0013,Metformin 500mg TABLETS,2021-07-12
+SYN-0013,Lurasidone 37mg orodispersible tablets,2021-08-07
+SYN-0013,METFORMIN 500mg TABLETS,2021-08-09
+SYN-0013,LURASIDONE 74mg tabs,2021-09-04
+SYN-0013,METFORMIN 500mg tablets,2021-09-06
+SYN-0013,LURASIDONE 37mg orodispersible tablets,2021-10-02
+SYN-0013,Metformin 500mg TABLETS,2021-10-04
+SYN-0013,Lurasidone 74mg orodispersible tablets,2021-10-30
+SYN-0013,Metformin 500mg TABLETS,2021-11-01
+SYN-0013,Lurasidone 74mg orodispersible tablets,2021-11-27
+SYN-0013,Risperidone 2mg orodispersible tablets,2021-12-01
+SYN-0013,Metformin 500mg orodispersible tablets,2021-12-27
+SYN-0013,RISPERIDONE 6mg tabs,2021-12-29
+SYN-0013,METFORMIN 500mg TABLETS,2022-01-24
+SYN-0013,Risperidone 4mg tablets,2022-01-26
+SYN-0013,METFORMIN 500mg tablets,2022-02-21
+SYN-0013,Risperidone 3mg TABLETS,2022-02-23
+SYN-0013,Metformin 500mg tablets,2022-03-21
+SYN-0013,Risperidone 3mg tabs,2022-03-23
+SYN-0013,Xeplion 100mg injection,2022-03-24
+SYN-0013,METFORMIN 500mg tablets,2022-04-18
+SYN-0013,Xeplion 100mg injection,2022-04-21
+SYN-0013,Metformin 500mg tabs,2022-05-16
+SYN-0013,Xeplion 100mg injection,2022-05-19
+SYN-0013,Metformin 500mg TABLETS,2022-06-13
+SYN-0013,Xeplion 100mg injection,2022-06-16
+SYN-0013,METFORMIN 500mg orodispersible tablets,2022-07-11
+SYN-0013,Xeplion 100mg injection,2022-07-14
+SYN-0013,Metformin 500mg orodispersible tablets,2022-09-05
+SYN-0013,Xeplion 100mg injection,2022-09-08
+SYN-0013,Metformin 500mg orodispersible tablets,2022-10-03
+SYN-0013,Xeplion 100mg injection,2022-10-06
+SYN-0013,METFORMIN 500mg tablets,2022-10-31
+SYN-0013,Xeplion 100mg injection,2022-11-03
+SYN-0013,Metformin 500mg orodispersible tablets,2022-11-28
+SYN-0013,Xeplion 100mg injection,2022-12-01
+SYN-0013,Metformin 500mg tabs,2022-12-26
+SYN-0013,Xeplion 100mg injection,2022-12-29
+SYN-0013,Metformin 500mg orodispersible tablets,2023-01-23
+SYN-0013,Xeplion 100mg injection,2023-01-26
+SYN-0013,Metformin 500mg tablets,2023-02-20
+SYN-0013,Xeplion 100mg injection,2023-02-23
+SYN-0013,Metformin 500mg orodispersible tablets,2023-03-20
+SYN-0013,Xeplion 100mg injection,2023-03-23
+SYN-0013,Xeplion 100mg injection,2023-04-20
+SYN-0013,METFORMIN 500mg tablets,2023-05-15
+SYN-0013,Xeplion 100mg injection,2023-05-18
+SYN-0013,Metformin 500mg tablets,2023-06-12
+SYN-0013,Xeplion 100mg injection,2023-06-15
+SYN-0013,METFORMIN 500mg tabs,2023-07-10
+SYN-0013,Xeplion 100mg injection,2023-07-13
+SYN-0013,METFORMIN 500mg orodispersible tablets,2023-08-07
+SYN-0013,Xeplion 100mg injection,2023-08-10
+SYN-0013,Metformin 500mg tablets,2023-09-04
+SYN-0013,Xeplion 100mg injection,2023-09-07
+SYN-0013,METFORMIN 500mg orodispersible tablets,2023-10-02
+SYN-0013,Xeplion 100mg injection,2023-10-05
+SYN-0013,Metformin 500mg orodispersible tablets,2023-10-30
+SYN-0013,Xeplion 100mg injection,2023-11-02
+SYN-0013,METFORMIN 500mg TABLETS,2023-11-27
+SYN-0013,Xeplion 100mg injection,2023-11-30
+SYN-0013,METFORMIN 500mg orodispersible tablets,2023-12-25
+SYN-0013,Xeplion 100mg injection,2023-12-28
+SYN-0013,Metformin 500mg orodispersible tablets,2024-01-22
+SYN-0013,Xeplion 100mg injection,2024-01-25
+SYN-0013,Metformin 500mg tabs,2024-02-19
+SYN-0013,Xeplion 100mg injection,2024-02-22
+SYN-0013,Metformin 500mg tabs,2024-03-18
+SYN-0013,Xeplion 100mg injection,2024-03-21
+SYN-0013,Metformin 500mg tabs,2024-04-15
+SYN-0013,Xeplion 100mg injection,2024-04-18
+SYN-0013,Metformin 500mg tablets,2024-05-13
+SYN-0013,Xeplion 100mg injection,2024-05-16
+SYN-0013,METFORMIN 500mg orodispersible tablets,2024-06-10
+SYN-0013,METFORMIN 500mg orodispersible tablets,2024-07-08
+SYN-0013,Xeplion 100mg injection,2024-07-11
+SYN-0013,METFORMIN 500mg tablets,2024-08-05
+SYN-0013,Xeplion 100mg injection,2024-08-08
+SYN-0013,Metformin 500mg tablets,2024-09-02
+SYN-0013,METFORMIN 500mg tabs,2024-09-30
+SYN-0013,Metformin 500mg orodispersible tablets,2024-10-28
+SYN-0013,Metformin 500mg tabs,2024-12-23
+SYN-0013,METFORMIN 500mg tabs,2025-02-17
+SYN-0013,Metformin 500mg TABLETS,2025-03-17
+SYN-0013,METFORMIN 500mg tablets,2025-04-14
+SYN-0013,Metformin 500mg tablets,2025-05-12
+SYN-0013,Metformin 500mg orodispersible tablets,2025-06-09
+SYN-0013,METFORMIN 500mg orodispersible tablets,2025-07-07
+SYN-0013,Metformin 500mg tabs,2025-08-04
+SYN-0013,Metformin 500mg TABLETS,2025-09-29
+SYN-0013,METFORMIN 500mg orodispersible tablets,2025-10-27
+SYN-0013,Metformin 500mg tablets,2025-11-24
+SYN-0013,Metformin 500mg orodispersible tablets,2025-12-22
+SYN-0013,METFORMIN 500mg tablets,2026-01-19
+SYN-0013,Metformin 500mg tabs,2026-02-16
+SYN-0013,Metformin 500mg tablets,2026-04-13
+SYN-0013,METFORMIN 500mg TABLETS,2026-05-11
+SYN-0013,METFORMIN 500mg tabs,2026-06-08
+SYN-0013,METFORMIN 500mg tabs,2026-07-06
+SYN-0013,Metformin 500mg orodispersible tablets,2026-08-03
+SYN-0013,Metformin 500mg tablets,2026-08-31
+SYN-0013,METFORMIN 500mg tablets,2026-09-28
+SYN-0013,METFORMIN 500mg orodispersible tablets,2026-10-26
+SYN-0013,METFORMIN 500mg TABLETS,2026-12-21
+SYN-0013,METFORMIN 500mg orodispersible tablets,2027-01-18
+SYN-0013,Metformin 500mg TABLETS,2027-02-15
+SYN-0013,Metformin 500mg tablets,2027-03-15
+SYN-0013,METFORMIN 500mg orodispersible tablets,2027-04-12
+SYN-0013,METFORMIN 500mg tablets,2027-05-10
+SYN-0013,METFORMIN 500mg tabs,2027-07-05
+SYN-0013,Metformin 500mg TABLETS,2027-08-02
+SYN-0013,Metformin 500mg tabs,2027-08-30
+SYN-0014,QUETIAPINE 200mg orodispersible tablets,2020-07-08
+SYN-0014,Quetiapine 200mg orodispersible tablets,2020-09-02
+SYN-0014,QUETIAPINE 600mg orodispersible tablets,2020-09-30
+SYN-0014,Quetiapine 400mg TABLETS,2020-10-28
+SYN-0014,QUETIAPINE 600mg TABLETS,2020-11-25
+SYN-0014,QUETIAPINE 600mg orodispersible tablets,2020-12-23
+SYN-0014,Abilify Maintena 400mg injection,2021-01-07
+SYN-0014,Abilify Maintena 400mg injection,2021-02-04
+SYN-0014,Abilify Maintena 400mg injection,2021-03-04
+SYN-0014,Abilify Maintena 400mg injection,2021-04-01
+SYN-0014,Abilify Maintena 400mg injection,2021-04-29
+SYN-0014,Abilify Maintena 400mg injection,2021-05-27
+SYN-0014,Abilify Maintena 400mg injection,2021-06-24
+SYN-0014,Abilify Maintena 400mg injection,2021-07-22
+SYN-0014,Abilify Maintena 400mg injection,2021-08-19
+SYN-0014,Abilify Maintena 400mg injection,2021-09-16
+SYN-0014,Abilify Maintena 400mg injection,2021-10-14
+SYN-0014,HALOPERIDOL 10mg orodispersible tablets,2021-10-15
+SYN-0014,HALOPERIDOL 10mg tablets,2021-11-12
+SYN-0014,Haloperidol 10mg TABLETS,2022-01-07
+SYN-0014,HALOPERIDOL 10mg orodispersible tablets,2022-02-04
+SYN-0014,Haloperidol 10mg tabs,2022-03-04
+SYN-0014,Haloperidol 2mg tablets,2022-04-01
+SYN-0014,Haloperidol 5mg tabs,2022-04-29
+SYN-0014,Haloperidol 5mg tabs,2022-05-27
+SYN-0014,Haloperidol 10mg TABLETS,2022-06-24
+SYN-0014,HALOPERIDOL 2mg orodispersible tablets,2022-07-22
+SYN-0014,HALOPERIDOL 10mg TABLETS,2022-08-19
+SYN-0014,Haloperidol 2mg tabs,2022-10-14
+SYN-0014,Haloperidol 10mg orodispersible tablets,2022-11-11
+SYN-0014,Haloperidol 10mg tabs,2022-12-09
+SYN-0014,HALOPERIDOL 2mg tabs,2023-02-03
+SYN-0014,Haloperidol 10mg orodispersible tablets,2023-03-03
+SYN-0014,Haloperidol 5mg orodispersible tablets,2023-03-31
+SYN-0014,HALOPERIDOL 2mg TABLETS,2023-04-28
+SYN-0014,Haloperidol 2mg tablets,2023-05-26
+SYN-0015,QUETIAPINE 600mg tablets,2018-05-15
+SYN-0015,Quetiapine 600mg tabs,2018-06-12
+SYN-0015,Quetiapine 200mg orodispersible tablets,2018-07-10
+SYN-0015,Quetiapine 200mg tabs,2018-08-07
+SYN-0015,Mirtazapine 15mg tabs,2018-08-24
+SYN-0015,Quetiapine 400mg tablets,2018-09-04
+SYN-0015,Mirtazapine 15mg orodispersible tablets,2018-09-21
+SYN-0015,Quetiapine 400mg tablets,2018-10-02
+SYN-0015,Mirtazapine 30mg tablets,2018-10-19
+SYN-0015,QUETIAPINE 600mg orodispersible tablets,2018-10-30
+SYN-0015,Mirtazapine 30mg TABLETS,2018-11-16
+SYN-0015,Quetiapine 400mg orodispersible tablets,2018-11-27
+SYN-0015,Mirtazapine 15mg orodispersible tablets,2018-12-14
+SYN-0015,MIRTAZAPINE 15mg TABLETS,2019-01-11
+SYN-0015,Quetiapine 400mg orodispersible tablets,2019-01-22
+SYN-0015,Mirtazapine 15mg tabs,2019-02-08
+SYN-0015,QUETIAPINE 400mg tabs,2019-02-19
+SYN-0015,Mirtazapine 30mg orodispersible tablets,2019-03-08
+SYN-0015,Aripiprazole 30mg tabs,2019-04-01
+SYN-0015,MIRTAZAPINE 30mg TABLETS,2019-04-05
+SYN-0015,Aripiprazole 30mg tabs,2019-04-29
+SYN-0015,MIRTAZAPINE 30mg TABLETS,2019-05-03
+SYN-0015,Aripiprazole 10mg orodispersible tablets,2019-05-27
+SYN-0015,MIRTAZAPINE 15mg tablets,2019-05-31
+SYN-0015,ARIPIPRAZOLE 20mg tabs,2019-06-24
+SYN-0015,MIRTAZAPINE 15mg tabs,2019-06-28
+SYN-0015,Aripiprazole 10mg TABLETS,2019-07-22
+SYN-0015,MIRTAZAPINE 30mg orodispersible tablets,2019-07-26
+SYN-0015,Aripiprazole 20mg orodispersible tablets,2019-08-19
+SYN-0015,MIRTAZAPINE 30mg TABLETS,2019-08-23
+SYN-0015,ARIPIPRAZOLE 30mg TABLETS,2019-09-16
+SYN-0015,Mirtazapine 15mg tablets,2019-09-20
+SYN-0015,ARIPIPRAZOLE 30mg tabs,2019-10-14
+SYN-0015,Mirtazapine 30mg tabs,2019-10-18
+SYN-0015,Aripiprazole 10mg tablets,2019-11-11
+SYN-0015,MIRTAZAPINE 30mg tablets,2019-11-15
+SYN-0015,ARIPIPRAZOLE 10mg tabs,2019-12-12
+SYN-0015,Aripiprazole 30mg orodispersible tablets,2020-01-09
+SYN-0015,Aripiprazole 15mg orodispersible tablets,2020-02-06
+SYN-0015,Aripiprazole 15mg orodispersible tablets,2020-03-05
+SYN-0015,Aripiprazole 10mg tablets,2020-04-02
+SYN-0015,Aripiprazole 20mg orodispersible tablets,2020-04-30
+SYN-0015,ARIPIPRAZOLE 15mg orodispersible tablets,2020-05-28
+SYN-0015,ARIPIPRAZOLE 20mg TABLETS,2020-06-25
+SYN-0015,Aripiprazole 20mg orodispersible tablets,2020-07-23
+SYN-0015,ARIPIPRAZOLE 15mg tabs,2020-08-20
+SYN-0015,Clozapine 300mg tablets,2020-08-27
+SYN-0015,Clozapine 450mg tablets,2020-09-24
+SYN-0015,CLOZAPINE 300mg tablets,2020-10-22
+SYN-0015,Clozapine 400mg tablets,2020-11-19
+SYN-0015,Clozapine 450mg orodispersible tablets,2020-12-17
+SYN-0015,Clozapine 400mg tabs,2021-01-14
+SYN-0015,Clozapine 400mg TABLETS,2021-02-11
+SYN-0015,Clozapine 200mg TABLETS,2021-03-11
+SYN-0023,OLANZAPINE 5mg orodispersible tablets,2018-02-14
+SYN-0023,OLANZAPINE 20mg TABLETS,2018-03-14
+SYN-0023,Sertraline 100mg tabs,2018-04-09
+SYN-0023,OLANZAPINE 20mg orodispersible tablets,2018-04-11
+SYN-0023,SERTRALINE 50mg TABLETS,2018-05-07
+SYN-0023,OLANZAPINE 20mg orodispersible tablets,2018-05-09
+SYN-0023,VALPROATE 500mg TABLETS,2018-05-27
+SYN-0023,SERTRALINE 100mg orodispersible tablets,2018-06-04
+SYN-0023,Olanzapine 10mg tablets,2018-06-06
+SYN-0023,VALPROATE 500mg orodispersible tablets,2018-06-24
+SYN-0023,Sertraline 100mg orodispersible tablets,2018-07-02
+SYN-0023,OLANZAPINE 5mg tabs,2018-07-04
+SYN-0023,VALPROATE 500mg orodispersible tablets,2018-07-22
+SYN-0023,Sertraline 50mg tabs,2018-07-30
+SYN-0023,Olanzapine 10mg TABLETS,2018-08-01
+SYN-0023,Valproate 1000mg tablets,2018-08-19
+SYN-0023,Sertraline 100mg tabs,2018-08-27
+SYN-0023,OLANZAPINE 20mg tabs,2018-08-29
+SYN-0023,Valproate 1000mg orodispersible tablets,2018-09-16
+SYN-0023,SERTRALINE 50mg TABLETS,2018-09-24
+SYN-0023,Olanzapine 5mg orodispersible tablets,2018-09-26
+SYN-0023,Valproate 500mg orodispersible tablets,2018-10-14
+SYN-0023,Sertraline 100mg orodispersible tablets,2018-10-22
+SYN-0023,Valproate 1000mg orodispersible tablets,2018-11-11
+SYN-0023,SERTRALINE 100mg TABLETS,2018-11-19
+SYN-0023,Olanzapine 5mg tabs,2018-11-21
+SYN-0023,VALPROATE 500mg tablets,2018-12-09
+SYN-0023,Sertraline 100mg tabs,2018-12-17
+SYN-0023,Olanzapine 5mg orodispersible tablets,2018-12-19
+SYN-0023,Valproate 1000mg TABLETS,2019-01-06
+SYN-0023,SERTRALINE 100mg tabs,2019-01-14
+SYN-0023,Olanzapine 10mg tablets,2019-01-16
+SYN-0023,VALPROATE 500mg tablets,2019-02-03
+SYN-0023,SERTRALINE 100mg orodispersible tablets,2019-02-11
+SYN-0023,OLANZAPINE 10mg orodispersible tablets,2019-02-13
+SYN-0023,Valproate 1000mg tabs,2019-03-03
+SYN-0023,Sertraline 100mg orodispersible tablets,2019-03-11
+SYN-0023,Olanzapine 20mg TABLETS,2019-03-13
+SYN-0023,Valproate 500mg tabs,2019-03-31
+SYN-0023,Sertraline 100mg tablets,2019-04-08
+SYN-0023,Olanzapine 15mg orodispersible tablets,2019-04-10
+SYN-0023,Valproate 500mg TABLETS,2019-04-28
+SYN-0023,Sertraline 100mg tabs,2019-05-06
+SYN-0023,Olanzapine 10mg orodispersible tablets,2019-05-08
+SYN-0023,Valproate 1000mg tabs,2019-05-26
+SYN-0023,Sertraline 50mg tabs,2019-06-03
+SYN-0023,OLANZAPINE 10mg tablets,2019-06-05
+SYN-0023,VALPROATE 500mg tablets,2019-06-23
+SYN-0023,OLANZAPINE 20mg TABLETS,2019-07-03
+SYN-0023,Sertraline 50mg TABLETS,2019-07-29
+SYN-0023,OLANZAPINE 5mg tablets,2019-07-31
+SYN-0023,SERTRALINE 50mg TABLETS,2019-08-26
+SYN-0023,OLANZAPINE 10mg tabs,2019-08-28
+SYN-0023,SERTRALINE 50mg tablets,2019-09-23
+SYN-0023,Olanzapine 10mg orodispersible tablets,2019-09-25
+SYN-0023,Sertraline 50mg TABLETS,2019-10-21
+SYN-0023,Olanzapine 15mg tabs,2019-10-23
+SYN-0023,SERTRALINE 50mg tablets,2019-11-18
+SYN-0023,Olanzapine 20mg tablets,2019-11-20
+SYN-0023,Sertraline 50mg tablets,2019-12-16
+SYN-0023,Olanzapine 10mg TABLETS,2019-12-18
+SYN-0023,Sertraline 100mg TABLETS,2020-01-13
+SYN-0023,OLANZAPINE 20mg tabs,2020-01-15
+SYN-0023,Sertraline 50mg tablets,2020-02-10
+SYN-0023,OLANZAPINE 20mg tablets,2020-02-12
+SYN-0023,OLANZAPINE 5mg orodispersible tablets,2020-03-11
+SYN-0023,OLANZAPINE 10mg TABLETS,2020-04-08
+SYN-0023,Olanzapine 20mg TABLETS,2020-05-06
+SYN-0023,OLANZAPINE 5mg tabs,2020-06-03
+SYN-0023,Olanzapine 10mg TABLETS,2020-07-01
+SYN-0023,Olanzapine 15mg tablets,2020-07-29
+SYN-0023,OLANZAPINE 15mg tabs,2020-08-26
+SYN-0023,Olanzapine 20mg TABLETS,2020-09-23
+SYN-0023,OLANZAPINE 15mg tablets,2020-10-21
+SYN-0023,Olanzapine 5mg tablets,2020-11-18
+SYN-0023,Olanzapine 15mg orodispersible tablets,2020-12-16
+SYN-0023,Olanzapine 20mg TABLETS,2021-01-13
+SYN-0023,OLANZAPINE 20mg tablets,2021-03-10
+SYN-0023,Olanzapine 5mg orodispersible tablets,2021-04-07
+SYN-0023,Olanzapine 5mg TABLETS,2021-05-05
+SYN-0023,Olanzapine 20mg tablets,2021-06-02
+SYN-0023,OLANZAPINE 15mg tabs,2021-06-30
+SYN-0023,OLANZAPINE 5mg TABLETS,2021-08-25
+SYN-0023,OLANZAPINE 15mg tablets,2021-09-22
+SYN-0023,Olanzapine 10mg tabs,2021-11-17
+SYN-0023,OLANZAPINE 5mg orodispersible tablets,2021-12-15
+SYN-0024,OLANZAPINE 10mg orodispersible tablets,2017-10-18
+SYN-0024,Olanzapine 15mg TABLETS,2017-12-13
+SYN-0024,Olanzapine 10mg TABLETS,2018-03-07
+SYN-0024,Olanzapine 15mg tabs,2018-04-04
+SYN-0024,HALOPERIDOL 2mg tablets,2018-04-22
+SYN-0024,OLANZAPINE 15mg orodispersible tablets,2018-05-02
+SYN-0024,Haloperidol 5mg orodispersible tablets,2018-05-20
+SYN-0024,Olanzapine 20mg TABLETS,2018-05-30
+SYN-0024,Haloperidol 2mg tablets,2018-06-17
+SYN-0024,HALOPERIDOL 10mg tablets,2018-07-15
+SYN-0024,OLANZAPINE 10mg TABLETS,2018-07-25
+SYN-0024,Haloperidol 2mg orodispersible tablets,2018-08-12
+SYN-0024,OLANZAPINE 15mg tabs,2018-08-22
+SYN-0024,Haloperidol 2mg tablets,2018-09-09
+SYN-0024,HALOPERIDOL 2mg orodispersible tablets,2018-10-07
+SYN-0024,OLANZAPINE 10mg tabs,2018-10-17
+SYN-0024,Haloperidol 2mg tabs,2018-11-04
+SYN-0024,Olanzapine 10mg TABLETS,2018-11-14
+SYN-0024,HALOPERIDOL 5mg orodispersible tablets,2018-12-02
+SYN-0024,Olanzapine 10mg tabs,2018-12-12
+SYN-0024,Haloperidol 10mg tablets,2018-12-30
+SYN-0024,OLANZAPINE 15mg tablets,2019-01-09
+SYN-0024,Haloperidol 10mg tabs,2019-01-27
+SYN-0024,OLANZAPINE 5mg TABLETS,2019-02-06
+SYN-0024,HALOPERIDOL 2mg orodispersible tablets,2019-02-24
+SYN-0024,Olanzapine 15mg tabs,2019-03-06
+SYN-0024,Haloperidol 2mg TABLETS,2019-03-24
+SYN-0024,Olanzapine 15mg tablets,2019-04-03
+SYN-0024,Haloperidol 5mg TABLETS,2019-04-21
+SYN-0024,Olanzapine 10mg tablets,2019-05-01
+SYN-0024,Haloperidol 2mg tablets,2019-05-19
+SYN-0024,Olanzapine 20mg tablets,2019-05-29
+SYN-0024,Haloperidol 5mg tabs,2019-06-16
+SYN-0024,Olanzapine 20mg tabs,2019-06-26
+SYN-0024,HALOPERIDOL 10mg TABLETS,2019-07-14
+SYN-0024,OLANZAPINE 5mg tabs,2019-07-24
+SYN-0024,Haloperidol 10mg tablets,2019-08-11
+SYN-0024,Olanzapine 20mg tablets,2019-08-21
+SYN-0024,Haloperidol 5mg orodispersible tablets,2019-09-08
+SYN-0024,Olanzapine 10mg tabs,2019-09-18
+SYN-0024,HALOPERIDOL 10mg TABLETS,2019-10-06
+SYN-0024,Olanzapine 5mg tablets,2019-10-16
+SYN-0024,Haloperidol 5mg tabs,2019-11-03
+SYN-0024,OLANZAPINE 20mg tablets,2019-11-13
+SYN-0024,Haloperidol 2mg tabs,2019-12-01
+SYN-0024,Haloperidol 2mg TABLETS,2019-12-29
+SYN-0024,OLANZAPINE 5mg tablets,2020-01-08
+SYN-0024,HALOPERIDOL 10mg orodispersible tablets,2020-01-26
+SYN-0024,Olanzapine 10mg tabs,2020-02-05
+SYN-0024,HALOPERIDOL 2mg tablets,2020-02-23
+SYN-0024,OLANZAPINE 10mg TABLETS,2020-03-04
+SYN-0024,Haloperidol 5mg tablets,2020-03-22
+SYN-0024,OLANZAPINE 5mg orodispersible tablets,2020-04-01
+SYN-0024,HALOPERIDOL 10mg tabs,2020-04-19
+SYN-0024,Olanzapine 20mg tablets,2020-04-29
+SYN-0024,Olanzapine 10mg tablets,2020-05-27
+SYN-0024,HALOPERIDOL 2mg tablets,2020-06-14
+SYN-0024,Olanzapine 10mg TABLETS,2020-06-24
+SYN-0024,Haloperidol 10mg tablets,2020-07-12
+SYN-0024,Olanzapine 20mg tablets,2020-07-22
+SYN-0024,Olanzapine 5mg tabs,2020-08-19
+SYN-0024,Haloperidol 5mg orodispersible tablets,2020-09-06
+SYN-0024,OLANZAPINE 5mg tabs,2020-09-16
+SYN-0024,OLANZAPINE 5mg orodispersible tablets,2020-10-14
+SYN-0024,Haloperidol 2mg tablets,2020-11-01
+SYN-0024,OLANZAPINE 15mg tabs,2020-11-11
+SYN-0024,Haloperidol 5mg TABLETS,2020-11-29
+SYN-0024,Olanzapine 20mg tablets,2020-12-09
+SYN-0024,Haloperidol 10mg tabs,2020-12-27
+SYN-0024,Olanzapine 10mg tabs,2021-01-06
+SYN-0024,HALOPERIDOL 2mg TABLETS,2021-01-24
+SYN-0024,Olanzapine 15mg tablets,2021-02-03
+SYN-0024,Haloperidol 5mg orodispersible tablets,2021-02-21
+SYN-0024,OLANZAPINE 10mg tabs,2021-03-03
+SYN-0024,Olanzapine 20mg tabs,2021-03-31
+SYN-0024,Haloperidol 5mg tabs,2021-04-18
+SYN-0024,Olanzapine 5mg tablets,2021-04-28
+SYN-0024,HALOPERIDOL 5mg tabs,2021-05-16
+SYN-0024,OLANZAPINE 10mg TABLETS,2021-05-26
+SYN-0024,Haloperidol 5mg tablets,2021-06-13
+SYN-0024,Olanzapine 10mg orodispersible tablets,2021-06-23
+SYN-0024,Haloperidol 2mg TABLETS,2021-07-11
+SYN-0024,Olanzapine 5mg tablets,2021-07-21
+SYN-0024,Haloperidol 10mg orodispersible tablets,2021-08-08
+SYN-0024,OLANZAPINE 5mg tabs,2021-08-18
+SYN-0026,Olanzapine 20mg tabs,2018-01-10
+SYN-0026,Olanzapine 15mg TABLETS,2018-02-07
+SYN-0026,Olanzapine 20mg tabs,2018-03-07
+SYN-0026,Olanzapine 15mg TABLETS,2018-04-04
+SYN-0026,Olanzapine 20mg orodispersible tablets,2018-05-02
+SYN-0026,Aripiprazole 15mg tabs,2018-05-19
+SYN-0026,Aripiprazole 20mg tabs,2018-06-16
+SYN-0026,ARIPIPRAZOLE 20mg orodispersible tablets,2018-07-14
+SYN-0026,Aripiprazole 30mg tabs,2018-08-11
+SYN-0026,ARIPIPRAZOLE 15mg tabs,2018-10-06
+SYN-0026,ARIPIPRAZOLE 20mg TABLETS,2018-11-03
+SYN-0026,Aripiprazole 30mg orodispersible tablets,2018-12-01
+SYN-0026,Aripiprazole 10mg tabs,2018-12-29
+SYN-0026,ARIPIPRAZOLE 10mg orodispersible tablets,2019-01-26
+SYN-0026,ARIPIPRAZOLE 10mg orodispersible tablets,2019-02-23
+SYN-0026,Aripiprazole 30mg orodispersible tablets,2019-03-23
+SYN-0026,Aripiprazole 15mg TABLETS,2019-04-20
+SYN-0026,Aripiprazole 20mg tablets,2019-05-18
+SYN-0026,Aripiprazole 30mg TABLETS,2019-06-15
+SYN-0026,ARIPIPRAZOLE 15mg orodispersible tablets,2019-07-13
+SYN-0026,Aripiprazole 30mg tablets,2019-08-10
+SYN-0026,Aripiprazole 20mg tabs,2019-09-07
+SYN-0026,Aripiprazole 10mg tabs,2019-10-05
+SYN-0026,Aripiprazole 30mg tablets,2019-11-02
+SYN-0026,Aripiprazole 10mg orodispersible tablets,2019-11-30
+SYN-0026,Aripiprazole 30mg TABLETS,2019-12-28
+SYN-0026,Aripiprazole 15mg tabs,2020-01-25
+SYN-0026,Aripiprazole 20mg TABLETS,2020-03-21
+SYN-0026,ARIPIPRAZOLE 15mg tablets,2020-04-18
+SYN-0026,ARIPIPRAZOLE 15mg tabs,2020-05-16
+SYN-0026,ARIPIPRAZOLE 20mg tabs,2020-06-13
+SYN-0026,Aripiprazole 10mg orodispersible tablets,2020-07-11
+SYN-0026,Aripiprazole 10mg tabs,2020-08-08
+SYN-0026,Aripiprazole 30mg tabs,2020-09-05
+SYN-0026,Aripiprazole 10mg orodispersible tablets,2020-10-03
+SYN-0026,Aripiprazole 15mg TABLETS,2020-10-31
+SYN-0026,ARIPIPRAZOLE 30mg TABLETS,2020-11-28
+SYN-0026,Aripiprazole 30mg tabs,2020-12-26
+SYN-0026,ARIPIPRAZOLE 20mg tablets,2021-01-23
+SYN-0026,ARIPIPRAZOLE 15mg orodispersible tablets,2021-02-20
+SYN-0026,ARIPIPRAZOLE 15mg TABLETS,2021-03-20
+SYN-0026,Aripiprazole 10mg orodispersible tablets,2021-04-17
+SYN-0026,ARIPIPRAZOLE 20mg tablets,2021-05-15
+SYN-0026,ARIPIPRAZOLE 30mg orodispersible tablets,2021-06-12
+SYN-0026,Aripiprazole 20mg orodispersible tablets,2021-07-10
+SYN-0026,Aripiprazole 10mg tablets,2021-08-07
+SYN-0026,Aripiprazole 30mg orodispersible tablets,2021-09-04
+SYN-0026,Aripiprazole 15mg orodispersible tablets,2021-10-02
+SYN-0026,Aripiprazole 15mg tablets,2021-10-30
+SYN-0026,Aripiprazole 30mg TABLETS,2021-11-27
+SYN-0026,ARIPIPRAZOLE 20mg tablets,2021-12-25
+SYN-0026,ARIPIPRAZOLE 10mg tabs,2022-01-22
+SYN-0026,Aripiprazole 10mg tablets,2022-02-19
+SYN-0026,Aripiprazole 15mg tabs,2022-04-16
+SYN-0026,ARIPIPRAZOLE 15mg TABLETS,2022-05-14
+SYN-0028,LORAZEPAM 1mg tablets,2019-09-16
+SYN-0028,Amisulpride 200mg TABLETS,2019-10-14
+SYN-0028,LORAZEPAM 1mg TABLETS,2019-10-14
+SYN-0028,Mirtazapine 30mg TABLETS,2019-11-07
+SYN-0028,AMISULPRIDE 200mg TABLETS,2019-11-11
+SYN-0028,AMISULPRIDE 200mg tablets,2019-12-09
+SYN-0028,Mirtazapine 15mg TABLETS,2020-01-02
+SYN-0028,Mirtazapine 15mg tablets,2020-01-30
+SYN-0028,AMISULPRIDE 400mg orodispersible tablets,2020-02-03
+SYN-0028,MIRTAZAPINE 15mg tabs,2020-02-27
+SYN-0028,AMISULPRIDE 200mg TABLETS,2020-03-02
+SYN-0028,MIRTAZAPINE 15mg TABLETS,2020-03-26
+SYN-0028,AMISULPRIDE 200mg TABLETS,2020-03-30
+SYN-0028,Mirtazapine 30mg orodispersible tablets,2020-04-23
+SYN-0028,Amisulpride 200mg TABLETS,2020-04-27
+SYN-0028,MIRTAZAPINE 15mg tabs,2020-05-21
+SYN-0028,AMISULPRIDE 200mg orodispersible tablets,2020-05-25
+SYN-0028,Mirtazapine 30mg tablets,2020-06-18
+SYN-0028,AMISULPRIDE 400mg tablets,2020-06-22
+SYN-0028,Mirtazapine 15mg TABLETS,2020-07-16
+SYN-0028,Amisulpride 200mg orodispersible tablets,2020-07-20
+SYN-0028,Amisulpride 400mg orodispersible tablets,2020-08-17
+SYN-0028,AMISULPRIDE 200mg tabs,2020-10-12
+SYN-0028,Amisulpride 200mg tablets,2020-11-09
+SYN-0028,AMISULPRIDE 800mg tablets,2020-12-07
+SYN-0028,Amisulpride 200mg TABLETS,2021-01-04
+SYN-0028,Amisulpride 400mg TABLETS,2021-02-01
+SYN-0028,AMISULPRIDE 400mg orodispersible tablets,2021-03-01
+SYN-0028,AMISULPRIDE 800mg TABLETS,2021-03-29
+SYN-0028,Amisulpride 800mg TABLETS,2021-04-26
+SYN-0028,Amisulpride 400mg orodispersible tablets,2021-06-21
+SYN-0028,AMISULPRIDE 800mg tabs,2021-07-19
+SYN-0028,Amisulpride 200mg tablets,2021-08-16
+SYN-0028,Amisulpride 400mg tablets,2021-09-13
+SYN-0028,AMISULPRIDE 400mg TABLETS,2021-10-11
+SYN-0028,Amisulpride 800mg tablets,2021-11-08
+SYN-0028,AMISULPRIDE 400mg orodispersible tablets,2021-12-06
+SYN-0028,AMISULPRIDE 200mg orodispersible tablets,2022-01-03
+SYN-0028,Amisulpride 400mg tablets,2022-01-31
+SYN-0028,AMISULPRIDE 800mg TABLETS,2022-03-28
+SYN-0028,AMISULPRIDE 200mg tabs,2022-05-23
+SYN-0028,Amisulpride 800mg orodispersible tablets,2022-06-20
+SYN-0028,Amisulpride 400mg tabs,2022-07-18
+SYN-0028,Amisulpride 800mg tabs,2022-08-15
+SYN-0028,Amisulpride 200mg tablets,2022-09-12
+SYN-0028,Amisulpride 400mg tablets,2022-10-10
+SYN-0028,Amisulpride 400mg tabs,2022-11-07
+SYN-0028,Amisulpride 400mg tablets,2022-12-05
+SYN-0028,Amisulpride 800mg orodispersible tablets,2023-01-02
+SYN-0028,Amisulpride 800mg TABLETS,2023-01-30
+SYN-0028,Amisulpride 800mg tabs,2023-02-27
+SYN-0028,Amisulpride 800mg tabs,2023-03-27
+SYN-0028,AMISULPRIDE 200mg tabs,2023-04-24
+SYN-0029,RISPERIDONE 2mg orodispersible tablets,2017-08-15
+SYN-0029,Risperidone 3mg TABLETS,2017-09-12
+SYN-0029,RISPERIDONE 4mg tablets,2017-10-10
+SYN-0029,MIRTAZAPINE 15mg tabs,2017-10-11
+SYN-0029,Risperidone 6mg TABLETS,2017-11-07
+SYN-0029,MIRTAZAPINE 30mg tabs,2017-11-08
+SYN-0029,RISPERIDONE 4mg tabs,2017-12-05
+SYN-0029,MIRTAZAPINE 30mg TABLETS,2017-12-06
+SYN-0029,Risperidone 3mg TABLETS,2018-01-02
+SYN-0029,Mirtazapine 15mg tablets,2018-01-03
+SYN-0029,RISPERIDONE 4mg tablets,2018-01-30
+SYN-0029,Mirtazapine 30mg orodispersible tablets,2018-01-31
+SYN-0029,RISPERIDONE 2mg TABLETS,2018-02-27
+SYN-0029,MIRTAZAPINE 30mg tablets,2018-02-28
+SYN-0029,Risperidone 4mg tabs,2018-03-27
+SYN-0029,Mirtazapine 30mg tablets,2018-03-28
+SYN-0029,Risperidone 2mg tabs,2018-04-24
+SYN-0029,MIRTAZAPINE 15mg TABLETS,2018-04-25
+SYN-0029,Mirtazapine 30mg tablets,2018-05-23
+SYN-0029,RISPERIDONE 2mg TABLETS,2018-06-19
+SYN-0029,Mirtazapine 30mg TABLETS,2018-06-20
+SYN-0029,Risperidone 2mg orodispersible tablets,2018-07-17
+SYN-0029,MIRTAZAPINE 15mg tablets,2018-07-18
+SYN-0029,Risperidone 6mg tabs,2018-08-14
+SYN-0029,Risperidone 6mg tabs,2018-09-11
+SYN-0029,Mirtazapine 15mg orodispersible tablets,2018-09-12
+SYN-0029,RISPERIDONE 4mg tablets,2018-10-09
+SYN-0029,Mirtazapine 15mg orodispersible tablets,2018-10-10
+SYN-0029,RISPERIDONE 4mg tablets,2018-11-06
+SYN-0029,Mirtazapine 30mg tablets,2018-11-07
+SYN-0029,RISPERIDONE 4mg tablets,2018-12-04
+SYN-0029,MIRTAZAPINE 30mg TABLETS,2018-12-05
+SYN-0029,RISPERIDONE 2mg tablets,2019-01-01
+SYN-0029,MIRTAZAPINE 15mg TABLETS,2019-01-02
+SYN-0029,Risperidone 3mg tablets,2019-01-29
+SYN-0029,MIRTAZAPINE 15mg tablets,2019-01-30
+SYN-0029,Risperidone 2mg orodispersible tablets,2019-02-26
+SYN-0029,Mirtazapine 30mg tablets,2019-02-27
+SYN-0029,Risperidone 2mg TABLETS,2019-03-26
+SYN-0029,Mirtazapine 15mg tablets,2019-03-27
+SYN-0029,Risperidone 3mg tablets,2019-04-23
+SYN-0029,Risperidone 6mg tabs,2019-05-21
+SYN-0029,Mirtazapine 15mg orodispersible tablets,2019-05-22
+SYN-0029,Risperidone 2mg tablets,2019-06-18
+SYN-0029,MIRTAZAPINE 15mg orodispersible tablets,2019-06-19
+SYN-0029,RISPERIDONE 6mg tabs,2019-07-16
+SYN-0029,MIRTAZAPINE 15mg TABLETS,2019-07-17
+SYN-0029,Risperidone 4mg TABLETS,2019-08-13
+SYN-0029,Mirtazapine 15mg tabs,2019-08-14
+SYN-0029,Risperidone 4mg orodispersible tablets,2019-09-10
+SYN-0029,MIRTAZAPINE 15mg tablets,2019-09-11
+SYN-0029,Risperidone 3mg tablets,2019-10-08
+SYN-0029,MIRTAZAPINE 15mg tablets,2019-10-09
+SYN-0029,RISPERIDONE 4mg tabs,2019-11-05
+SYN-0029,MIRTAZAPINE 15mg TABLETS,2019-11-06
+SYN-0029,RISPERIDONE 6mg tabs,2019-12-03
+SYN-0029,Mirtazapine 30mg tabs,2019-12-04
+SYN-0029,Risperidone 3mg TABLETS,2019-12-31
+SYN-0029,MIRTAZAPINE 30mg orodispersible tablets,2020-01-01
+SYN-0029,RISPERIDONE 6mg tablets,2020-01-28
+SYN-0029,Mirtazapine 30mg tablets,2020-01-29
+SYN-0029,RISPERIDONE 4mg orodispersible tablets,2020-02-25
+SYN-0029,RISPERIDONE 6mg orodispersible tablets,2020-03-24
+SYN-0029,RISPERIDONE 4mg TABLETS,2020-05-19
+SYN-0029,Risperidone 2mg tablets,2020-06-16
+SYN-0029,Risperidone 3mg TABLETS,2020-07-14
+SYN-0030,Amisulpride 400mg orodispersible tablets,2020-10-17
+SYN-0030,Amisulpride 200mg TABLETS,2020-12-12
+SYN-0030,AMISULPRIDE 800mg TABLETS,2021-01-09
+SYN-0030,AMISULPRIDE 800mg orodispersible tablets,2021-02-06
+SYN-0030,AMISULPRIDE 400mg TABLETS,2021-04-03
+SYN-0030,Amisulpride 200mg tabs,2021-05-29
+SYN-0030,Xeplion 100mg injection,2021-05-29
+SYN-0030,Xeplion 100mg injection,2021-06-26
+SYN-0030,Xeplion 100mg injection,2021-07-24
+SYN-0030,Xeplion 100mg injection,2021-08-21
+SYN-0030,Xeplion 100mg injection,2021-09-18
+SYN-0030,Xeplion 100mg injection,2021-10-16
+SYN-0030,Xeplion 100mg injection,2021-11-13
+SYN-0030,Xeplion 100mg injection,2021-12-11
+SYN-0030,Xeplion 100mg injection,2022-01-08
+SYN-0030,Xeplion 100mg injection,2022-02-05
+SYN-0030,Xeplion 100mg injection,2022-03-05
+SYN-0030,Xeplion 100mg injection,2022-04-02
+SYN-0030,Xeplion 100mg injection,2022-04-30
+SYN-0030,Xeplion 100mg injection,2022-05-28
+SYN-0030,Xeplion 100mg injection,2022-06-25
+SYN-0030,Xeplion 100mg injection,2022-07-23
+SYN-0030,Xeplion 100mg injection,2022-08-20
+SYN-0030,Xeplion 100mg injection,2022-10-15
+SYN-0030,Xeplion 100mg injection,2022-11-12
+SYN-0030,Xeplion 100mg injection,2022-12-10
+SYN-0030,Xeplion 100mg injection,2023-01-07
+SYN-0030,Xeplion 100mg injection,2023-02-04
+SYN-0030,Xeplion 100mg injection,2023-03-04
+SYN-0030,Xeplion 100mg injection,2023-04-01
+SYN-0030,Xeplion 100mg injection,2023-04-29
+SYN-0030,Xeplion 100mg injection,2023-05-27
+SYN-0030,Xeplion 100mg injection,2023-06-24
+SYN-0030,Xeplion 100mg injection,2023-07-22
+SYN-0030,Xeplion 100mg injection,2023-08-19
+SYN-0030,Xeplion 100mg injection,2023-10-14
+SYN-0030,Xeplion 100mg injection,2023-11-11
+SYN-0030,Xeplion 100mg injection,2023-12-09
+SYN-0031,Quetiapine 600mg tablets,2016-07-25
+SYN-0031,Quetiapine 400mg orodispersible tablets,2016-08-22
+SYN-0031,QUETIAPINE 600mg TABLETS,2016-09-19
+SYN-0031,Quetiapine 200mg tablets,2016-10-17
+SYN-0031,Quetiapine 400mg orodispersible tablets,2016-11-14
+SYN-0031,Quetiapine 400mg tabs,2016-12-12
+SYN-0031,Quetiapine 200mg TABLETS,2017-01-09
+SYN-0031,AMISULPRIDE 800mg tabs,2017-01-27
+SYN-0031,AMISULPRIDE 200mg tablets,2017-02-24
+SYN-0031,AMISULPRIDE 800mg tablets,2017-03-24
+SYN-0031,Amisulpride 200mg tablets,2017-04-21
+SYN-0031,AMISULPRIDE 800mg orodispersible tablets,2017-05-19
+SYN-0031,Amisulpride 200mg TABLETS,2017-06-16
+SYN-0031,Amisulpride 800mg tabs,2017-07-14
+SYN-0031,Amisulpride 400mg orodispersible tablets,2017-08-11
+SYN-0031,AMISULPRIDE 800mg TABLETS,2017-09-08
+SYN-0031,Amisulpride 800mg tablets,2017-10-06
+SYN-0031,Xeplion 100mg injection,2017-10-31
+SYN-0031,Xeplion 100mg injection,2017-11-28
+SYN-0031,Xeplion 100mg injection,2017-12-26
+SYN-0031,Xeplion 100mg injection,2018-01-23
+SYN-0031,Xeplion 100mg injection,2018-02-20
+SYN-0031,Xeplion 100mg injection,2018-03-20
+SYN-0031,Xeplion 100mg injection,2018-04-17
+SYN-0031,Xeplion 100mg injection,2018-05-15
+SYN-0031,Xeplion 100mg injection,2018-06-12
+SYN-0031,LURASIDONE 37mg orodispersible tablets,2018-07-22
+SYN-0031,LURASIDONE 74mg tablets,2018-08-19
+SYN-0031,LURASIDONE 74mg tabs,2018-09-16
+SYN-0031,Lurasidone 74mg tablets,2018-10-14
+SYN-0031,Olanzapine 15mg TABLETS,2018-11-07
+SYN-0031,Olanzapine 5mg orodispersible tablets,2018-12-05
+SYN-0031,Olanzapine 5mg TABLETS,2019-01-02
+SYN-0031,Olanzapine 10mg tablets,2019-01-30
+SYN-0031,Olanzapine 10mg tablets,2019-02-27
+SYN-0031,Olanzapine 20mg tablets,2019-03-27
+SYN-0031,OLANZAPINE 10mg orodispersible tablets,2019-05-22
+SYN-0031,Olanzapine 20mg orodispersible tablets,2019-06-19
+SYN-0031,Olanzapine 10mg tablets,2019-07-17
+SYN-0031,Olanzapine 15mg TABLETS,2019-08-14
+SYN-0031,Haloperidol 5mg orodispersible tablets,2019-08-15
+SYN-0031,Haloperidol 5mg tabs,2019-09-12
+SYN-0031,Metformin 500mg tablets,2019-09-14
+SYN-0031,Metformin 500mg TABLETS,2019-10-12
+SYN-0031,HALOPERIDOL 10mg tablets,2019-11-07
+SYN-0031,METFORMIN 500mg TABLETS,2019-11-09
+SYN-0031,Haloperidol 10mg tabs,2019-12-05
+SYN-0031,METFORMIN 500mg tabs,2019-12-07
+SYN-0031,HALOPERIDOL 2mg tabs,2020-01-02
+SYN-0031,METFORMIN 500mg TABLETS,2020-01-04
+SYN-0031,Haloperidol 2mg tablets,2020-01-30
+SYN-0031,Metformin 500mg TABLETS,2020-02-01
+SYN-0031,HALOPERIDOL 5mg tablets,2020-02-27
+SYN-0031,HALOPERIDOL 5mg orodispersible tablets,2020-03-26
+SYN-0031,Metformin 500mg tablets,2020-03-28
+SYN-0031,Haloperidol 5mg tabs,2020-04-23
+SYN-0031,Metformin 500mg tablets,2020-04-25
+SYN-0031,Haloperidol 2mg TABLETS,2020-05-21
+SYN-0031,Metformin 500mg TABLETS,2020-05-23
+SYN-0031,Haloperidol 2mg tabs,2020-06-18
+SYN-0031,METFORMIN 500mg TABLETS,2020-06-20
+SYN-0031,Haloperidol 2mg TABLETS,2020-07-16
+SYN-0031,Metformin 500mg tabs,2020-07-18
+SYN-0031,METFORMIN 500mg orodispersible tablets,2020-08-15
+SYN-0031,HALOPERIDOL 2mg orodispersible tablets,2020-09-10
+SYN-0031,Metformin 500mg tabs,2020-09-12
+SYN-0031,HALOPERIDOL 2mg tabs,2020-10-08
+SYN-0031,Metformin 500mg tabs,2020-10-10
+SYN-0031,Haloperidol 2mg tabs,2020-11-05
+SYN-0031,METFORMIN 500mg orodispersible tablets,2020-11-07
+SYN-0031,Haloperidol 10mg tablets,2020-12-03
+SYN-0031,METFORMIN 500mg orodispersible tablets,2021-01-02
+SYN-0031,Metformin 500mg orodispersible tablets,2021-01-30
+SYN-0031,Metformin 500mg orodispersible tablets,2021-02-27
+SYN-0031,METFORMIN 500mg tabs,2021-03-27
+SYN-0031,Metformin 500mg tabs,2021-04-24
+SYN-0031,Metformin 500mg tablets,2021-05-22
+SYN-0031,Metformin 500mg tablets,2021-06-19
+SYN-0031,Metformin 500mg orodispersible tablets,2021-07-17
+SYN-0031,METFORMIN 500mg TABLETS,2021-08-14
+SYN-0031,METFORMIN 500mg orodispersible tablets,2021-10-09
+SYN-0031,METFORMIN 500mg tablets,2021-11-06
+SYN-0031,Metformin 500mg tablets,2021-12-04
+SYN-0031,METFORMIN 500mg tablets,2022-01-01
+SYN-0031,METFORMIN 500mg tabs,2022-01-29
+SYN-0031,METFORMIN 500mg TABLETS,2022-02-26
+SYN-0031,METFORMIN 500mg TABLETS,2022-03-26
+SYN-0031,METFORMIN 500mg orodispersible tablets,2022-04-23
+SYN-0031,Metformin 500mg tablets,2022-05-21
+SYN-0031,METFORMIN 500mg tabs,2022-06-18
+SYN-0031,Metformin 500mg tablets,2022-07-16
+SYN-0031,METFORMIN 500mg orodispersible tablets,2022-08-13
+SYN-0031,Metformin 500mg TABLETS,2022-10-08
+SYN-0031,Metformin 500mg orodispersible tablets,2022-11-05
+SYN-0031,Metformin 500mg TABLETS,2022-12-03
+SYN-0032,LORAZEPAM 1mg tablets,2018-07-17
+SYN-0032,OLANZAPINE 10mg tabs,2018-07-17
+SYN-0032,Lorazepam 1mg tablets,2018-08-14
+SYN-0032,Olanzapine 10mg orodispersible tablets,2018-08-14
+SYN-0032,Olanzapine 15mg orodispersible tablets,2018-09-11
+SYN-0032,OLANZAPINE 10mg TABLETS,2018-10-09
+SYN-0032,ARIPIPRAZOLE 15mg tablets,2018-10-19
+SYN-0032,Aripiprazole 30mg tabs,2018-11-16
+SYN-0032,ARIPIPRAZOLE 30mg TABLETS,2018-12-14
+SYN-0032,Aripiprazole 20mg TABLETS,2019-01-11
+SYN-0032,ARIPIPRAZOLE 20mg tablets,2019-02-08
+SYN-0032,Aripiprazole 10mg TABLETS,2019-03-08
+SYN-0032,Aripiprazole 30mg tablets,2019-04-05
+SYN-0032,Aripiprazole 10mg orodispersible tablets,2019-05-03
+SYN-0032,Aripiprazole 10mg tablets,2019-05-31
+SYN-0032,Aripiprazole 20mg orodispersible tablets,2019-06-28
+SYN-0032,Aripiprazole 20mg TABLETS,2019-07-26
+SYN-0032,Aripiprazole 20mg tabs,2019-08-23
+SYN-0032,Aripiprazole 15mg tablets,2019-09-20
+SYN-0032,Aripiprazole 15mg tablets,2019-10-18
+SYN-0032,Aripiprazole 30mg tabs,2019-11-15
+SYN-0032,Aripiprazole 20mg TABLETS,2019-12-13
+SYN-0032,ARIPIPRAZOLE 10mg TABLETS,2020-01-10
+SYN-0032,Aripiprazole 10mg tablets,2020-02-07
+SYN-0032,Aripiprazole 10mg orodispersible tablets,2020-03-06
+SYN-0032,Aripiprazole 30mg tabs,2020-04-03
+SYN-0032,ARIPIPRAZOLE 30mg TABLETS,2020-05-01
+SYN-0032,ARIPIPRAZOLE 30mg orodispersible tablets,2020-05-29
+SYN-0032,Aripiprazole 10mg TABLETS,2020-06-26
+SYN-0032,ARIPIPRAZOLE 15mg tabs,2020-07-24
+SYN-0032,Aripiprazole 15mg TABLETS,2020-08-21
+SYN-0032,Aripiprazole 15mg tabs,2020-09-18
+SYN-0032,Aripiprazole 30mg orodispersible tablets,2020-10-16
+SYN-0032,Aripiprazole 10mg orodispersible tablets,2020-11-13
+SYN-0032,Aripiprazole 30mg TABLETS,2020-12-11
+SYN-0032,ARIPIPRAZOLE 20mg TABLETS,2021-01-08
+SYN-0032,ARIPIPRAZOLE 30mg orodispersible tablets,2021-02-05
+SYN-0032,Aripiprazole 20mg tabs,2021-03-05
+SYN-0032,Aripiprazole 15mg orodispersible tablets,2021-04-02
+SYN-0032,Aripiprazole 30mg orodispersible tablets,2021-04-30
+SYN-0032,ARIPIPRAZOLE 10mg tablets,2021-05-28
+SYN-0032,Aripiprazole 15mg tabs,2021-06-25
+SYN-0033,RISPERIDONE 2mg orodispersible tablets,2018-01-17
+SYN-0033,Risperidone 3mg orodispersible tablets,2018-02-14
+SYN-0033,Risperidone 2mg orodispersible tablets,2018-03-14
+SYN-0033,RISPERIDONE 6mg tablets,2018-04-11
+SYN-0033,Xeplion 100mg injection,2018-04-17
+SYN-0033,Sertraline 50mg orodispersible tablets,2018-05-14
+SYN-0033,Xeplion 100mg injection,2018-05-15
+SYN-0033,SERTRALINE 50mg TABLETS,2018-06-11
+SYN-0033,SERTRALINE 100mg orodispersible tablets,2018-07-09
+SYN-0033,Xeplion 100mg injection,2018-07-10
+SYN-0033,SERTRALINE 100mg tabs,2018-08-06
+SYN-0033,Xeplion 100mg injection,2018-08-07
+SYN-0033,SERTRALINE 100mg tablets,2018-09-03
+SYN-0033,Xeplion 100mg injection,2018-09-04
+SYN-0033,Sertraline 100mg orodispersible tablets,2018-10-01
+SYN-0033,Xeplion 100mg injection,2018-10-02
+SYN-0033,Olanzapine 15mg tabs,2018-10-22
+SYN-0033,Sertraline 100mg tabs,2018-10-29
+SYN-0033,Olanzapine 5mg orodispersible tablets,2018-11-19
+SYN-0033,SERTRALINE 100mg TABLETS,2018-11-26
+SYN-0033,Olanzapine 5mg TABLETS,2018-12-17
+SYN-0033,Sertraline 100mg TABLETS,2018-12-24
+SYN-0033,OLANZAPINE 5mg TABLETS,2019-01-14
+SYN-0033,Sertraline 50mg TABLETS,2019-01-21
+SYN-0033,Olanzapine 15mg tabs,2019-02-11
+SYN-0033,Sertraline 50mg tabs,2019-02-18
+SYN-0033,OLANZAPINE 15mg orodispersible tablets,2019-03-11
+SYN-0033,Sertraline 50mg tabs,2019-03-18
+SYN-0033,Olanzapine 15mg tabs,2019-04-08
+SYN-0033,SERTRALINE 50mg TABLETS,2019-04-15
+SYN-0033,OLANZAPINE 20mg orodispersible tablets,2019-05-06
+SYN-0033,SERTRALINE 50mg tablets,2019-05-13
+SYN-0033,zuclopenthixol decanoate 200mg injection,2019-05-22
+SYN-0033,Sertraline 100mg TABLETS,2019-06-10
+SYN-0033,zuclopenthixol decanoate 200mg injection,2019-06-19
+SYN-0033,Sertraline 50mg tabs,2019-07-08
+SYN-0033,zuclopenthixol decanoate 200mg injection,2019-07-17
+SYN-0033,Sertraline 100mg orodispersible tablets,2019-08-05
+SYN-0033,zuclopenthixol decanoate 200mg injection,2019-08-14
+SYN-0033,SERTRALINE 50mg orodispersible tablets,2019-09-02
+SYN-0033,zuclopenthixol decanoate 200mg injection,2019-09-11
+SYN-0033,SERTRALINE 50mg tabs,2019-09-30
+SYN-0033,zuclopenthixol decanoate 200mg injection,2019-10-09
+SYN-0033,SERTRALINE 50mg orodispersible tablets,2019-10-28
+SYN-0033,zuclopenthixol decanoate 200mg injection,2019-11-06
+SYN-0033,Sertraline 100mg orodispersible tablets,2019-11-25
+SYN-0033,zuclopenthixol decanoate 200mg injection,2020-01-01
+SYN-0033,Sertraline 100mg tabs,2020-01-20
+SYN-0033,zuclopenthixol decanoate 200mg injection,2020-01-29
+SYN-0033,zuclopenthixol decanoate 200mg injection,2020-02-26
+SYN-0033,Aripiprazole 15mg orodispersible tablets,2020-03-12
+SYN-0033,Sertraline 100mg TABLETS,2020-03-16
+SYN-0033,Aripiprazole 30mg tablets,2020-04-09
+SYN-0033,SERTRALINE 50mg orodispersible tablets,2020-04-13
+SYN-0033,Aripiprazole 20mg TABLETS,2020-05-07
+SYN-0033,SERTRALINE 50mg tablets,2020-05-11
+SYN-0033,Aripiprazole 20mg TABLETS,2020-06-04
+SYN-0033,Aripiprazole 20mg tablets,2020-07-02
+SYN-0033,Aripiprazole 20mg tabs,2020-07-30
+SYN-0033,haloperidol decanoate 50mg injection,2020-08-13
+SYN-0033,haloperidol decanoate 50mg injection,2020-09-10
+SYN-0033,haloperidol decanoate 50mg injection,2020-10-08
+SYN-0033,haloperidol decanoate 50mg injection,2020-11-05
+SYN-0033,haloperidol decanoate 50mg injection,2020-12-03
+SYN-0033,haloperidol decanoate 50mg injection,2020-12-31
+SYN-0033,haloperidol decanoate 50mg injection,2021-01-28
+SYN-0033,haloperidol decanoate 50mg injection,2021-02-25
+SYN-0033,Quetiapine 600mg orodispersible tablets,2021-03-02
+SYN-0033,haloperidol decanoate 50mg injection,2021-03-25
+SYN-0033,Quetiapine 200mg tablets,2021-03-30
+SYN-0033,haloperidol decanoate 50mg injection,2021-04-22
+SYN-0033,Quetiapine 400mg tablets,2021-04-27
+SYN-0033,haloperidol decanoate 50mg injection,2021-05-20
+SYN-0033,Quetiapine 200mg tabs,2021-05-25
+SYN-0033,haloperidol decanoate 50mg injection,2021-06-17
+SYN-0033,QUETIAPINE 600mg orodispersible tablets,2021-06-22
+SYN-0033,haloperidol decanoate 50mg injection,2021-07-15
+SYN-0033,Quetiapine 200mg tablets,2021-07-20
+SYN-0033,haloperidol decanoate 50mg injection,2021-08-12
+SYN-0033,QUETIAPINE 400mg orodispersible tablets,2021-08-17
+SYN-0033,QUETIAPINE 200mg tablets,2021-09-14
+SYN-0033,haloperidol decanoate 50mg injection,2021-10-07
+SYN-0033,Quetiapine 600mg tabs,2021-10-12
+SYN-0033,haloperidol decanoate 50mg injection,2021-11-04
+SYN-0033,Quetiapine 200mg orodispersible tablets,2021-11-09
+SYN-0033,haloperidol decanoate 50mg injection,2021-12-02
+SYN-0033,QUETIAPINE 200mg tablets,2021-12-07
+SYN-0033,haloperidol decanoate 50mg injection,2021-12-30
+SYN-0033,Quetiapine 200mg tabs,2022-01-04
+SYN-0033,haloperidol decanoate 50mg injection,2022-01-27
+SYN-0033,Quetiapine 200mg TABLETS,2022-02-01
+SYN-0033,haloperidol decanoate 50mg injection,2022-02-24
+SYN-0033,Quetiapine 200mg orodispersible tablets,2022-03-01
+SYN-0033,haloperidol decanoate 50mg injection,2022-03-24
+SYN-0033,Quetiapine 400mg orodispersible tablets,2022-03-29
+SYN-0036,Olanzapine 15mg tabs,2019-10-31
+SYN-0036,Olanzapine 10mg orodispersible tablets,2019-11-28
+SYN-0036,Olanzapine 20mg TABLETS,2019-12-26
+SYN-0036,OLANZAPINE 5mg tablets,2020-01-23
+SYN-0036,OLANZAPINE 5mg tabs,2020-02-20
+SYN-0036,Olanzapine 10mg TABLETS,2020-03-19
+SYN-0036,OLANZAPINE 15mg TABLETS,2020-05-14
+SYN-0036,OLANZAPINE 20mg tabs,2020-07-09
+SYN-0036,OLANZAPINE 10mg tablets,2020-08-06
+SYN-0036,Olanzapine 10mg tablets,2020-09-03
+SYN-0036,Olanzapine 10mg orodispersible tablets,2020-10-01
+SYN-0036,Olanzapine 10mg TABLETS,2020-10-29
+SYN-0036,OLANZAPINE 5mg orodispersible tablets,2020-11-26
+SYN-0036,Olanzapine 15mg orodispersible tablets,2020-12-24
+SYN-0036,Olanzapine 15mg TABLETS,2021-01-21
+SYN-0036,Olanzapine 5mg TABLETS,2021-02-18
+SYN-0036,Olanzapine 15mg TABLETS,2021-03-18
+SYN-0036,Olanzapine 20mg TABLETS,2021-04-15
+SYN-0036,OLANZAPINE 15mg orodispersible tablets,2021-05-13
+SYN-0036,Olanzapine 20mg TABLETS,2021-07-08
+SYN-0037,Quetiapine 600mg tablets,2019-06-01
+SYN-0037,QUETIAPINE 400mg TABLETS,2019-07-27
+SYN-0037,QUETIAPINE 600mg TABLETS,2019-08-24
+SYN-0037,QUETIAPINE 600mg tablets,2019-09-21
+SYN-0037,QUETIAPINE 200mg TABLETS,2019-10-19
+SYN-0037,Quetiapine 200mg tabs,2019-12-14
+SYN-0037,Risperidone 3mg tabs,2020-01-01
+SYN-0037,RISPERIDONE 3mg tablets,2020-01-29
+SYN-0037,Risperidone 2mg tablets,2020-03-25
+SYN-0037,haloperidol decanoate 50mg injection,2020-04-17
+SYN-0037,haloperidol decanoate 50mg injection,2020-05-15
+SYN-0037,Procyclidine 5mg tablets,2020-05-27
+SYN-0037,haloperidol decanoate 50mg injection,2020-06-12
+SYN-0037,Procyclidine 5mg tabs,2020-06-24
+SYN-0037,haloperidol decanoate 50mg injection,2020-07-10
+SYN-0037,Procyclidine 5mg tabs,2020-07-22
+SYN-0037,haloperidol decanoate 50mg injection,2020-08-07
+SYN-0037,PROCYCLIDINE 5mg TABLETS,2020-08-19
+SYN-0037,haloperidol decanoate 50mg injection,2020-09-04
+SYN-0037,Procyclidine 5mg tablets,2020-09-16
+SYN-0037,haloperidol decanoate 50mg injection,2020-10-02
+SYN-0037,Procyclidine 5mg tablets,2020-10-14
+SYN-0037,haloperidol decanoate 50mg injection,2020-10-30
+SYN-0037,PROCYCLIDINE 5mg TABLETS,2020-11-11
+SYN-0037,haloperidol decanoate 50mg injection,2020-11-27
+SYN-0037,PROCYCLIDINE 5mg orodispersible tablets,2020-12-09
+SYN-0037,haloperidol decanoate 50mg injection,2020-12-25
+SYN-0037,PROCYCLIDINE 5mg tablets,2021-01-06
+SYN-0037,haloperidol decanoate 50mg injection,2021-01-22
+SYN-0037,Amisulpride 200mg tabs,2021-01-26
+SYN-0037,Amisulpride 400mg orodispersible tablets,2021-02-23
+SYN-0037,AMISULPRIDE 200mg orodispersible tablets,2021-04-20
+SYN-0037,Amisulpride 400mg tabs,2021-05-18
+SYN-0037,Amisulpride 400mg TABLETS,2021-06-15
+SYN-0037,Amisulpride 800mg tabs,2021-07-13
+SYN-0037,Amisulpride 200mg tabs,2021-08-10
+SYN-0037,ARIPIPRAZOLE 10mg TABLETS,2021-09-20
+SYN-0037,ARIPIPRAZOLE 15mg orodispersible tablets,2021-10-18
+SYN-0037,Aripiprazole 20mg tablets,2021-11-15
+SYN-0037,ARIPIPRAZOLE 30mg tablets,2021-12-13
+SYN-0037,ARIPIPRAZOLE 15mg tabs,2022-01-10
+SYN-0037,Aripiprazole 15mg orodispersible tablets,2022-02-07
+SYN-0037,ARIPIPRAZOLE 20mg tablets,2022-03-07
+SYN-0037,Aripiprazole 15mg TABLETS,2022-04-04
+SYN-0037,ARIPIPRAZOLE 20mg orodispersible tablets,2022-05-02
+SYN-0037,Aripiprazole 20mg orodispersible tablets,2022-05-30
+SYN-0037,ARIPIPRAZOLE 20mg tablets,2022-06-27
+SYN-0037,Aripiprazole 30mg tabs,2022-07-25
+SYN-0037,Aripiprazole 20mg TABLETS,2022-08-22
+SYN-0037,Aripiprazole 10mg orodispersible tablets,2022-09-19
+SYN-0037,ARIPIPRAZOLE 10mg orodispersible tablets,2022-10-17
+SYN-0037,Aripiprazole 15mg TABLETS,2022-11-14
+SYN-0037,Aripiprazole 30mg tablets,2022-12-12
+SYN-0037,Aripiprazole 30mg orodispersible tablets,2023-01-09
+SYN-0037,Aripiprazole 10mg tabs,2023-02-06
+SYN-0037,Aripiprazole 20mg TABLETS,2023-03-06
+SYN-0037,Aripiprazole 20mg tablets,2023-04-03
+SYN-0037,Aripiprazole 20mg tabs,2023-05-01
+SYN-0037,ARIPIPRAZOLE 30mg orodispersible tablets,2023-05-29
+SYN-0037,ARIPIPRAZOLE 30mg tabs,2023-08-21
+SYN-0037,Aripiprazole 30mg tabs,2023-09-18
+SYN-0037,Aripiprazole 10mg tabs,2023-10-16
+SYN-0037,Aripiprazole 20mg tabs,2023-11-13
+SYN-0037,Aripiprazole 30mg tabs,2023-12-11
+SYN-0037,ARIPIPRAZOLE 30mg orodispersible tablets,2024-01-08
+SYN-0037,Aripiprazole 20mg tabs,2024-02-05
+SYN-0037,ARIPIPRAZOLE 15mg tablets,2024-04-01
+SYN-0037,Aripiprazole 15mg orodispersible tablets,2024-04-29
+SYN-0037,Aripiprazole 20mg tablets,2024-05-27
+SYN-0038,LORAZEPAM 1mg tablets,2018-12-29
+SYN-0038,Olanzapine 15mg tablets,2018-12-29
+SYN-0038,Lorazepam 1mg tabs,2019-01-26
+SYN-0038,OLANZAPINE 15mg tabs,2019-01-26
+SYN-0038,Mirtazapine 15mg orodispersible tablets,2019-02-12
+SYN-0038,Olanzapine 15mg tabs,2019-02-23
+SYN-0038,MIRTAZAPINE 30mg TABLETS,2019-03-12
+SYN-0038,OLANZAPINE 15mg TABLETS,2019-03-23
+SYN-0038,Mirtazapine 30mg orodispersible tablets,2019-04-09
+SYN-0038,OLANZAPINE 5mg tablets,2019-04-20
+SYN-0038,MIRTAZAPINE 15mg tablets,2019-05-07
+SYN-0038,OLANZAPINE 20mg orodispersible tablets,2019-05-18
+SYN-0038,MIRTAZAPINE 30mg tabs,2019-06-04
+SYN-0038,Olanzapine 5mg TABLETS,2019-06-15
+SYN-0038,MIRTAZAPINE 30mg TABLETS,2019-07-02
+SYN-0038,Olanzapine 10mg tabs,2019-07-13
+SYN-0038,Mirtazapine 30mg tablets,2019-07-30
+SYN-0038,Olanzapine 20mg TABLETS,2019-08-10
+SYN-0038,Mirtazapine 30mg tabs,2019-08-27
+SYN-0038,Olanzapine 10mg tabs,2019-09-07
+SYN-0038,Mirtazapine 30mg TABLETS,2019-09-24
+SYN-0038,OLANZAPINE 5mg TABLETS,2019-10-05
+SYN-0038,Mirtazapine 15mg tabs,2019-10-22
+SYN-0038,OLANZAPINE 15mg orodispersible tablets,2019-11-02
+SYN-0038,Mirtazapine 30mg tabs,2019-11-19
+SYN-0038,Olanzapine 10mg orodispersible tablets,2019-11-30
+SYN-0038,Mirtazapine 30mg orodispersible tablets,2019-12-17
+SYN-0038,OLANZAPINE 10mg orodispersible tablets,2019-12-28
+SYN-0038,Mirtazapine 15mg tabs,2020-01-14
+SYN-0038,OLANZAPINE 20mg TABLETS,2020-01-25
+SYN-0038,MIRTAZAPINE 30mg TABLETS,2020-02-11
+SYN-0038,Olanzapine 20mg orodispersible tablets,2020-02-22
+SYN-0038,Mirtazapine 30mg orodispersible tablets,2020-03-10
+SYN-0038,OLANZAPINE 20mg orodispersible tablets,2020-03-21
+SYN-0038,MIRTAZAPINE 30mg TABLETS,2020-04-07
+SYN-0038,MIRTAZAPINE 15mg tabs,2020-05-05
+SYN-0038,Olanzapine 20mg tablets,2020-05-16
+SYN-0038,Mirtazapine 15mg TABLETS,2020-06-02
+SYN-0038,OLANZAPINE 5mg TABLETS,2020-06-13
+SYN-0038,Mirtazapine 30mg tabs,2020-06-30
+SYN-0038,Olanzapine 5mg tabs,2020-07-11
+SYN-0038,Mirtazapine 15mg orodispersible tablets,2020-07-28
+SYN-0038,MIRTAZAPINE 30mg TABLETS,2020-08-25
+SYN-0038,MIRTAZAPINE 15mg tablets,2020-09-22
+SYN-0038,MIRTAZAPINE 30mg tablets,2020-10-20
+SYN-0038,MIRTAZAPINE 15mg TABLETS,2020-11-17
+SYN-0038,MIRTAZAPINE 30mg orodispersible tablets,2020-12-15
+SYN-0038,Mirtazapine 30mg tabs,2021-01-12
+SYN-0038,MIRTAZAPINE 15mg orodispersible tablets,2021-02-09
+SYN-0038,MIRTAZAPINE 30mg tabs,2021-03-09
+SYN-0038,Mirtazapine 30mg tablets,2021-05-04
+SYN-0038,MIRTAZAPINE 15mg tabs,2021-06-01
+SYN-0038,MIRTAZAPINE 15mg tabs,2021-06-29
+SYN-0039,Amisulpride 200mg tabs,2016-11-30
+SYN-0039,Amisulpride 200mg orodispersible tablets,2016-12-28
+SYN-0039,Amisulpride 800mg orodispersible tablets,2017-01-25
+SYN-0039,AMISULPRIDE 800mg tablets,2017-02-22
+SYN-0039,Amisulpride 800mg TABLETS,2017-03-22
+SYN-0039,Amisulpride 200mg TABLETS,2017-05-17
+SYN-0039,Amisulpride 800mg orodispersible tablets,2017-06-14
+SYN-0039,AMISULPRIDE 200mg orodispersible tablets,2017-07-12
+SYN-0039,ARIPIPRAZOLE 15mg tablets,2017-08-04
+SYN-0039,Amisulpride 800mg tablets,2017-08-09
+SYN-0039,Aripiprazole 15mg TABLETS,2017-09-01
+SYN-0039,Amisulpride 200mg orodispersible tablets,2017-09-06
+SYN-0039,Aripiprazole 10mg orodispersible tablets,2017-09-29
+SYN-0039,AMISULPRIDE 800mg tabs,2017-10-04
+SYN-0039,ARIPIPRAZOLE 30mg tabs,2017-10-27
+SYN-0039,AMISULPRIDE 800mg tablets,2017-11-01
+SYN-0039,ARIPIPRAZOLE 20mg tabs,2017-11-24
+SYN-0039,AMISULPRIDE 400mg tablets,2017-11-29
+SYN-0039,Aripiprazole 10mg tabs,2017-12-22
+SYN-0039,AMISULPRIDE 400mg tablets,2017-12-27
+SYN-0039,ARIPIPRAZOLE 10mg TABLETS,2018-01-19
+SYN-0039,AMISULPRIDE 800mg orodispersible tablets,2018-01-24
+SYN-0039,Aripiprazole 10mg tabs,2018-02-16
+SYN-0039,Amisulpride 200mg orodispersible tablets,2018-02-21
+SYN-0039,Aripiprazole 30mg TABLETS,2018-03-16
+SYN-0039,Amisulpride 800mg tabs,2018-03-21
+SYN-0039,ARIPIPRAZOLE 10mg tablets,2018-04-13
+SYN-0039,Amisulpride 200mg tabs,2018-04-18
+SYN-0040,Amisulpride 200mg tabs,2017-07-06
+SYN-0040,Lorazepam 1mg tablets,2017-07-06
+SYN-0040,Amisulpride 800mg tabs,2017-08-03
+SYN-0040,LORAZEPAM 1mg orodispersible tablets,2017-08-03
+SYN-0040,Amisulpride 200mg orodispersible tablets,2017-08-31
+SYN-0040,Amisulpride 200mg TABLETS,2017-09-28
+SYN-0040,AMISULPRIDE 400mg tablets,2017-10-26
+SYN-0040,Amisulpride 200mg tablets,2017-11-23
+SYN-0040,Amisulpride 200mg TABLETS,2017-12-21
+SYN-0040,AMISULPRIDE 400mg tabs,2018-01-18
+SYN-0040,Amisulpride 400mg tabs,2018-02-15
+SYN-0040,Amisulpride 400mg TABLETS,2018-03-15
+SYN-0040,AMISULPRIDE 800mg tabs,2018-04-12
+SYN-0040,AMISULPRIDE 400mg TABLETS,2018-05-10
+SYN-0040,Amisulpride 400mg orodispersible tablets,2018-06-07
+SYN-0040,AMISULPRIDE 200mg orodispersible tablets,2018-07-05
+SYN-0040,Amisulpride 200mg tabs,2018-08-02
+SYN-0040,Amisulpride 400mg TABLETS,2018-08-30
+SYN-0040,AMISULPRIDE 800mg orodispersible tablets,2018-09-27
+SYN-0040,AMISULPRIDE 800mg tabs,2018-10-25
+SYN-0040,Amisulpride 200mg tablets,2018-12-20
+SYN-0040,Amisulpride 200mg TABLETS,2019-01-17
+SYN-0042,Aripiprazole 30mg tabs,2017-03-25
+SYN-0042,Lorazepam 1mg tabs,2017-03-25
+SYN-0042,Aripiprazole 15mg tabs,2017-04-22
+SYN-0042,LORAZEPAM 1mg TABLETS,2017-04-22
+SYN-0042,Aripiprazole 30mg TABLETS,2017-05-20
+SYN-0042,Aripiprazole 10mg tabs,2017-06-17
+SYN-0042,ARIPIPRAZOLE 15mg TABLETS,2017-07-15
+SYN-0042,ARIPIPRAZOLE 20mg tablets,2017-08-12
+SYN-0042,LURASIDONE 74mg tabs,2017-09-25
+SYN-0042,Lurasidone 37mg TABLETS,2017-10-23
+SYN-0042,Lurasidone 74mg tablets,2017-11-20
+SYN-0042,Lurasidone 74mg orodispersible tablets,2017-12-18
+SYN-0042,Lurasidone 74mg orodispersible tablets,2018-01-15
+SYN-0042,LURASIDONE 37mg orodispersible tablets,2018-02-12
+SYN-0042,LURASIDONE 74mg tablets,2018-04-09
+SYN-0042,Lurasidone 74mg tablets,2018-05-07
+SYN-0042,Lurasidone 74mg tablets,2018-06-04
+SYN-0042,LURASIDONE 37mg TABLETS,2018-06-21
+SYN-0042,Lurasidone 74mg orodispersible tablets,2018-07-19
+SYN-0042,LURASIDONE 74mg tablets,2018-08-16
+SYN-0042,Lurasidone 74mg tablets,2018-09-13
+SYN-0042,Lurasidone 37mg tablets,2018-10-11
+SYN-0042,Lurasidone 74mg tabs,2018-11-08
+SYN-0042,Lurasidone 37mg tabs,2018-12-06
+SYN-0042,Clozapine 450mg TABLETS,2018-12-13
+SYN-0042,Clozapine 400mg tabs,2019-01-10
+SYN-0042,Clozapine 400mg orodispersible tablets,2019-02-07
+SYN-0042,Clozapine 200mg TABLETS,2019-03-07
+SYN-0042,Clozapine 300mg orodispersible tablets,2019-04-04
+SYN-0042,CLOZAPINE 200mg tabs,2019-05-02
+SYN-0042,Clozapine 300mg tablets,2019-05-30
+SYN-0042,Clozapine 400mg tablets,2019-06-27
+SYN-0043,Lorazepam 1mg orodispersible tablets,2020-09-22
+SYN-0043,Olanzapine 5mg orodispersible tablets,2020-09-22
+SYN-0043,LORAZEPAM 1mg orodispersible tablets,2020-10-20
+SYN-0043,Olanzapine 20mg orodispersible tablets,2020-10-20
+SYN-0043,OLANZAPINE 15mg orodispersible tablets,2020-11-17
+SYN-0043,MIRTAZAPINE 30mg orodispersible tablets,2020-11-25
+SYN-0043,OLANZAPINE 20mg tabs,2020-12-15
+SYN-0043,MIRTAZAPINE 30mg tabs,2020-12-23
+SYN-0043,Olanzapine 10mg tabs,2021-01-12
+SYN-0043,Mirtazapine 30mg tabs,2021-01-20
+SYN-0043,OLANZAPINE 15mg orodispersible tablets,2021-02-09
+SYN-0043,Mirtazapine 15mg TABLETS,2021-02-17
+SYN-0043,OLANZAPINE 15mg TABLETS,2021-03-09
+SYN-0043,MIRTAZAPINE 30mg tablets,2021-03-17
+SYN-0043,OLANZAPINE 10mg orodispersible tablets,2021-04-06
+SYN-0043,Mirtazapine 15mg orodispersible tablets,2021-04-14
+SYN-0043,OLANZAPINE 10mg tablets,2021-05-04
+SYN-0043,Mirtazapine 30mg tablets,2021-05-12
+SYN-0043,Olanzapine 20mg TABLETS,2021-06-01
+SYN-0043,OLANZAPINE 10mg tabs,2021-06-29
+SYN-0043,Mirtazapine 30mg orodispersible tablets,2021-07-07
+SYN-0043,MIRTAZAPINE 30mg orodispersible tablets,2021-08-04
+SYN-0043,OLANZAPINE 10mg TABLETS,2021-08-24
+SYN-0043,Mirtazapine 15mg tablets,2021-09-01
+SYN-0043,Olanzapine 5mg tablets,2021-09-21
+SYN-0043,Mirtazapine 30mg tabs,2021-09-29
+SYN-0043,Olanzapine 15mg orodispersible tablets,2021-10-19
+SYN-0043,MIRTAZAPINE 15mg tablets,2021-10-27
+SYN-0043,Olanzapine 15mg tabs,2021-11-16
+SYN-0043,Mirtazapine 30mg tabs,2021-11-24
+SYN-0043,Olanzapine 20mg TABLETS,2021-12-14
+SYN-0043,Mirtazapine 30mg orodispersible tablets,2021-12-22
+SYN-0043,Olanzapine 15mg TABLETS,2022-01-11
+SYN-0043,Mirtazapine 30mg orodispersible tablets,2022-01-19
+SYN-0043,Olanzapine 5mg tabs,2022-02-08
+SYN-0043,MIRTAZAPINE 30mg tabs,2022-02-16
+SYN-0043,Olanzapine 10mg TABLETS,2022-03-08
+SYN-0043,MIRTAZAPINE 30mg TABLETS,2022-03-16
+SYN-0043,OLANZAPINE 10mg TABLETS,2022-04-05
+SYN-0043,MIRTAZAPINE 15mg TABLETS,2022-04-13
+SYN-0043,Olanzapine 15mg tabs,2022-05-03
+SYN-0043,Mirtazapine 30mg tabs,2022-05-11
+SYN-0043,OLANZAPINE 15mg tabs,2022-05-31
+SYN-0043,MIRTAZAPINE 30mg tabs,2022-06-08
+SYN-0043,Olanzapine 15mg TABLETS,2022-06-28
+SYN-0043,MIRTAZAPINE 15mg orodispersible tablets,2022-07-06
+SYN-0043,Olanzapine 15mg tabs,2022-07-26
+SYN-0043,Mirtazapine 30mg TABLETS,2022-08-03
+SYN-0043,Olanzapine 10mg tablets,2022-08-23
+SYN-0043,MIRTAZAPINE 15mg tabs,2022-08-31
+SYN-0043,Olanzapine 5mg tabs,2022-09-20
+SYN-0043,Mirtazapine 30mg tablets,2022-09-28
+SYN-0043,OLANZAPINE 10mg tabs,2022-10-18
+SYN-0043,OLANZAPINE 5mg tablets,2022-11-15
+SYN-0043,Olanzapine 20mg orodispersible tablets,2022-12-13
+SYN-0043,OLANZAPINE 15mg tablets,2023-01-10
+SYN-0043,Olanzapine 5mg orodispersible tablets,2023-02-07
+SYN-0043,OLANZAPINE 20mg tabs,2023-03-07
+SYN-0043,Olanzapine 20mg TABLETS,2023-04-04
+SYN-0043,Olanzapine 5mg TABLETS,2023-05-02
+SYN-0043,Olanzapine 5mg tablets,2023-05-30
+SYN-0043,Olanzapine 10mg TABLETS,2023-06-27
+SYN-0043,OLANZAPINE 10mg tablets,2023-07-25
+SYN-0043,OLANZAPINE 15mg TABLETS,2023-08-22
+SYN-0044,LORAZEPAM 1mg orodispersible tablets,2016-04-24
+SYN-0044,QUETIAPINE 400mg TABLETS,2016-04-24
+SYN-0044,Lorazepam 1mg tabs,2016-05-22
+SYN-0044,Quetiapine 200mg tablets,2016-05-22
+SYN-0044,Sertraline 100mg TABLETS,2016-05-31
+SYN-0044,Quetiapine 400mg tablets,2016-06-19
+SYN-0044,SERTRALINE 100mg orodispersible tablets,2016-06-28
+SYN-0044,QUETIAPINE 600mg tabs,2016-07-17
+SYN-0044,Sertraline 100mg tabs,2016-07-26
+SYN-0044,Quetiapine 200mg tablets,2016-08-14
+SYN-0044,Sertraline 100mg orodispersible tablets,2016-08-23
+SYN-0044,QUETIAPINE 600mg tabs,2016-09-11
+SYN-0044,SERTRALINE 50mg tabs,2016-09-20
+SYN-0044,QUETIAPINE 200mg orodispersible tablets,2016-10-09
+SYN-0044,SERTRALINE 50mg tablets,2016-10-18
+SYN-0044,Quetiapine 600mg tablets,2016-11-06
+SYN-0044,SERTRALINE 50mg TABLETS,2016-11-15
+SYN-0044,QUETIAPINE 200mg orodispersible tablets,2016-12-04
+SYN-0044,SERTRALINE 50mg tabs,2016-12-13
+SYN-0044,QUETIAPINE 200mg TABLETS,2017-01-01
+SYN-0044,SERTRALINE 50mg TABLETS,2017-01-10
+SYN-0044,QUETIAPINE 600mg tabs,2017-01-29
+SYN-0044,Sertraline 100mg TABLETS,2017-02-07
+SYN-0044,Quetiapine 200mg orodispersible tablets,2017-02-26
+SYN-0044,QUETIAPINE 200mg tabs,2017-03-26
+SYN-0044,Quetiapine 600mg tablets,2017-04-23
+SYN-0044,Quetiapine 600mg TABLETS,2017-05-21
+SYN-0044,Quetiapine 600mg orodispersible tablets,2017-06-18
+SYN-0044,QUETIAPINE 200mg TABLETS,2017-07-16
+SYN-0044,Quetiapine 400mg tabs,2017-08-13
+SYN-0044,QUETIAPINE 600mg orodispersible tablets,2017-09-10
+SYN-0044,Quetiapine 600mg orodispersible tablets,2017-10-08
+SYN-0044,Quetiapine 400mg tabs,2017-11-05
+SYN-0044,QUETIAPINE 600mg tablets,2017-12-03
+SYN-0044,QUETIAPINE 400mg TABLETS,2017-12-31
+SYN-0044,Quetiapine 600mg TABLETS,2018-01-28
+SYN-0044,QUETIAPINE 600mg tabs,2018-02-25
+SYN-0044,Quetiapine 400mg tabs,2018-03-25
+SYN-0044,Quetiapine 200mg tablets,2018-04-22
+SYN-0044,Quetiapine 200mg tabs,2018-05-20
+SYN-0044,QUETIAPINE 200mg tablets,2018-06-17
+SYN-0044,Quetiapine 400mg TABLETS,2018-07-15
+SYN-0044,QUETIAPINE 600mg tabs,2018-08-12
+SYN-0045,Lorazepam 1mg TABLETS,2016-03-06
+SYN-0045,OLANZAPINE 10mg tabs,2016-03-06
+SYN-0045,Olanzapine 10mg TABLETS,2016-04-03
+SYN-0045,Olanzapine 15mg tabs,2016-05-01
+SYN-0045,Olanzapine 15mg TABLETS,2016-05-29
+SYN-0045,OLANZAPINE 5mg TABLETS,2016-06-26
+SYN-0045,Olanzapine 15mg orodispersible tablets,2016-07-24
+SYN-0045,Olanzapine 10mg orodispersible tablets,2016-08-21
+SYN-0045,Olanzapine 15mg tablets,2016-09-18
+SYN-0045,Olanzapine 20mg tablets,2016-10-16
+SYN-0045,Olanzapine 20mg TABLETS,2016-11-13
+SYN-0045,OLANZAPINE 15mg TABLETS,2016-12-11
+SYN-0045,OLANZAPINE 20mg TABLETS,2017-01-08
+SYN-0045,Olanzapine 5mg orodispersible tablets,2017-02-05
+SYN-0045,OLANZAPINE 20mg tabs,2017-03-05
+SYN-0045,OLANZAPINE 5mg TABLETS,2017-04-02
+SYN-0045,OLANZAPINE 15mg tablets,2017-04-30
+SYN-0045,Olanzapine 20mg tablets,2017-05-28
+SYN-0045,Olanzapine 10mg TABLETS,2017-06-25
+SYN-0045,OLANZAPINE 5mg orodispersible tablets,2017-07-23
+SYN-0045,Olanzapine 15mg orodispersible tablets,2017-08-20
+SYN-0045,Olanzapine 5mg tabs,2017-09-17
+SYN-0045,OLANZAPINE 10mg tablets,2017-10-15
+SYN-0045,Olanzapine 10mg orodispersible tablets,2017-11-12
+SYN-0045,Olanzapine 20mg tablets,2017-12-10
+SYN-0045,OLANZAPINE 10mg orodispersible tablets,2018-01-07
+SYN-0045,Olanzapine 5mg orodispersible tablets,2018-02-04
+SYN-0045,Olanzapine 10mg orodispersible tablets,2018-03-04
+SYN-0045,OLANZAPINE 5mg orodispersible tablets,2018-04-01
+SYN-0045,Olanzapine 15mg tablets,2018-04-29
+SYN-0045,Olanzapine 10mg TABLETS,2018-05-27
+SYN-0045,Olanzapine 10mg orodispersible tablets,2018-06-24
+SYN-0045,OLANZAPINE 15mg tablets,2018-07-22
+SYN-0045,OLANZAPINE 5mg tablets,2018-08-19
+SYN-0045,OLANZAPINE 10mg TABLETS,2018-09-16
+SYN-0045,Olanzapine 20mg tablets,2018-11-11
+SYN-0045,Olanzapine 15mg tablets,2019-01-06
+SYN-0045,OLANZAPINE 10mg orodispersible tablets,2019-02-03
+SYN-0045,OLANZAPINE 5mg tablets,2019-03-03
+SYN-0045,Olanzapine 10mg orodispersible tablets,2019-03-31
+SYN-0045,Olanzapine 20mg orodispersible tablets,2019-04-28
+SYN-0045,Olanzapine 5mg tablets,2019-05-26
+SYN-0046,Aripiprazole 20mg tablets,2018-04-01
+SYN-0046,Aripiprazole 20mg tabs,2018-04-29
+SYN-0046,ARIPIPRAZOLE 20mg tablets,2018-05-27
+SYN-0046,Aripiprazole 20mg orodispersible tablets,2018-06-24
+SYN-0046,Aripiprazole 10mg tabs,2018-08-19
+SYN-0046,ARIPIPRAZOLE 10mg tablets,2018-09-16
+SYN-0046,ARIPIPRAZOLE 20mg orodispersible tablets,2018-10-14
+SYN-0046,ARIPIPRAZOLE 20mg TABLETS,2018-11-11
+SYN-0046,Aripiprazole 20mg TABLETS,2018-12-09
+SYN-0046,Aripiprazole 20mg orodispersible tablets,2019-01-06
+SYN-0046,Aripiprazole 20mg TABLETS,2019-02-03
+SYN-0046,Aripiprazole 30mg TABLETS,2019-03-03
+SYN-0046,ARIPIPRAZOLE 15mg TABLETS,2019-03-31
+SYN-0046,Aripiprazole 20mg orodispersible tablets,2019-04-28
+SYN-0046,Aripiprazole 30mg tabs,2019-06-23
+SYN-0046,ARIPIPRAZOLE 10mg orodispersible tablets,2019-07-21
+SYN-0046,Aripiprazole 15mg TABLETS,2019-09-15
+SYN-0046,Aripiprazole 30mg orodispersible tablets,2019-10-13
+SYN-0046,ARIPIPRAZOLE 20mg tabs,2019-12-08
+SYN-0046,Aripiprazole 10mg tabs,2020-01-05
+SYN-0046,ARIPIPRAZOLE 30mg tablets,2020-02-02
+SYN-0046,ARIPIPRAZOLE 30mg orodispersible tablets,2020-03-01
+SYN-0046,Aripiprazole 10mg TABLETS,2020-03-29
+SYN-0046,Aripiprazole 10mg tabs,2020-05-24
+SYN-0046,Aripiprazole 30mg tabs,2020-06-21
+SYN-0046,Aripiprazole 30mg orodispersible tablets,2020-07-19
+SYN-0046,Aripiprazole 30mg orodispersible tablets,2020-08-16
+SYN-0046,ARIPIPRAZOLE 10mg tabs,2020-09-13
+SYN-0046,Aripiprazole 20mg TABLETS,2020-10-11
+SYN-0046,ARIPIPRAZOLE 30mg orodispersible tablets,2020-11-08
+SYN-0046,ARIPIPRAZOLE 15mg orodispersible tablets,2020-12-06
+SYN-0046,ARIPIPRAZOLE 15mg orodispersible tablets,2021-01-03
+SYN-0046,ARIPIPRAZOLE 15mg tablets,2021-01-31
+SYN-0046,ARIPIPRAZOLE 30mg orodispersible tablets,2021-03-28
+SYN-0046,ARIPIPRAZOLE 15mg tabs,2021-04-25
+SYN-0046,Aripiprazole 10mg TABLETS,2021-05-23
+SYN-0046,Aripiprazole 30mg tablets,2021-07-18
+SYN-0046,ARIPIPRAZOLE 15mg tablets,2021-08-15
+SYN-0046,Aripiprazole 20mg TABLETS,2021-09-12
+SYN-0046,Aripiprazole 15mg tabs,2021-10-10
+SYN-0046,ARIPIPRAZOLE 30mg TABLETS,2021-11-07
+SYN-0047,RISPERIDONE 3mg tabs,2017-03-08
+SYN-0047,RISPERIDONE 6mg tabs,2017-04-05
+SYN-0047,RISPERIDONE 6mg tabs,2017-05-31
+SYN-0047,RISPERIDONE 6mg TABLETS,2017-06-28
+SYN-0047,RISPERIDONE 2mg tabs,2017-07-26
+SYN-0047,RISPERIDONE 3mg orodispersible tablets,2017-08-23
+SYN-0047,RISPERIDONE 4mg orodispersible tablets,2017-09-20
+SYN-0047,Risperidone 6mg TABLETS,2017-10-18
+SYN-0047,Risperidone 4mg TABLETS,2017-11-15
+SYN-0047,Amisulpride 400mg tablets,2017-12-07
+SYN-0047,Amisulpride 200mg orodispersible tablets,2018-01-04
+SYN-0047,Amisulpride 800mg TABLETS,2018-02-01
+SYN-0047,AMISULPRIDE 800mg TABLETS,2018-03-01
+SYN-0047,Amisulpride 800mg TABLETS,2018-03-29
+SYN-0047,Amisulpride 400mg tablets,2018-04-26
+SYN-0047,Amisulpride 400mg TABLETS,2018-05-24
+SYN-0047,Amisulpride 200mg tablets,2018-06-21
+SYN-0047,Amisulpride 400mg tablets,2018-07-19
+SYN-0047,AMISULPRIDE 200mg TABLETS,2018-08-16
+SYN-0047,AMISULPRIDE 200mg tablets,2018-09-13
+SYN-0047,Amisulpride 800mg orodispersible tablets,2018-10-11
+SYN-0047,AMISULPRIDE 800mg tablets,2018-11-08
+SYN-0047,Amisulpride 800mg tablets,2018-12-06
+SYN-0047,Amisulpride 800mg tabs,2019-01-03
+SYN-0047,AMISULPRIDE 400mg tablets,2019-01-31
+SYN-0047,Amisulpride 800mg TABLETS,2019-02-28
+SYN-0047,Amisulpride 200mg tabs,2019-03-28
+SYN-0047,AMISULPRIDE 800mg tablets,2019-04-25
+SYN-0047,Amisulpride 400mg tabs,2019-06-20
+SYN-0047,Amisulpride 200mg tablets,2019-08-15
+SYN-0047,AMISULPRIDE 400mg orodispersible tablets,2019-09-12
+SYN-0047,Amisulpride 800mg orodispersible tablets,2019-10-10
+SYN-0047,Amisulpride 200mg TABLETS,2019-12-05
+SYN-0047,AMISULPRIDE 200mg tabs,2020-01-02
+SYN-0047,AMISULPRIDE 800mg tablets,2020-01-30
+SYN-0047,AMISULPRIDE 800mg tabs,2020-02-27
+SYN-0051,Lorazepam 1mg tablets,2019-08-09
+SYN-0051,Quetiapine 400mg orodispersible tablets,2019-08-09
+SYN-0051,LORAZEPAM 1mg tablets,2019-09-06
+SYN-0051,QUETIAPINE 600mg tablets,2019-09-06
+SYN-0051,Mirtazapine 15mg TABLETS,2019-09-24
+SYN-0051,Quetiapine 600mg orodispersible tablets,2019-10-04
+SYN-0051,Valproate 1000mg tabs,2019-10-16
+SYN-0051,Mirtazapine 15mg orodispersible tablets,2019-10-22
+SYN-0051,QUETIAPINE 600mg tablets,2019-11-01
+SYN-0051,Valproate 1000mg orodispersible tablets,2019-11-13
+SYN-0051,MIRTAZAPINE 15mg tablets,2019-11-19
+SYN-0051,Quetiapine 400mg tabs,2019-11-29
+SYN-0051,VALPROATE 500mg tabs,2019-12-11
+SYN-0051,MIRTAZAPINE 15mg orodispersible tablets,2019-12-17
+SYN-0051,VALPROATE 500mg TABLETS,2020-01-08
+SYN-0051,Mirtazapine 30mg orodispersible tablets,2020-01-14
+SYN-0051,Olanzapine 15mg orodispersible tablets,2020-01-18
+SYN-0051,VALPROATE 500mg tabs,2020-02-05
+SYN-0051,Mirtazapine 30mg tabs,2020-02-11
+SYN-0051,Olanzapine 15mg orodispersible tablets,2020-02-15
+SYN-0051,Valproate 1000mg tabs,2020-03-04
+SYN-0051,OLANZAPINE 10mg TABLETS,2020-03-14
+SYN-0051,Valproate 1000mg orodispersible tablets,2020-04-01
+SYN-0051,MIRTAZAPINE 15mg TABLETS,2020-04-07
+SYN-0051,Olanzapine 15mg orodispersible tablets,2020-04-11
+SYN-0051,VALPROATE 500mg tablets,2020-04-29
+SYN-0051,Mirtazapine 15mg orodispersible tablets,2020-05-05
+SYN-0051,Olanzapine 20mg tabs,2020-05-09
+SYN-0051,VALPROATE 1000mg TABLETS,2020-05-27
+SYN-0051,OLANZAPINE 20mg orodispersible tablets,2020-06-06
+SYN-0051,Valproate 1000mg orodispersible tablets,2020-06-24
+SYN-0051,Olanzapine 15mg TABLETS,2020-07-04
+SYN-0051,Valproate 500mg tablets,2020-07-22
+SYN-0051,OLANZAPINE 20mg TABLETS,2020-08-01
+SYN-0051,VALPROATE 500mg TABLETS,2020-08-19
+SYN-0051,Olanzapine 5mg tablets,2020-08-29
+SYN-0051,Valproate 500mg tablets,2020-09-16
+SYN-0051,Olanzapine 10mg orodispersible tablets,2020-09-26
+SYN-0051,Valproate 1000mg TABLETS,2020-10-14
+SYN-0051,OLANZAPINE 15mg tablets,2020-10-24
+SYN-0051,Valproate 1000mg orodispersible tablets,2020-11-11
+SYN-0051,Amisulpride 800mg tabs,2020-12-05
+SYN-0051,VALPROATE 500mg tablets,2020-12-09
+SYN-0051,Amisulpride 200mg orodispersible tablets,2021-01-02
+SYN-0051,VALPROATE 500mg TABLETS,2021-01-06
+SYN-0051,Amisulpride 200mg tablets,2021-01-30
+SYN-0051,Valproate 1000mg TABLETS,2021-02-03
+SYN-0051,Amisulpride 800mg TABLETS,2021-02-27
+SYN-0051,Valproate 500mg tabs,2021-03-03
+SYN-0051,Amisulpride 200mg orodispersible tablets,2021-03-27
+SYN-0051,Valproate 1000mg tablets,2021-03-31
+SYN-0051,AMISULPRIDE 800mg TABLETS,2021-04-24
+SYN-0051,VALPROATE 1000mg tablets,2021-04-28
+SYN-0051,Amisulpride 800mg tabs,2021-05-22
+SYN-0051,VALPROATE 1000mg tablets,2021-05-26
+SYN-0051,AMISULPRIDE 200mg tablets,2021-06-19
+SYN-0051,VALPROATE 1000mg TABLETS,2021-06-23
+SYN-0051,Amisulpride 200mg orodispersible tablets,2021-07-17
+SYN-0051,AMISULPRIDE 800mg tabs,2021-08-14
+SYN-0051,Amisulpride 200mg orodispersible tablets,2021-09-11
+SYN-0051,AMISULPRIDE 800mg tabs,2021-10-09
+SYN-0051,Amisulpride 200mg TABLETS,2021-11-06
+SYN-0051,Amisulpride 400mg TABLETS,2021-12-04
+SYN-0051,Amisulpride 200mg orodispersible tablets,2022-01-01
+SYN-0051,AMISULPRIDE 200mg orodispersible tablets,2022-01-29
+SYN-0051,AMISULPRIDE 400mg tabs,2022-02-26
+SYN-0051,Amisulpride 200mg tablets,2022-03-26
+SYN-0051,Amisulpride 200mg TABLETS,2022-04-23
+SYN-0051,AMISULPRIDE 200mg TABLETS,2022-05-21
+SYN-0051,Amisulpride 800mg tablets,2022-06-18
+SYN-0051,Amisulpride 200mg tablets,2022-07-16
+SYN-0051,AMISULPRIDE 800mg tabs,2022-08-13
+SYN-0051,Amisulpride 200mg orodispersible tablets,2022-09-10
+SYN-0051,Amisulpride 200mg tabs,2022-10-08
+SYN-0051,AMISULPRIDE 400mg orodispersible tablets,2022-11-05
+SYN-0051,AMISULPRIDE 800mg tablets,2022-12-03
+SYN-0051,AMISULPRIDE 200mg TABLETS,2022-12-31
+SYN-0051,Amisulpride 800mg tablets,2023-01-28
+SYN-0051,Amisulpride 800mg TABLETS,2023-02-25
+SYN-0051,AMISULPRIDE 800mg orodispersible tablets,2023-03-25
+SYN-0051,AMISULPRIDE 800mg tabs,2023-04-22
+SYN-0051,AMISULPRIDE 800mg TABLETS,2023-05-20
+SYN-0052,Risperidone 6mg orodispersible tablets,2017-06-26
+SYN-0052,Risperidone 3mg tabs,2017-07-24
+SYN-0052,Risperidone 2mg tabs,2017-08-21
+SYN-0052,RISPERIDONE 6mg tablets,2017-09-18
+SYN-0052,haloperidol decanoate 50mg injection,2017-10-11
+SYN-0052,haloperidol decanoate 50mg injection,2018-01-31
+SYN-0052,haloperidol decanoate 50mg injection,2018-02-28
+SYN-0052,haloperidol decanoate 50mg injection,2018-03-28
+SYN-0052,haloperidol decanoate 50mg injection,2018-04-25
+SYN-0052,haloperidol decanoate 50mg injection,2018-05-23
+SYN-0052,Abilify Maintena 400mg injection,2018-06-07
+SYN-0052,Abilify Maintena 400mg injection,2018-07-05
+SYN-0052,Abilify Maintena 400mg injection,2018-08-02
+SYN-0052,Abilify Maintena 400mg injection,2018-08-30
+SYN-0052,Sertraline 50mg tablets,2018-09-16
+SYN-0052,Abilify Maintena 400mg injection,2018-09-27
+SYN-0052,AMISULPRIDE 400mg tabs,2018-09-29
+SYN-0052,Sertraline 100mg tabs,2018-10-14
+SYN-0052,Amisulpride 200mg orodispersible tablets,2018-10-27
+SYN-0052,Sertraline 100mg tabs,2018-11-11
+SYN-0052,AMISULPRIDE 400mg TABLETS,2018-11-24
+SYN-0052,Sertraline 50mg tablets,2018-12-09
+SYN-0052,Amisulpride 400mg TABLETS,2018-12-22
+SYN-0052,SERTRALINE 50mg TABLETS,2019-01-06
+SYN-0052,Amisulpride 400mg TABLETS,2019-01-19
+SYN-0052,Sertraline 50mg orodispersible tablets,2019-02-03
+SYN-0052,AMISULPRIDE 200mg tablets,2019-02-16
+SYN-0052,Sertraline 100mg tabs,2019-03-03
+SYN-0052,Amisulpride 400mg TABLETS,2019-03-16
+SYN-0052,Sertraline 100mg tabs,2019-03-31
+SYN-0052,AMISULPRIDE 800mg TABLETS,2019-04-13
+SYN-0052,Sertraline 50mg orodispersible tablets,2019-04-28
+SYN-0052,Amisulpride 800mg tablets,2019-06-08
+SYN-0052,AMISULPRIDE 800mg orodispersible tablets,2019-07-06
+SYN-0052,AMISULPRIDE 800mg tablets,2019-07-23
+SYN-0052,Amisulpride 800mg tablets,2019-08-20
+SYN-0052,Amisulpride 200mg tabs,2019-10-15
+SYN-0052,Amisulpride 400mg TABLETS,2019-11-12
+SYN-0052,AMISULPRIDE 200mg orodispersible tablets,2019-12-10
+SYN-0052,AMISULPRIDE 800mg tablets,2020-01-07
+SYN-0052,CLOZAPINE 300mg tabs,2020-01-13
+SYN-0052,CLOZAPINE 450mg TABLETS,2020-02-10
+SYN-0052,Clozapine 400mg tablets,2020-03-09
+SYN-0052,CLOZAPINE 200mg tablets,2020-04-06
+SYN-0052,Clozapine 300mg tablets,2020-05-04
+SYN-0052,Clozapine 450mg TABLETS,2020-06-01
+SYN-0052,Clozapine 450mg orodispersible tablets,2020-06-29
+SYN-0052,Clozapine 400mg tablets,2020-07-27
+SYN-0052,Clozapine 200mg orodispersible tablets,2020-09-21
+SYN-0052,CLOZAPINE 400mg tabs,2020-10-19
+SYN-0052,Clozapine 450mg orodispersible tablets,2020-11-16
+SYN-0052,CLOZAPINE 300mg TABLETS,2020-12-14
+SYN-0052,Clozapine 200mg orodispersible tablets,2021-01-11
+SYN-0053,Olanzapine 20mg orodispersible tablets,2020-03-05
+SYN-0053,Olanzapine 15mg orodispersible tablets,2020-04-02
+SYN-0053,Olanzapine 15mg TABLETS,2020-04-30
+SYN-0053,OLANZAPINE 20mg orodispersible tablets,2020-05-28
+SYN-0053,OLANZAPINE 20mg TABLETS,2020-06-25
+SYN-0053,Olanzapine 5mg orodispersible tablets,2020-07-23
+SYN-0053,Olanzapine 10mg tablets,2020-08-20
+SYN-0053,Olanzapine 5mg TABLETS,2020-09-17
+SYN-0053,Olanzapine 10mg tablets,2020-10-15
+SYN-0053,Olanzapine 15mg tabs,2020-11-12
+SYN-0053,Olanzapine 10mg TABLETS,2021-01-07
+SYN-0053,Olanzapine 20mg orodispersible tablets,2021-02-04
+SYN-0053,Olanzapine 15mg tabs,2021-03-04
+SYN-0053,Olanzapine 5mg tablets,2021-04-01
+SYN-0053,Olanzapine 5mg tablets,2021-04-29
+SYN-0053,Olanzapine 15mg orodispersible tablets,2021-05-27
+SYN-0053,Olanzapine 10mg TABLETS,2021-06-24
+SYN-0053,OLANZAPINE 10mg TABLETS,2021-07-22
+SYN-0053,OLANZAPINE 15mg orodispersible tablets,2021-10-14
+SYN-0053,OLANZAPINE 5mg orodispersible tablets,2021-11-11
+SYN-0053,Olanzapine 10mg tabs,2021-12-09
+SYN-0053,OLANZAPINE 20mg TABLETS,2022-01-06
+SYN-0053,Olanzapine 15mg tabs,2022-03-03
+SYN-0053,OLANZAPINE 5mg TABLETS,2022-03-31
+SYN-0053,OLANZAPINE 5mg tabs,2022-04-28
+SYN-0053,Olanzapine 5mg TABLETS,2022-05-26
+SYN-0053,Olanzapine 5mg orodispersible tablets,2022-06-23
+SYN-0053,OLANZAPINE 15mg tabs,2022-07-21
+SYN-0053,Olanzapine 20mg tablets,2022-08-18
+SYN-0053,Olanzapine 15mg TABLETS,2022-09-15
+SYN-0053,Olanzapine 10mg tabs,2022-10-13
+SYN-0053,Olanzapine 5mg TABLETS,2022-11-10
+SYN-0053,Olanzapine 10mg tabs,2022-12-08
+SYN-0053,Olanzapine 20mg tabs,2023-01-05
+SYN-0053,Olanzapine 20mg orodispersible tablets,2023-02-02
+SYN-0053,Olanzapine 10mg TABLETS,2023-03-02
+SYN-0053,OLANZAPINE 5mg TABLETS,2023-03-30
+SYN-0053,OLANZAPINE 15mg TABLETS,2023-04-27
+SYN-0053,Olanzapine 15mg tablets,2023-06-22
+SYN-0053,OLANZAPINE 20mg orodispersible tablets,2023-07-20
+SYN-0053,Olanzapine 15mg orodispersible tablets,2023-09-14
+SYN-0058,ARIPIPRAZOLE 15mg TABLETS,2016-07-05
+SYN-0058,Aripiprazole 30mg tabs,2016-08-02
+SYN-0058,Aripiprazole 30mg tablets,2016-08-30
+SYN-0058,Aripiprazole 20mg tablets,2016-09-27
+SYN-0058,Lurasidone 37mg orodispersible tablets,2016-11-23
+SYN-0058,LURASIDONE 74mg TABLETS,2016-12-21
+SYN-0058,Lurasidone 74mg TABLETS,2017-01-18
+SYN-0058,LURASIDONE 37mg tablets,2017-02-15
+SYN-0058,Lurasidone 74mg TABLETS,2017-03-15
+SYN-0058,LURASIDONE 37mg TABLETS,2017-04-12
+SYN-0058,Lurasidone 37mg tablets,2017-05-10
+SYN-0058,Lurasidone 74mg orodispersible tablets,2017-06-07
+SYN-0058,Lurasidone 37mg tabs,2017-07-05
+SYN-0058,Lurasidone 37mg orodispersible tablets,2017-08-02
+SYN-0058,LURASIDONE 74mg tabs,2017-08-20
+SYN-0058,LURASIDONE 74mg tablets,2017-10-15
+SYN-0058,Lurasidone 37mg tabs,2017-12-10
+SYN-0058,Lurasidone 74mg TABLETS,2018-02-04
+SYN-0058,LURASIDONE 37mg tablets,2018-03-04
+SYN-0058,LURASIDONE 37mg orodispersible tablets,2018-04-01
+SYN-0058,Lurasidone 37mg tabs,2018-04-29
+SYN-0058,Clozapine 400mg tabs,2018-05-23
+SYN-0058,Clozapine 300mg tabs,2018-06-20
+SYN-0058,CLOZAPINE 200mg tablets,2018-07-18
+SYN-0058,CLOZAPINE 300mg tabs,2018-08-15
+SYN-0058,Clozapine 450mg TABLETS,2018-09-12
+SYN-0058,Clozapine 450mg tabs,2018-10-10
+SYN-0058,CLOZAPINE 200mg tabs,2018-11-07
+SYN-0058,CLOZAPINE 300mg orodispersible tablets,2018-12-05
+SYN-0058,CLOZAPINE 200mg orodispersible tablets,2019-01-02
+SYN-0058,CLOZAPINE 400mg tablets,2019-01-30
+SYN-0058,Clozapine 450mg tabs,2019-03-27
+SYN-0058,Clozapine 400mg TABLETS,2019-04-24
+SYN-0058,Clozapine 450mg tabs,2019-05-22
+SYN-0058,CLOZAPINE 450mg orodispersible tablets,2019-06-19
+SYN-0058,Clozapine 200mg TABLETS,2019-07-17
+SYN-0058,Clozapine 200mg TABLETS,2019-08-14
+SYN-0058,Clozapine 300mg tabs,2019-09-11
+SYN-0058,Clozapine 200mg orodispersible tablets,2019-10-09
+SYN-0060,Olanzapine 15mg TABLETS,2019-07-09
+SYN-0060,Olanzapine 10mg TABLETS,2019-08-06
+SYN-0060,OLANZAPINE 20mg tablets,2019-09-03
+SYN-0060,Sertraline 100mg orodispersible tablets,2019-09-08
+SYN-0060,OLANZAPINE 20mg TABLETS,2019-10-01
+SYN-0060,SERTRALINE 100mg orodispersible tablets,2019-10-06
+SYN-0060,Olanzapine 15mg tabs,2019-10-29
+SYN-0060,OLANZAPINE 20mg TABLETS,2019-11-26
+SYN-0060,Sertraline 50mg tablets,2019-12-01
+SYN-0060,Olanzapine 10mg TABLETS,2019-12-24
+SYN-0060,Sertraline 100mg orodispersible tablets,2019-12-29
+SYN-0060,Olanzapine 10mg tabs,2020-01-21
+SYN-0060,Sertraline 50mg tabs,2020-01-26
+SYN-0060,Sertraline 100mg tabs,2020-02-23
+SYN-0060,Olanzapine 10mg TABLETS,2020-03-17
+SYN-0060,Sertraline 50mg tablets,2020-03-22
+SYN-0060,OLANZAPINE 15mg tablets,2020-04-14
+SYN-0060,Sertraline 50mg orodispersible tablets,2020-04-19
+SYN-0060,Olanzapine 20mg TABLETS,2020-05-12
+SYN-0060,Sertraline 100mg tablets,2020-05-17
+SYN-0060,OLANZAPINE 15mg tabs,2020-06-09
+SYN-0060,SERTRALINE 100mg orodispersible tablets,2020-06-14
+SYN-0060,Olanzapine 10mg TABLETS,2020-07-07
+SYN-0060,Sertraline 50mg orodispersible tablets,2020-07-12
+SYN-0060,Olanzapine 10mg orodispersible tablets,2020-08-04
+SYN-0060,Sertraline 50mg orodispersible tablets,2020-08-09
+SYN-0060,Olanzapine 20mg TABLETS,2020-09-01
+SYN-0060,SERTRALINE 50mg orodispersible tablets,2020-09-06
+SYN-0060,Olanzapine 20mg tablets,2020-09-29
+SYN-0060,Sertraline 100mg tablets,2020-10-04
+SYN-0060,Olanzapine 10mg tabs,2020-10-27
+SYN-0060,Sertraline 100mg TABLETS,2020-11-01
+SYN-0060,Olanzapine 20mg orodispersible tablets,2020-11-24
+SYN-0060,Sertraline 50mg tabs,2020-11-29
+SYN-0060,OLANZAPINE 20mg orodispersible tablets,2020-12-22
+SYN-0060,SERTRALINE 100mg tablets,2020-12-27
+SYN-0060,Olanzapine 20mg tablets,2021-01-19
+SYN-0060,SERTRALINE 100mg tabs,2021-01-24
+SYN-0060,Olanzapine 15mg tabs,2021-02-16
+SYN-0060,SERTRALINE 50mg tabs,2021-02-21
+SYN-0060,OLANZAPINE 5mg tabs,2021-03-16
+SYN-0060,Sertraline 100mg TABLETS,2021-03-21
+SYN-0060,Olanzapine 15mg TABLETS,2021-04-13
+SYN-0060,Sertraline 100mg TABLETS,2021-04-18
+SYN-0060,OLANZAPINE 10mg tablets,2021-05-11
+SYN-0060,SERTRALINE 100mg TABLETS,2021-05-16
+SYN-0060,Olanzapine 20mg TABLETS,2021-06-08
+SYN-0060,Sertraline 100mg orodispersible tablets,2021-06-13
+SYN-0060,OLANZAPINE 20mg tablets,2021-07-06
+SYN-0060,SERTRALINE 50mg orodispersible tablets,2021-07-11
+SYN-0060,Olanzapine 5mg tabs,2021-08-03
+SYN-0060,SERTRALINE 50mg TABLETS,2021-08-08
+SYN-0060,Olanzapine 5mg tablets,2021-08-31
+SYN-0060,SERTRALINE 100mg TABLETS,2021-09-05
+SYN-0060,OLANZAPINE 20mg tablets,2021-09-28
+SYN-0060,Sertraline 100mg tablets,2021-10-03
+SYN-0060,Olanzapine 20mg tabs,2021-10-26
+SYN-0060,Sertraline 100mg orodispersible tablets,2021-10-31
+SYN-0060,OLANZAPINE 10mg orodispersible tablets,2021-12-21
+SYN-0060,Olanzapine 5mg orodispersible tablets,2022-01-18
+SYN-0060,Olanzapine 15mg tablets,2022-02-15
+SYN-0060,Olanzapine 20mg tablets,2022-03-15
+SYN-0060,Olanzapine 15mg orodispersible tablets,2022-04-12
+SYN-0060,Olanzapine 5mg orodispersible tablets,2022-05-10
+SYN-0060,Olanzapine 5mg tabs,2022-06-07
+SYN-0060,Olanzapine 20mg tablets,2022-07-05
+SYN-0060,OLANZAPINE 5mg tablets,2022-08-02
+SYN-0060,Olanzapine 5mg tablets,2022-08-30
+SYN-0060,OLANZAPINE 5mg tabs,2022-09-27
+SYN-0060,OLANZAPINE 5mg tabs,2022-10-25
+SYN-0060,Olanzapine 10mg tabs,2022-11-22
+SYN-0060,Olanzapine 5mg tabs,2023-01-17
+SYN-0060,OLANZAPINE 10mg orodispersible tablets,2023-02-14
+SYN-0060,OLANZAPINE 10mg tablets,2023-03-14
+SYN-0061,Lorazepam 1mg TABLETS,2019-10-25
+SYN-0061,Risperidone 3mg tabs,2019-10-25
+SYN-0061,Lorazepam 1mg tablets,2019-11-22
+SYN-0061,RISPERIDONE 4mg tabs,2019-11-22
+SYN-0061,Risperidone 3mg tabs,2019-12-20
+SYN-0061,RISPERIDONE 3mg orodispersible tablets,2020-01-17
+SYN-0061,Aripiprazole 15mg tablets,2020-02-11
+SYN-0061,Aripiprazole 15mg orodispersible tablets,2020-03-10
+SYN-0061,ARIPIPRAZOLE 20mg TABLETS,2020-04-07
+SYN-0061,Aripiprazole 20mg tablets,2020-05-05
+SYN-0061,Aripiprazole 30mg TABLETS,2020-06-02
+SYN-0061,Aripiprazole 15mg tablets,2020-06-30
+SYN-0061,Aripiprazole 20mg orodispersible tablets,2020-07-28
+SYN-0061,ARIPIPRAZOLE 15mg orodispersible tablets,2020-08-25
+SYN-0061,ARIPIPRAZOLE 20mg orodispersible tablets,2020-09-22
+SYN-0061,ARIPIPRAZOLE 10mg orodispersible tablets,2020-10-20
+SYN-0061,Aripiprazole 30mg tablets,2020-11-17
+SYN-0061,Aripiprazole 20mg orodispersible tablets,2020-12-15
+SYN-0061,Aripiprazole 10mg TABLETS,2021-01-12
+SYN-0061,Aripiprazole 20mg tablets,2021-03-09
+SYN-0061,Aripiprazole 10mg tablets,2021-04-06
+SYN-0061,ARIPIPRAZOLE 30mg orodispersible tablets,2021-05-04
+SYN-0061,Aripiprazole 20mg orodispersible tablets,2021-06-01
+SYN-0061,Aripiprazole 20mg TABLETS,2021-06-29
+SYN-0061,Aripiprazole 20mg TABLETS,2021-07-27
+SYN-0061,ARIPIPRAZOLE 20mg orodispersible tablets,2021-08-24
+SYN-0061,ARIPIPRAZOLE 30mg tablets,2021-09-21
+SYN-0061,ARIPIPRAZOLE 15mg orodispersible tablets,2021-10-19
+SYN-0061,ARIPIPRAZOLE 15mg TABLETS,2021-11-16
+SYN-0061,ARIPIPRAZOLE 10mg orodispersible tablets,2021-12-14
+SYN-0061,Aripiprazole 20mg TABLETS,2022-01-11
+SYN-0061,ARIPIPRAZOLE 30mg tablets,2022-02-08
+SYN-0061,Aripiprazole 30mg tabs,2022-03-08
+SYN-0061,ARIPIPRAZOLE 30mg tablets,2022-04-05
+SYN-0061,ARIPIPRAZOLE 30mg orodispersible tablets,2022-05-03
+SYN-0061,Aripiprazole 15mg TABLETS,2022-05-31
+SYN-0061,Aripiprazole 10mg tablets,2022-07-26
+SYN-0061,Aripiprazole 20mg TABLETS,2022-08-23
+SYN-0061,ARIPIPRAZOLE 20mg orodispersible tablets,2022-09-20
+SYN-0061,Aripiprazole 30mg orodispersible tablets,2022-10-18
+SYN-0061,Aripiprazole 20mg tablets,2022-11-15
+SYN-0064,QUETIAPINE 600mg tablets,2018-12-19
+SYN-0064,Quetiapine 200mg tabs,2019-01-16
+SYN-0064,Quetiapine 200mg TABLETS,2019-02-13
+SYN-0064,Quetiapine 600mg tabs,2019-03-13
+SYN-0064,Quetiapine 200mg tabs,2019-04-10
+SYN-0064,QUETIAPINE 600mg TABLETS,2019-05-08
+SYN-0064,QUETIAPINE 600mg tabs,2019-06-05
+SYN-0064,Quetiapine 200mg orodispersible tablets,2019-07-03
+SYN-0064,QUETIAPINE 200mg tablets,2019-07-31
+SYN-0064,Quetiapine 600mg tabs,2019-08-28
+SYN-0064,QUETIAPINE 200mg tabs,2019-09-25
+SYN-0064,Quetiapine 200mg tabs,2019-10-23
+SYN-0064,QUETIAPINE 400mg tabs,2019-11-20
+SYN-0064,QUETIAPINE 600mg TABLETS,2019-12-18
+SYN-0064,Quetiapine 600mg tablets,2020-01-15
+SYN-0064,Quetiapine 400mg TABLETS,2020-02-12
+SYN-0064,Quetiapine 200mg tablets,2020-03-11
+SYN-0064,QUETIAPINE 200mg tabs,2020-04-08
+SYN-0064,QUETIAPINE 400mg tablets,2020-05-06
+SYN-0064,QUETIAPINE 400mg TABLETS,2020-06-03
+SYN-0064,QUETIAPINE 200mg orodispersible tablets,2020-07-01
+SYN-0064,QUETIAPINE 400mg tablets,2020-07-29
+SYN-0064,Quetiapine 200mg TABLETS,2020-08-26
+SYN-0064,Quetiapine 200mg TABLETS,2020-09-23
+SYN-0064,QUETIAPINE 200mg tablets,2020-10-21
+SYN-0064,Quetiapine 600mg TABLETS,2020-11-18
+SYN-0064,QUETIAPINE 200mg tablets,2020-12-16
+SYN-0064,QUETIAPINE 600mg orodispersible tablets,2021-01-13
+SYN-0064,Quetiapine 200mg tablets,2021-02-10
+SYN-0065,Amisulpride 400mg tablets,2019-02-07
+SYN-0065,Amisulpride 200mg tablets,2019-03-07
+SYN-0065,Amisulpride 200mg tabs,2019-04-04
+SYN-0065,AMISULPRIDE 800mg tablets,2019-05-02
+SYN-0065,AMISULPRIDE 800mg TABLETS,2019-05-30
+SYN-0065,AMISULPRIDE 800mg tabs,2019-06-27
+SYN-0065,AMISULPRIDE 400mg orodispersible tablets,2019-07-25
+SYN-0065,AMISULPRIDE 400mg tabs,2019-08-22
+SYN-0065,Amisulpride 800mg tablets,2019-09-19
+SYN-0065,Amisulpride 400mg orodispersible tablets,2019-10-17
+SYN-0065,Amisulpride 800mg TABLETS,2019-11-14
+SYN-0065,AMISULPRIDE 800mg tabs,2019-12-12
+SYN-0065,Amisulpride 400mg tablets,2020-01-09
+SYN-0065,Amisulpride 800mg orodispersible tablets,2020-02-06
+SYN-0065,Amisulpride 400mg TABLETS,2020-03-05
+SYN-0065,Amisulpride 800mg tablets,2020-04-02
+SYN-0065,AMISULPRIDE 400mg tablets,2020-04-30
+SYN-0065,AMISULPRIDE 400mg tablets,2020-05-28
+SYN-0065,AMISULPRIDE 200mg orodispersible tablets,2020-06-25
+SYN-0065,AMISULPRIDE 800mg tabs,2020-07-23
+SYN-0065,Amisulpride 800mg orodispersible tablets,2020-08-20
+SYN-0065,AMISULPRIDE 400mg TABLETS,2020-09-17
+SYN-0065,Amisulpride 200mg orodispersible tablets,2020-11-12
+SYN-0065,Amisulpride 200mg TABLETS,2020-12-10
+SYN-0065,AMISULPRIDE 800mg TABLETS,2021-02-04
+SYN-0065,AMISULPRIDE 200mg TABLETS,2021-03-04
+SYN-0065,Amisulpride 800mg TABLETS,2021-04-01
+SYN-0065,AMISULPRIDE 400mg TABLETS,2021-04-29
+SYN-0065,AMISULPRIDE 800mg tabs,2021-05-27
+SYN-0065,AMISULPRIDE 200mg tablets,2021-06-24
+SYN-0065,AMISULPRIDE 800mg tabs,2021-07-22
+SYN-0065,Amisulpride 800mg tabs,2021-08-19
+SYN-0065,Amisulpride 400mg tablets,2021-09-16
+SYN-0065,Amisulpride 800mg tablets,2021-10-14
+SYN-0065,Amisulpride 400mg TABLETS,2021-11-11
+SYN-0065,Amisulpride 800mg tabs,2021-12-09
+SYN-0065,AMISULPRIDE 200mg tablets,2022-01-06
+SYN-0065,AMISULPRIDE 800mg tablets,2022-02-03
+SYN-0066,Quetiapine 200mg orodispersible tablets,2016-01-24
+SYN-0066,Quetiapine 600mg orodispersible tablets,2016-02-21
+SYN-0066,Quetiapine 200mg orodispersible tablets,2016-03-20
+SYN-0066,Quetiapine 200mg TABLETS,2016-04-17
+SYN-0066,QUETIAPINE 400mg orodispersible tablets,2016-05-15
+SYN-0066,Quetiapine 600mg TABLETS,2016-06-12
+SYN-0066,ARIPIPRAZOLE 15mg tabs,2016-07-03
+SYN-0066,Quetiapine 600mg orodispersible tablets,2016-07-10
+SYN-0066,Aripiprazole 15mg TABLETS,2016-07-31
+SYN-0066,QUETIAPINE 600mg TABLETS,2016-08-07
+SYN-0066,Aripiprazole 20mg tabs,2016-08-28
+SYN-0066,QUETIAPINE 200mg tablets,2016-09-04
+SYN-0066,ARIPIPRAZOLE 30mg tablets,2016-09-25
+SYN-0066,QUETIAPINE 600mg tabs,2016-10-02
+SYN-0066,ARIPIPRAZOLE 30mg tabs,2016-10-23
+SYN-0066,Aripiprazole 30mg orodispersible tablets,2016-11-20
+SYN-0066,Quetiapine 400mg TABLETS,2016-11-27
+SYN-0066,Aripiprazole 20mg TABLETS,2016-12-18
+SYN-0066,QUETIAPINE 200mg tabs,2016-12-25
+SYN-0066,ARIPIPRAZOLE 10mg tablets,2017-01-15
+SYN-0066,Aripiprazole 15mg tabs,2017-02-12
+SYN-0066,Aripiprazole 15mg TABLETS,2017-03-12
+SYN-0066,Quetiapine 400mg TABLETS,2017-03-19
+SYN-0066,Aripiprazole 15mg tabs,2017-04-09
+SYN-0066,QUETIAPINE 400mg TABLETS,2017-04-16
+SYN-0066,ARIPIPRAZOLE 10mg orodispersible tablets,2017-05-07
+SYN-0066,Quetiapine 200mg orodispersible tablets,2017-05-14
+SYN-0066,Aripiprazole 20mg orodispersible tablets,2017-06-04
+SYN-0066,QUETIAPINE 200mg TABLETS,2017-06-11
+SYN-0066,Aripiprazole 20mg tablets,2017-07-02
+SYN-0066,QUETIAPINE 400mg orodispersible tablets,2017-07-09
+SYN-0066,ARIPIPRAZOLE 10mg TABLETS,2017-07-30
+SYN-0066,Quetiapine 200mg tabs,2017-08-06
+SYN-0066,QUETIAPINE 200mg orodispersible tablets,2017-09-03
+SYN-0066,ARIPIPRAZOLE 10mg tabs,2017-09-24
+SYN-0068,Quetiapine 400mg TABLETS,2019-01-04
+SYN-0068,QUETIAPINE 400mg orodispersible tablets,2019-02-01
+SYN-0068,Quetiapine 600mg orodispersible tablets,2019-03-01
+SYN-0068,Quetiapine 600mg tablets,2019-03-29
+SYN-0068,Quetiapine 200mg tablets,2019-04-26
+SYN-0068,Quetiapine 400mg tabs,2019-05-24
+SYN-0068,QUETIAPINE 400mg TABLETS,2019-06-21
+SYN-0068,Lurasidone 37mg tablets,2019-07-27
+SYN-0068,Lurasidone 37mg tablets,2019-08-24
+SYN-0068,Lurasidone 37mg tabs,2019-09-21
+SYN-0068,zuclopenthixol decanoate 200mg injection,2019-10-11
+SYN-0068,zuclopenthixol decanoate 200mg injection,2019-11-08
+SYN-0068,zuclopenthixol decanoate 200mg injection,2019-12-06
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-01-03
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-01-31
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-02-28
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-03-27
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-04-24
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-05-22
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-06-19
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-07-17
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-08-14
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-09-11
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-10-09
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-11-06
+SYN-0068,zuclopenthixol decanoate 200mg injection,2020-12-04
+SYN-0068,zuclopenthixol decanoate 200mg injection,2021-01-01
+SYN-0068,zuclopenthixol decanoate 200mg injection,2021-01-29
+SYN-0068,zuclopenthixol decanoate 200mg injection,2021-02-26
+SYN-0069,LORAZEPAM 1mg TABLETS,2020-04-23
+SYN-0069,Aripiprazole 30mg tablets,2020-05-21
+SYN-0069,Lorazepam 1mg orodispersible tablets,2020-05-21
+SYN-0069,Aripiprazole 10mg TABLETS,2020-06-18
+SYN-0069,ARIPIPRAZOLE 15mg tabs,2020-07-16
+SYN-0069,haloperidol decanoate 50mg injection,2020-07-23
+SYN-0069,haloperidol decanoate 50mg injection,2020-08-20
+SYN-0069,haloperidol decanoate 50mg injection,2020-09-17
+SYN-0069,haloperidol decanoate 50mg injection,2020-10-15
+SYN-0069,haloperidol decanoate 50mg injection,2020-11-12
+SYN-0069,haloperidol decanoate 50mg injection,2020-12-10
+SYN-0069,haloperidol decanoate 50mg injection,2021-01-07
+SYN-0069,Xeplion 100mg injection,2021-01-16
+SYN-0069,Xeplion 100mg injection,2021-02-13
+SYN-0069,Xeplion 100mg injection,2021-03-13
+SYN-0069,Xeplion 100mg injection,2021-04-10
+SYN-0069,Xeplion 100mg injection,2021-05-08
+SYN-0069,Xeplion 100mg injection,2021-06-05
+SYN-0069,Xeplion 100mg injection,2021-07-03
+SYN-0069,Xeplion 100mg injection,2021-07-31
+SYN-0069,Xeplion 100mg injection,2021-08-28
+SYN-0069,OLANZAPINE 20mg tablets,2021-09-18
+SYN-0069,Olanzapine 15mg tablets,2021-10-16
+SYN-0069,OLANZAPINE 5mg tablets,2021-11-13
+SYN-0069,OLANZAPINE 10mg tablets,2021-12-11
+SYN-0069,OLANZAPINE 10mg orodispersible tablets,2022-02-05
+SYN-0069,OLANZAPINE 10mg TABLETS,2022-03-05
+SYN-0069,OLANZAPINE 10mg tabs,2022-04-02
+SYN-0069,haloperidol decanoate 50mg injection,2022-04-27
+SYN-0069,haloperidol decanoate 50mg injection,2022-05-25
+SYN-0069,haloperidol decanoate 50mg injection,2022-06-22
+SYN-0069,haloperidol decanoate 50mg injection,2022-07-20
+SYN-0069,haloperidol decanoate 50mg injection,2022-08-17
+SYN-0069,haloperidol decanoate 50mg injection,2022-09-14
+SYN-0069,haloperidol decanoate 50mg injection,2022-10-12
+SYN-0069,haloperidol decanoate 50mg injection,2022-11-09
+SYN-0069,haloperidol decanoate 50mg injection,2022-12-07
+SYN-0069,HALOPERIDOL 2mg TABLETS,2023-01-20
+SYN-0069,Haloperidol 10mg tablets,2023-02-17
+SYN-0069,Haloperidol 5mg tablets,2023-04-14
+SYN-0069,Haloperidol 10mg tablets,2023-05-12
+SYN-0069,Haloperidol 5mg orodispersible tablets,2023-06-09
+SYN-0069,HALOPERIDOL 10mg orodispersible tablets,2023-07-07
+SYN-0069,Clozapine 400mg tabs,2023-07-09
+SYN-0069,Clozapine 450mg tabs,2023-08-06
+SYN-0069,Clozapine 300mg TABLETS,2023-09-03
+SYN-0069,Hyoscine 300 micrograms tablets,2023-09-07
+SYN-0069,Clozapine 300mg orodispersible tablets,2023-10-01
+SYN-0069,Hyoscine 300 micrograms orodispersible tablets,2023-10-05
+SYN-0069,Clozapine 200mg orodispersible tablets,2023-10-29
+SYN-0069,Hyoscine 300 micrograms tabs,2023-11-02
+SYN-0069,Clozapine 300mg TABLETS,2023-11-26
+SYN-0069,Hyoscine 300 micrograms tabs,2023-11-30
+SYN-0070,Olanzapine 10mg orodispersible tablets,2016-09-13
+SYN-0070,OLANZAPINE 10mg orodispersible tablets,2016-10-11
+SYN-0070,Olanzapine 15mg TABLETS,2016-11-08
+SYN-0070,OLANZAPINE 10mg orodispersible tablets,2016-12-06
+SYN-0070,Olanzapine 10mg TABLETS,2017-01-03
+SYN-0070,Olanzapine 10mg TABLETS,2017-02-28
+SYN-0070,Olanzapine 5mg orodispersible tablets,2017-03-28
+SYN-0070,Olanzapine 15mg tablets,2017-04-25
+SYN-0070,OLANZAPINE 5mg TABLETS,2017-05-23
+SYN-0070,OLANZAPINE 20mg TABLETS,2017-06-20
+SYN-0070,OLANZAPINE 15mg TABLETS,2017-07-18
+SYN-0070,OLANZAPINE 20mg tabs,2017-08-15
+SYN-0070,Olanzapine 20mg tablets,2017-09-12
+SYN-0070,OLANZAPINE 5mg tabs,2017-11-07
+SYN-0070,OLANZAPINE 20mg tabs,2017-12-05
+SYN-0070,OLANZAPINE 15mg tabs,2018-01-02
+SYN-0070,OLANZAPINE 20mg tabs,2018-01-30
+SYN-0070,OLANZAPINE 20mg TABLETS,2018-02-27
+SYN-0070,Olanzapine 10mg tablets,2018-04-24
+SYN-0070,Olanzapine 10mg tablets,2018-05-22
+SYN-0070,Olanzapine 20mg tabs,2018-06-19
+SYN-0070,Olanzapine 20mg orodispersible tablets,2018-07-17
+SYN-0070,Olanzapine 15mg tablets,2018-08-14
+SYN-0070,OLANZAPINE 20mg tablets,2018-09-11
+SYN-0070,Olanzapine 20mg tablets,2018-10-09
+SYN-0070,Olanzapine 20mg tablets,2018-11-06
+SYN-0070,Olanzapine 10mg tablets,2018-12-04
+SYN-0070,OLANZAPINE 5mg tabs,2019-01-01
+SYN-0070,Olanzapine 10mg orodispersible tablets,2019-01-29
+SYN-0070,Olanzapine 20mg tabs,2019-02-26
+SYN-0070,OLANZAPINE 10mg orodispersible tablets,2019-03-26
+SYN-0070,OLANZAPINE 10mg tablets,2019-04-23
+SYN-0070,Olanzapine 5mg tabs,2019-06-18
+SYN-0070,OLANZAPINE 10mg TABLETS,2019-07-16
+SYN-0070,Olanzapine 15mg tabs,2019-08-13
+SYN-0070,Olanzapine 5mg orodispersible tablets,2019-09-10
+SYN-0070,Olanzapine 10mg orodispersible tablets,2019-10-08
+SYN-0071,Aripiprazole 20mg orodispersible tablets,2016-11-19
+SYN-0071,Aripiprazole 10mg tablets,2016-12-17
+SYN-0071,Aripiprazole 20mg tablets,2017-01-14
+SYN-0071,MIRTAZAPINE 15mg tablets,2017-01-31
+SYN-0071,ARIPIPRAZOLE 20mg tablets,2017-02-11
+SYN-0071,MIRTAZAPINE 30mg TABLETS,2017-02-28
+SYN-0071,Risperidone 2mg TABLETS,2017-03-10
+SYN-0071,Mirtazapine 30mg tabs,2017-03-28
+SYN-0071,Risperidone 2mg tabs,2017-04-07
+SYN-0071,Mirtazapine 15mg TABLETS,2017-04-25
+SYN-0071,RISPERIDONE 4mg TABLETS,2017-05-05
+SYN-0071,Mirtazapine 15mg tablets,2017-05-23
+SYN-0071,Risperidone 6mg TABLETS,2017-06-02
+SYN-0071,MIRTAZAPINE 30mg tablets,2017-06-20
+SYN-0071,RISPERIDONE 4mg orodispersible tablets,2017-06-30
+SYN-0071,Mirtazapine 15mg orodispersible tablets,2017-07-18
+SYN-0071,RISPERIDONE 3mg tablets,2017-07-28
+SYN-0071,Mirtazapine 15mg TABLETS,2017-08-15
+SYN-0071,Mirtazapine 15mg tablets,2017-09-12
+SYN-0071,RISPERIDONE 6mg tabs,2017-09-22
+SYN-0071,HALOPERIDOL 2mg TABLETS,2017-09-29
+SYN-0071,Mirtazapine 30mg TABLETS,2017-10-10
+SYN-0071,HALOPERIDOL 2mg TABLETS,2017-10-27
+SYN-0071,MIRTAZAPINE 15mg tabs,2017-11-07
+SYN-0071,Haloperidol 10mg orodispersible tablets,2017-11-24
+SYN-0071,MIRTAZAPINE 15mg orodispersible tablets,2017-12-05
+SYN-0071,HALOPERIDOL 10mg tabs,2017-12-22
+SYN-0071,MIRTAZAPINE 15mg tabs,2018-01-02
+SYN-0071,Haloperidol 10mg tablets,2018-01-19
+SYN-0071,MIRTAZAPINE 30mg TABLETS,2018-01-30
+SYN-0071,HALOPERIDOL 10mg orodispersible tablets,2018-02-16
+SYN-0071,Mirtazapine 30mg tabs,2018-02-27
+SYN-0071,Haloperidol 10mg TABLETS,2018-03-16
+SYN-0071,MIRTAZAPINE 15mg orodispersible tablets,2018-03-27
+SYN-0071,Haloperidol 10mg TABLETS,2018-04-13
+SYN-0071,MIRTAZAPINE 15mg tablets,2018-04-24
+SYN-0071,Haloperidol 5mg tablets,2018-05-11
+SYN-0071,MIRTAZAPINE 30mg tablets,2018-05-22
+SYN-0071,haloperidol decanoate 50mg injection,2018-05-24
+SYN-0071,MIRTAZAPINE 15mg TABLETS,2018-06-19
+SYN-0071,haloperidol decanoate 50mg injection,2018-06-21
+SYN-0071,Mirtazapine 15mg tabs,2018-07-17
+SYN-0071,haloperidol decanoate 50mg injection,2018-07-19
+SYN-0071,Mirtazapine 30mg orodispersible tablets,2018-08-14
+SYN-0071,haloperidol decanoate 50mg injection,2018-08-16
+SYN-0071,haloperidol decanoate 50mg injection,2018-10-11
+SYN-0071,MIRTAZAPINE 15mg tablets,2018-11-06
+SYN-0071,haloperidol decanoate 50mg injection,2018-11-08
+SYN-0072,Amisulpride 400mg orodispersible tablets,2020-01-18
+SYN-0072,LORAZEPAM 1mg orodispersible tablets,2020-01-18
+SYN-0072,AMISULPRIDE 400mg orodispersible tablets,2020-02-15
+SYN-0072,Lorazepam 1mg tabs,2020-02-15
+SYN-0072,Amisulpride 400mg orodispersible tablets,2020-03-14
+SYN-0072,Amisulpride 400mg TABLETS,2020-04-11
+SYN-0072,AMISULPRIDE 800mg tabs,2020-05-09
+SYN-0072,LITHIUM 400mg tablets,2020-05-14
+SYN-0072,Olanzapine 20mg TABLETS,2020-05-25
+SYN-0072,LITHIUM 400mg tabs,2020-06-11
+SYN-0072,Olanzapine 20mg tabs,2020-06-22
+SYN-0072,Lithium 800mg orodispersible tablets,2020-07-09
+SYN-0072,Olanzapine 15mg TABLETS,2020-08-17
+SYN-0072,LITHIUM 400mg TABLETS,2020-09-03
+SYN-0072,Olanzapine 10mg tabs,2020-09-14
+SYN-0072,Lithium 400mg tabs,2020-10-01
+SYN-0072,OLANZAPINE 15mg TABLETS,2020-10-12
+SYN-0072,Lithium 800mg orodispersible tablets,2020-10-29
+SYN-0072,OLANZAPINE 20mg TABLETS,2020-11-09
+SYN-0072,Lithium 800mg orodispersible tablets,2020-11-26
+SYN-0072,OLANZAPINE 15mg TABLETS,2020-12-07
+SYN-0072,LITHIUM 400mg orodispersible tablets,2020-12-24
+SYN-0072,OLANZAPINE 5mg tabs,2021-01-04
+SYN-0072,Lithium 800mg orodispersible tablets,2021-01-21
+SYN-0072,Olanzapine 15mg tablets,2021-02-01
+SYN-0072,LITHIUM 800mg TABLETS,2021-02-18
+SYN-0072,OLANZAPINE 5mg orodispersible tablets,2021-03-01
+SYN-0072,Lithium 400mg tablets,2021-03-18
+SYN-0072,Olanzapine 10mg TABLETS,2021-03-29
+SYN-0072,LITHIUM 800mg tablets,2021-04-15
+SYN-0072,OLANZAPINE 15mg TABLETS,2021-04-26
+SYN-0072,Lithium 800mg orodispersible tablets,2021-05-13
+SYN-0072,Olanzapine 5mg TABLETS,2021-05-24
+SYN-0072,LITHIUM 800mg TABLETS,2021-06-10
+SYN-0072,Olanzapine 5mg TABLETS,2021-06-21
+SYN-0072,Olanzapine 20mg TABLETS,2021-07-19
+SYN-0072,Lithium 400mg tabs,2021-08-05
+SYN-0072,OLANZAPINE 10mg tabs,2021-08-16
+SYN-0072,Lithium 800mg TABLETS,2021-09-02
+SYN-0072,Olanzapine 10mg orodispersible tablets,2021-09-13
+SYN-0072,Lithium 400mg TABLETS,2021-09-30
+SYN-0072,OLANZAPINE 20mg orodispersible tablets,2021-10-11
+SYN-0072,Olanzapine 10mg tabs,2021-11-08
+SYN-0072,Olanzapine 20mg tablets,2021-12-06
+SYN-0072,Olanzapine 20mg tablets,2022-01-03
+SYN-0072,OLANZAPINE 5mg tablets,2022-01-31
+SYN-0072,Olanzapine 10mg orodispersible tablets,2022-02-28
+SYN-0072,Olanzapine 20mg tablets,2022-03-28
+SYN-0073,QUETIAPINE 400mg tablets,2017-06-23
+SYN-0073,Quetiapine 400mg tablets,2017-07-21
+SYN-0073,QUETIAPINE 600mg orodispersible tablets,2017-08-18
+SYN-0073,QUETIAPINE 400mg TABLETS,2017-09-15
+SYN-0073,QUETIAPINE 200mg tablets,2017-10-13
+SYN-0073,Quetiapine 400mg orodispersible tablets,2017-11-10
+SYN-0073,Quetiapine 200mg tabs,2017-12-08
+SYN-0073,QUETIAPINE 400mg TABLETS,2018-01-05
+SYN-0073,Quetiapine 200mg tabs,2018-03-02
+SYN-0073,Quetiapine 600mg orodispersible tablets,2018-03-30
+SYN-0073,QUETIAPINE 600mg tabs,2018-04-27
+SYN-0073,Quetiapine 600mg tablets,2018-05-25
+SYN-0073,Quetiapine 600mg orodispersible tablets,2018-06-22
+SYN-0073,Quetiapine 400mg tablets,2018-07-20
+SYN-0073,QUETIAPINE 200mg tabs,2018-08-17
+SYN-0073,QUETIAPINE 200mg tablets,2018-10-12
+SYN-0073,Quetiapine 200mg tablets,2018-11-09
+SYN-0073,Quetiapine 600mg tablets,2018-12-07
+SYN-0073,QUETIAPINE 200mg tablets,2019-01-04
+SYN-0073,Quetiapine 600mg orodispersible tablets,2019-02-01
+SYN-0073,Quetiapine 400mg tablets,2019-03-01
+SYN-0073,Quetiapine 600mg orodispersible tablets,2019-04-26
+SYN-0073,Quetiapine 400mg orodispersible tablets,2019-05-24
+SYN-0073,QUETIAPINE 200mg tablets,2019-06-21
+SYN-0073,Quetiapine 400mg orodispersible tablets,2019-07-19
+SYN-0074,OLANZAPINE 10mg tabs,2020-05-07
+SYN-0074,Olanzapine 5mg tablets,2020-06-04
+SYN-0074,OLANZAPINE 20mg TABLETS,2020-07-30
+SYN-0074,Olanzapine 20mg orodispersible tablets,2020-08-27
+SYN-0074,Olanzapine 20mg tablets,2020-09-24
+SYN-0074,Olanzapine 15mg orodispersible tablets,2020-10-22
+SYN-0074,Olanzapine 5mg tabs,2020-11-19
+SYN-0074,OLANZAPINE 20mg tablets,2020-12-17
+SYN-0074,OLANZAPINE 20mg orodispersible tablets,2021-01-14
+SYN-0074,Olanzapine 5mg TABLETS,2021-02-11
+SYN-0074,Olanzapine 5mg orodispersible tablets,2021-03-11
+SYN-0074,OLANZAPINE 15mg TABLETS,2021-04-08
+SYN-0074,Olanzapine 20mg tablets,2021-06-03
+SYN-0074,Olanzapine 5mg tablets,2021-07-01
+SYN-0074,Olanzapine 20mg tablets,2021-07-29
+SYN-0074,Olanzapine 5mg TABLETS,2021-08-26
+SYN-0075,Aripiprazole 30mg orodispersible tablets,2016-08-05
+SYN-0075,Aripiprazole 20mg TABLETS,2016-09-02
+SYN-0075,Aripiprazole 30mg tablets,2016-09-30
+SYN-0075,Aripiprazole 10mg TABLETS,2016-10-28
+SYN-0075,Aripiprazole 10mg tabs,2016-11-25
+SYN-0075,ARIPIPRAZOLE 30mg orodispersible tablets,2016-12-23
+SYN-0075,ARIPIPRAZOLE 10mg TABLETS,2017-01-20
+SYN-0075,Aripiprazole 15mg TABLETS,2017-02-17
+SYN-0075,Aripiprazole 30mg orodispersible tablets,2017-03-17
+SYN-0075,ARIPIPRAZOLE 15mg tabs,2017-04-14
+SYN-0075,Aripiprazole 10mg tabs,2017-05-12
+SYN-0075,ARIPIPRAZOLE 15mg tabs,2017-07-07
+SYN-0075,ARIPIPRAZOLE 15mg tablets,2017-08-04
+SYN-0075,Aripiprazole 20mg tablets,2017-09-01
+SYN-0075,ARIPIPRAZOLE 20mg tabs,2017-09-29
+SYN-0075,Aripiprazole 10mg TABLETS,2017-10-27
+SYN-0075,ARIPIPRAZOLE 15mg orodispersible tablets,2017-11-24
+SYN-0075,ARIPIPRAZOLE 20mg tabs,2017-12-22
+SYN-0075,ARIPIPRAZOLE 15mg tabs,2018-01-19
+SYN-0075,Aripiprazole 20mg tabs,2018-02-16
+SYN-0075,Aripiprazole 15mg TABLETS,2018-03-16
+SYN-0075,ARIPIPRAZOLE 20mg tabs,2018-04-13
+SYN-0075,ARIPIPRAZOLE 30mg orodispersible tablets,2018-05-11
+SYN-0075,Aripiprazole 10mg tablets,2018-07-06
+SYN-0075,ARIPIPRAZOLE 20mg tabs,2018-08-03
+SYN-0075,ARIPIPRAZOLE 20mg TABLETS,2018-08-31
+SYN-0075,Aripiprazole 10mg TABLETS,2018-09-28
+SYN-0075,ARIPIPRAZOLE 15mg orodispersible tablets,2018-10-26
+SYN-0075,Aripiprazole 15mg TABLETS,2018-11-23
+SYN-0075,ARIPIPRAZOLE 20mg orodispersible tablets,2018-12-21
+SYN-0075,Aripiprazole 30mg TABLETS,2019-01-18
+SYN-0075,Aripiprazole 30mg orodispersible tablets,2019-02-15
+SYN-0075,ARIPIPRAZOLE 10mg orodispersible tablets,2019-03-15
+SYN-0075,ARIPIPRAZOLE 10mg orodispersible tablets,2019-04-12
+SYN-0075,Aripiprazole 10mg tablets,2019-05-10
+SYN-0078,QUETIAPINE 200mg tabs,2016-11-09
+SYN-0078,QUETIAPINE 200mg tablets,2017-01-04
+SYN-0078,QUETIAPINE 200mg tablets,2017-02-01
+SYN-0078,Quetiapine 400mg tablets,2017-03-01
+SYN-0078,QUETIAPINE 200mg tablets,2017-03-29
+SYN-0078,Aripiprazole 10mg tabs,2017-04-18
+SYN-0078,QUETIAPINE 600mg tablets,2017-04-26
+SYN-0078,ARIPIPRAZOLE 30mg tabs,2017-05-16
+SYN-0078,Quetiapine 600mg tablets,2017-05-24
+SYN-0078,Aripiprazole 15mg orodispersible tablets,2017-06-13
+SYN-0078,Quetiapine 200mg orodispersible tablets,2017-06-21
+SYN-0078,ARIPIPRAZOLE 30mg tabs,2017-07-11
+SYN-0078,Quetiapine 400mg orodispersible tablets,2017-08-16
+SYN-0078,Aripiprazole 15mg orodispersible tablets,2017-09-05
+SYN-0078,Quetiapine 200mg orodispersible tablets,2017-09-13
+SYN-0078,Aripiprazole 20mg orodispersible tablets,2017-10-03
+SYN-0078,QUETIAPINE 400mg orodispersible tablets,2017-10-11
+SYN-0078,ARIPIPRAZOLE 15mg orodispersible tablets,2017-10-31
+SYN-0078,Quetiapine 600mg tablets,2017-11-08
+SYN-0078,Aripiprazole 10mg TABLETS,2017-11-28
+SYN-0078,QUETIAPINE 200mg tabs,2017-12-06
+SYN-0078,ARIPIPRAZOLE 30mg tablets,2017-12-26
+SYN-0078,Quetiapine 400mg tablets,2018-01-03
+SYN-0078,Quetiapine 200mg TABLETS,2018-01-31
+SYN-0078,Aripiprazole 15mg TABLETS,2018-02-20
+SYN-0078,Quetiapine 200mg tabs,2018-02-28
+SYN-0078,Aripiprazole 10mg tablets,2018-03-20
+SYN-0078,QUETIAPINE 200mg orodispersible tablets,2018-03-28
+SYN-0078,ARIPIPRAZOLE 10mg tabs,2018-04-17
+SYN-0078,Quetiapine 400mg TABLETS,2018-04-25
+SYN-0078,Aripiprazole 10mg TABLETS,2018-05-15
+SYN-0078,Quetiapine 400mg TABLETS,2018-05-23
+SYN-0078,Aripiprazole 20mg tabs,2018-06-12
+SYN-0078,QUETIAPINE 400mg tabs,2018-06-20
+SYN-0078,QUETIAPINE 400mg tablets,2018-07-18
+SYN-0078,ARIPIPRAZOLE 15mg TABLETS,2018-08-07
+SYN-0078,QUETIAPINE 400mg tablets,2018-08-15
+SYN-0078,ARIPIPRAZOLE 20mg TABLETS,2018-09-04
+SYN-0078,Quetiapine 600mg orodispersible tablets,2018-09-12
+SYN-0078,ARIPIPRAZOLE 20mg orodispersible tablets,2018-10-02
+SYN-0078,QUETIAPINE 200mg TABLETS,2018-10-10
+SYN-0078,Aripiprazole 30mg tablets,2018-10-30
+SYN-0078,QUETIAPINE 400mg tabs,2018-11-07
+SYN-0078,Aripiprazole 30mg orodispersible tablets,2018-11-27
+SYN-0078,Quetiapine 600mg tabs,2018-12-05
+SYN-0078,Aripiprazole 10mg TABLETS,2018-12-25
+SYN-0078,QUETIAPINE 600mg TABLETS,2019-01-02
+SYN-0078,Aripiprazole 10mg TABLETS,2019-01-22
+SYN-0078,QUETIAPINE 600mg tablets,2019-01-30
+SYN-0078,Aripiprazole 10mg tabs,2019-02-19
+SYN-0078,QUETIAPINE 200mg orodispersible tablets,2019-02-27
+SYN-0078,ARIPIPRAZOLE 30mg tablets,2019-03-19
+SYN-0078,Aripiprazole 20mg TABLETS,2019-04-16
+SYN-0078,Aripiprazole 30mg tabs,2019-05-14
+SYN-0078,Quetiapine 600mg tablets,2019-05-22
+SYN-0078,Aripiprazole 20mg orodispersible tablets,2019-06-11
+SYN-0078,Quetiapine 400mg orodispersible tablets,2019-06-19
+SYN-0078,Aripiprazole 20mg tabs,2019-07-09
+SYN-0078,Aripiprazole 10mg TABLETS,2019-08-06
+SYN-0078,QUETIAPINE 400mg tabs,2019-08-14
+SYN-0078,Aripiprazole 20mg orodispersible tablets,2019-09-03
+SYN-0078,Quetiapine 400mg tablets,2019-09-11
+SYN-0078,Aripiprazole 30mg TABLETS,2019-10-01
+SYN-0078,Quetiapine 400mg TABLETS,2019-10-09
+SYN-0078,ARIPIPRAZOLE 20mg tabs,2019-10-29
+SYN-0078,Quetiapine 600mg orodispersible tablets,2019-11-06
+SYN-0078,ARIPIPRAZOLE 10mg orodispersible tablets,2019-11-26
+SYN-0079,Quetiapine 200mg orodispersible tablets,2016-11-26
+SYN-0079,Quetiapine 200mg orodispersible tablets,2016-12-24
+SYN-0079,Quetiapine 200mg tablets,2017-01-21
+SYN-0079,Mirtazapine 15mg tabs,2017-02-02
+SYN-0079,QUETIAPINE 400mg tablets,2017-02-18
+SYN-0079,MIRTAZAPINE 30mg tablets,2017-03-02
+SYN-0079,Abilify Maintena 400mg injection,2017-03-12
+SYN-0079,Mirtazapine 30mg tablets,2017-03-30
+SYN-0079,Abilify Maintena 400mg injection,2017-04-09
+SYN-0079,Mirtazapine 30mg tabs,2017-04-27
+SYN-0079,Abilify Maintena 400mg injection,2017-05-07
+SYN-0079,MIRTAZAPINE 15mg TABLETS,2017-05-25
+SYN-0079,Abilify Maintena 400mg injection,2017-06-04
+SYN-0079,MIRTAZAPINE 15mg TABLETS,2017-06-22
+SYN-0079,Abilify Maintena 400mg injection,2017-07-02
+SYN-0079,MIRTAZAPINE 30mg TABLETS,2017-07-20
+SYN-0079,Abilify Maintena 400mg injection,2017-07-30
+SYN-0079,Mirtazapine 30mg TABLETS,2017-08-17
+SYN-0079,Mirtazapine 15mg TABLETS,2017-09-14
+SYN-0079,Abilify Maintena 400mg injection,2017-09-24
+SYN-0079,MIRTAZAPINE 15mg orodispersible tablets,2017-10-12
+SYN-0079,Abilify Maintena 400mg injection,2017-10-22
+SYN-0079,Mirtazapine 30mg tablets,2017-11-09
+SYN-0079,Mirtazapine 15mg tabs,2017-12-07
+SYN-0079,Abilify Maintena 400mg injection,2017-12-17
+SYN-0079,MIRTAZAPINE 30mg tablets,2018-01-04
+SYN-0079,Abilify Maintena 400mg injection,2018-01-14
+SYN-0079,MIRTAZAPINE 15mg orodispersible tablets,2018-02-01
+SYN-0079,Abilify Maintena 400mg injection,2018-02-11
+SYN-0079,Mirtazapine 15mg tabs,2018-03-01
+SYN-0079,Abilify Maintena 400mg injection,2018-03-11
+SYN-0079,Abilify Maintena 400mg injection,2018-04-08
+SYN-0079,Abilify Maintena 400mg injection,2018-05-06
+SYN-0079,Abilify Maintena 400mg injection,2018-06-03
+SYN-0079,Abilify Maintena 400mg injection,2018-07-01
+SYN-0079,Abilify Maintena 400mg injection,2018-07-29
+SYN-0079,Abilify Maintena 400mg injection,2018-08-26
+SYN-0079,Abilify Maintena 400mg injection,2018-09-23
+SYN-0079,Abilify Maintena 400mg injection,2018-10-21
+SYN-0079,Abilify Maintena 400mg injection,2018-11-18
+SYN-0079,Abilify Maintena 400mg injection,2018-12-16
+SYN-0080,Lorazepam 1mg orodispersible tablets,2020-05-13
+SYN-0080,Olanzapine 5mg orodispersible tablets,2020-05-13
+SYN-0080,Lorazepam 1mg tablets,2020-06-10
+SYN-0080,OLANZAPINE 5mg TABLETS,2020-06-10
+SYN-0080,OLANZAPINE 15mg tablets,2020-07-08
+SYN-0080,OLANZAPINE 20mg tablets,2020-08-05
+SYN-0080,OLANZAPINE 15mg orodispersible tablets,2020-09-02
+SYN-0080,Olanzapine 10mg tablets,2020-09-30
+SYN-0080,Olanzapine 20mg tabs,2020-10-28
+SYN-0080,OLANZAPINE 15mg tablets,2020-11-25
+SYN-0080,OLANZAPINE 10mg TABLETS,2020-12-23
+SYN-0080,Olanzapine 10mg tablets,2021-01-20
+SYN-0080,OLANZAPINE 20mg TABLETS,2021-02-17
+SYN-0080,Olanzapine 5mg TABLETS,2021-03-17
+SYN-0080,Olanzapine 20mg tabs,2021-04-14
+SYN-0080,Olanzapine 10mg orodispersible tablets,2021-05-12
+SYN-0080,OLANZAPINE 15mg tablets,2021-06-09
+SYN-0080,Olanzapine 5mg tablets,2021-07-07
+SYN-0080,Olanzapine 15mg tablets,2021-08-04
+SYN-0080,OLANZAPINE 15mg orodispersible tablets,2021-09-01
+SYN-0080,OLANZAPINE 20mg orodispersible tablets,2021-09-29
+SYN-0080,Olanzapine 20mg tablets,2021-10-27
+SYN-0080,Olanzapine 10mg tablets,2021-11-24
+SYN-0080,Olanzapine 15mg TABLETS,2021-12-22
+SYN-0080,OLANZAPINE 5mg tabs,2022-01-19
+SYN-0080,OLANZAPINE 10mg tablets,2022-02-16
+SYN-0080,OLANZAPINE 15mg TABLETS,2022-03-16

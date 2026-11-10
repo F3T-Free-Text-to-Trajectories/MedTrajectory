@@ -1,0 +1,12 @@
+flowchart LR
+  U[Researcher / analyst<br/>browser] -->|HTTPS| FE[frontend<br/>React + nginx]
+  FE -->|/api| API[api-service<br/>Spring Boot · JWT · Hibernate]
+  API -->|users · projects · ontology · jobs · audit| PG[(PostgreSQL)]
+  API -->|notes · records · queries| OS[(OpenSearch<br/>primary store)]
+  API -->|documents.ingested| K{{Kafka}}
+  K --> EX[extraction-service<br/>rules · LLM · hybrid]
+  EX -->|read notes · write mentions| OS
+  EX -->|scope by version| API
+  EX -.->|optional| LLM[Open-weight LLM<br/>Ollama / vLLM]
+  EX -->|pipeline.events| K
+  K -->|job progress| API

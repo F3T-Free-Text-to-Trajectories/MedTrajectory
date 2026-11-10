@@ -1,0 +1,123 @@
+package uk.ac.kcl.medtraj.api.analytics;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.DocumentDetail;
+import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.NoteSummary;
+import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.PageDto;
+import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.PatientSummary;
+import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.ProjectStats;
+import uk.ac.kcl.medtraj.api.audit.AuditService;
+import uk.ac.kcl.medtraj.api.ingest.IngestService;
+import uk.ac.kcl.medtraj.api.ingest.JobDto;
+import uk.ac.kcl.medtraj.api.ingest.JobService;
+import uk.ac.kcl.medtraj.api.project.ProjectRole;
+import uk.ac.kcl.medtraj.api.security.ProjectAccessService;
+import uk.ac.kcl.medtraj.api.security.ProjectAccessService.ProjectAccess;
+
+import java.util.List;
+import java.util.Locale;
+
+/** Data upload, pipeline jobs and browsing of a project's documents and patients. */
+@RestController
+@RequestMapping("/api/projects/{projectId}")
+@RequiredArgsConstructor
+public class ProjectDataController {
+
+    private final ProjectAccessService access;
+    private final IngestService ingest;
+    private final JobService jobs;
+    private final ProjectDataRepository data;
+    private final AuditService audit;
+
+    @PostMapping(value = "/uploads/notes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<JobDto> uploadNotes(@PathVariable Long projectId, @RequestPart("file") MultipartFile file) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        JobDto job = ingest.uploadNotes(projectId, file, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "UPLOAD_NOTES", file.getOriginalFilename() + " job " + job.id());
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
+    }
+
+    @PostMapping(value = "/uploads/medications", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<JobDto> uploadMedications(@PathVariable Long projectId, @RequestPart("file") MultipartFile file) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        JobDto job = ingest.uploadMedications(projectId, file, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "UPLOAD_MEDICATIONS", file.getOriginalFilename() + " job " + job.id());
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
+    }
+
+    @PostMapping("/reprocess")
+    public ResponseEntity<JobDto> reprocess(@PathVariable Long projectId) {
+        ProjectAccess a = access.require(projectId, ProjectRole.OWNER);
+        JobDto job = ingest.reprocess(projectId, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "REPROCESS", "job " + job.id());
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
+    }
+
+    @GetMapping("/jobs")
+    public List<JobDto> jobs(@PathVariable Long projectId) {
+        access.require(projectId, ProjectRole.ANALYST);
+        return jobs.list(projectId);
+    }
+
+    @GetMapping("/jobs/{jobId}")
+    public JobDto job(@PathVariable Long projectId, @PathVariable String jobId) {
+        access.require(projectId, ProjectRole.ANALYST);
+        return jobs.get(projectId, jobId);
+    }
+
+    @GetMapping("/stats")
+    public ProjectStats stats(@PathVariable Long projectId) {
+        access.require(projectId, ProjectRole.VIEWER);
+        return data.stats(String.valueOf(projectId));
+    }
+
+    @GetMapping("/patients")
+    public PageDto<PatientSummary> patients(@PathVariable Long projectId,
+                                            @RequestParam(required = false) String q,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "50") int size) {
+        access.require(projectId, ProjectRole.ANALYST);
+        int s = Math.max(1, Math.min(size, 500));
+        String needle = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
+        List<PatientSummary> all = data.patientSummaries(String.valueOf(projectId), null).values().stream()
+                .filter(p -> needle.isEmpty() || p.patientId().toLowerCase(Locale.ROOT).contains(needle))
+                .toList();
+        int from = Math.min(page * s, all.size());
+        int to = Math.min(from + s, all.size());
+        return new PageDto<>(all.subList(from, to), all.size(), page, s);
+    }
+
+    @GetMapping("/documents")
+    public PageDto<NoteSummary> documents(@PathVariable Long projectId,
+                                          @RequestParam(required = false) String patientId,
+                                          @RequestParam(required = false) String q,
+                                          @RequestParam(required = false) String status,
+                                          @RequestParam(defaultValue = "0") int page,
+                                          @RequestParam(defaultValue = "25") int size) {
+        access.require(projectId, ProjectRole.ANALYST);
+        int s = Math.max(1, Math.min(size, 200));
+        int p = Math.max(0, Math.min(page, 10_000 / s - 1));
+        return data.documents(String.valueOf(projectId), patientId, q, status, p, s);
+    }
+
+    @GetMapping("/documents/{docId}")
+    public DocumentDetail document(@PathVariable Long projectId, @PathVariable String docId) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        DocumentDetail d = data.document(String.valueOf(projectId), docId);
+        if (d == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found");
+        audit.record(a.user().getUsername(), projectId, "VIEW_DOCUMENT", docId);
+        return d;
+    }
+}

@@ -1,0 +1,54 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "dynamic": false,
+    "properties": {
+      "projectId": {
+        "type": "keyword"
+      },
+      "docId": {
+        "type": "keyword"
+      },
+      "patientId": {
+        "type": "keyword"
+      },
+      "date": {
+        "type": "date",
+        "format": "strict_date||strict_date_optional_time||epoch_millis"
+      },
+      "noteType": {
+        "type": "keyword"
+      },
+      "text": {
+        "type": "text"
+      },
+      "jobId": {
+        "type": "keyword"
+      },
+      "extractionStatus": {
+        "type": "keyword"
+      },
+      "extractor": {
+        "type": "keyword"
+      },
+      "mentionCount": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "text",
+        "index": false
+      },
+      "uploadedAt": {
+        "type": "date",
+        "format": "strict_date||strict_date_optional_time||epoch_millis"
+      },
+      "extractedAt": {
+        "type": "date",
+        "format": "strict_date||strict_date_optional_time||epoch_millis"
+      }
+    }
+  }
+}

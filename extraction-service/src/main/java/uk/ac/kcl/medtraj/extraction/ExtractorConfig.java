@@ -1,0 +1,29 @@
+package uk.ac.kcl.medtraj.extraction;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import uk.ac.kcl.medtraj.core.nlp.MedicationExtractor;
+import uk.ac.kcl.medtraj.core.nlp.RuleBasedMedicationExtractor;
+import uk.ac.kcl.medtraj.extraction.llm.HybridMedicationExtractor;
+import uk.ac.kcl.medtraj.extraction.llm.LlmClient;
+import uk.ac.kcl.medtraj.extraction.llm.LlmMedicationExtractor;
+
+/** Selects the extractor implementation from {@code medtraj.extraction.mode}. */
+@Slf4j
+@Configuration
+public class ExtractorConfig {
+
+    @Bean
+    MedicationExtractor medicationExtractor(ExtractionProperties props, LlmClient llmClient) {
+        RuleBasedMedicationExtractor rules = new RuleBasedMedicationExtractor();
+        MedicationExtractor extractor = switch (props.getMode()) {
+            case RULES -> rules;
+            case LLM -> new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars());
+            case HYBRID -> new HybridMedicationExtractor(rules,
+                    new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars()));
+        };
+        log.info("Medication extraction mode: {} ({})", props.getMode(), extractor.name());
+        return extractor;
+    }
+}

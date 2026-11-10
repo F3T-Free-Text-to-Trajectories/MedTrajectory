@@ -1,0 +1,69 @@
+package uk.ac.kcl.medtraj.api.analytics;
+
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.CohortResponse;
+import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.ExportKind;
+import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.TrajectoryResponse;
+import uk.ac.kcl.medtraj.api.audit.AuditService;
+import uk.ac.kcl.medtraj.api.project.ProjectRole;
+import uk.ac.kcl.medtraj.api.security.ProjectAccessService;
+import uk.ac.kcl.medtraj.api.security.ProjectAccessService.ProjectAccess;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.Locale;
+
+@RestController
+@RequestMapping("/api/projects/{projectId}")
+@RequiredArgsConstructor
+public class AnalyticsController {
+
+    private final ProjectAccessService access;
+    private final AnalyticsService analytics;
+    private final AuditService audit;
+
+    /** Population-level, small-number-suppressed summary; available to every project member. */
+    @GetMapping("/analytics/cohort")
+    public CohortResponse cohort(@PathVariable Long projectId) {
+        access.require(projectId, ProjectRole.VIEWER);
+        return analytics.cohort(projectId);
+    }
+
+    /** Pseudonymised individual trajectory, for validation and research analysis (ANALYST and above). */
+    @GetMapping("/patients/{patientId}/trajectory")
+    public TrajectoryResponse trajectory(@PathVariable Long projectId, @PathVariable String patientId) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        TrajectoryResponse t = analytics.trajectory(projectId, patientId);
+        if (t.documents().isEmpty() && t.trajectory().observations().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No data for this patient");
+        }
+        audit.record(a.user().getUsername(), projectId, "VIEW_TRAJECTORY", patientId);
+        return t;
+    }
+
+    @GetMapping("/export/{kind}.csv")
+    public void export(@PathVariable Long projectId, @PathVariable String kind, HttpServletResponse response)
+            throws IOException {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        ExportKind k;
+        try {
+            k = ExportKind.valueOf(kind.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown export " + kind);
+        }
+        audit.record(a.user().getUsername(), projectId, "EXPORT", k.name());
+        response.setContentType("text/csv");
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setHeader("Content-Disposition", "attachment; filename=\"project-" + projectId + "-"
+                + kind.toLowerCase(Locale.ROOT) + "-" + LocalDate.now() + ".csv\"");
+        analytics.export(projectId, k, response.getWriter());
+    }
+}

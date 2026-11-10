@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "dynamic": false,
+    "properties": {
+      "projectId": {
+        "type": "keyword"
+      },
+      "mentionId": {
+        "type": "keyword"
+      },
+      "docId": {
+        "type": "keyword"
+      },
+      "patientId": {
+        "type": "keyword"
+      },
+      "date": {
+        "type": "date",
+        "format": "strict_date||strict_date_optional_time||epoch_millis"
+      },
+      "noteType": {
+        "type": "keyword"
+      },
+      "conceptId": {
+        "type": "keyword"
+      },
+      "conceptName": {
+        "type": "keyword"
+      },
+      "drugClass": {
+        "type": "keyword"
+      },
+      "matchedText": {
+        "type": "keyword"
+      },
+      "start": {
+        "type": "integer"
+      },
+      "end": {
+        "type": "integer"
+      },
+      "evidence": {
+        "type": "text"
+      },
+      "evidenceStart": {
+        "type": "integer"
+      },
+      "evidenceEnd": {
+        "type": "integer"
+      },
+      "dose": {
+        "type": "keyword"
+      },
+      "doseValue": {
+        "type": "float"
+      },
+      "doseUnit": {
+        "type": "keyword"
+      },
+      "frequency": {
+        "type": "keyword"
+      },
+      "route": {
+        "type": "keyword"
+      },
+      "action": {
+        "type": "keyword"
+      },
+      "certainty": {
+        "type": "keyword"
+      },
+      "response": {
+        "type": "keyword"
+      },
+      "adherence": {
+        "type": "keyword"
+      },
+      "discontinuationReason": {
+        "type": "keyword"
+      },
+      "sideEffects": {
+        "properties": {
+          "name": {
+            "type": "keyword"
+          },
+          "text": {
+            "type": "keyword"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "end": {
+            "type": "integer"
+          },
+          "negated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "assertedSideEffects": {
+        "type": "keyword"
+      },
+      "confidence": {
+        "type": "float"
+      },
+      "extractor": {
+        "type": "keyword"
+      },
+      "extractedAt": {
+        "type": "date",
+        "format": "strict_date||strict_date_optional_time||epoch_millis"
+      }
+    }
+  }
+}

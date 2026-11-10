@@ -1,0 +1,66 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: api-service
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:medtraj;DB_CLOSE_DELAY=-1;MODE=PostgreSQL}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+    producer:
+      acks: all
+  mvc:
+    problemdetails:
+      enabled: true
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 4
+
+medtraj:
+  opensearch:
+    url: ${OPENSEARCH_URL:http://localhost:9200}
+    username: ${OPENSEARCH_USERNAME:}
+    password: ${OPENSEARCH_PASSWORD:}
+    index-prefix: ${OPENSEARCH_INDEX_PREFIX:medtraj}
+  api:
+    security:
+      jwt-secret: ${MEDTRAJ_JWT_SECRET:}
+      token-ttl: ${MEDTRAJ_TOKEN_TTL:8h}
+      service-token: ${MEDTRAJ_SERVICE_TOKEN:}
+    bootstrap:
+      admin-username: ${MEDTRAJ_ADMIN_USERNAME:admin}
+      admin-password: ${MEDTRAJ_ADMIN_PASSWORD:}
+      demo-enabled: ${MEDTRAJ_DEMO_ENABLED:false}
+      demo-user-password: ${MEDTRAJ_DEMO_USER_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    uk.ac.kcl.medtraj: INFO
+    org.apache.kafka: WARN

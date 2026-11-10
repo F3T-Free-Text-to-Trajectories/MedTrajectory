@@ -1,0 +1,579 @@
+[
+ {
+  "id": "amisulpride",
+  "name": "Amisulpride",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AL05",
+  "synonyms": [
+   "Solian"
+  ]
+ },
+ {
+  "id": "aripiprazole",
+  "name": "Aripiprazole",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AX12",
+  "synonyms": [
+   "Abilify",
+   "Abilify Maintena",
+   "Aristada",
+   "aripiprazole lauroxil"
+  ]
+ },
+ {
+  "id": "asenapine",
+  "name": "Asenapine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AH05",
+  "synonyms": [
+   "Sycrest"
+  ]
+ },
+ {
+  "id": "cariprazine",
+  "name": "Cariprazine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AX15",
+  "synonyms": [
+   "Reagila"
+  ]
+ },
+ {
+  "id": "chlorpromazine",
+  "name": "Chlorpromazine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AA01",
+  "synonyms": [
+   "Largactil"
+  ]
+ },
+ {
+  "id": "clozapine",
+  "name": "Clozapine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AH02",
+  "synonyms": [
+   "Clozaril",
+   "Denzapine",
+   "Zaponex"
+  ]
+ },
+ {
+  "id": "flupentixol",
+  "name": "Flupentixol",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AF01",
+  "synonyms": [
+   "flupenthixol",
+   "Depixol",
+   "Fluanxol",
+   "flupentixol decanoate",
+   "flupenthixol decanoate"
+  ]
+ },
+ {
+  "id": "fluphenazine",
+  "name": "Fluphenazine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AB02",
+  "synonyms": [
+   "Modecate",
+   "fluphenazine decanoate"
+  ]
+ },
+ {
+  "id": "haloperidol",
+  "name": "Haloperidol",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AD01",
+  "synonyms": [
+   "Haldol",
+   "Serenace",
+   "haloperidol decanoate",
+   "Haldol decanoate"
+  ]
+ },
+ {
+  "id": "levomepromazine",
+  "name": "Levomepromazine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AA02",
+  "synonyms": [
+   "Nozinan",
+   "methotrimeprazine"
+  ]
+ },
+ {
+  "id": "lurasidone",
+  "name": "Lurasidone",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AE05",
+  "synonyms": [
+   "Latuda"
+  ]
+ },
+ {
+  "id": "olanzapine",
+  "name": "Olanzapine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AH03",
+  "synonyms": [
+   "Zyprexa",
+   "ZypAdhera",
+   "olanzapine pamoate",
+   "olanzapine embonate"
+  ]
+ },
+ {
+  "id": "paliperidone",
+  "name": "Paliperidone",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AX13",
+  "synonyms": [
+   "Invega",
+   "Xeplion",
+   "Trevicta",
+   "Byannli",
+   "paliperidone palmitate"
+  ]
+ },
+ {
+  "id": "pimozide",
+  "name": "Pimozide",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AG02",
+  "synonyms": [
+   "Orap"
+  ]
+ },
+ {
+  "id": "quetiapine",
+  "name": "Quetiapine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AH04",
+  "synonyms": [
+   "Seroquel",
+   "Seroquel XL"
+  ]
+ },
+ {
+  "id": "risperidone",
+  "name": "Risperidone",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "Second generation",
+  "atcCode": "N05AX08",
+  "synonyms": [
+   "Risperdal",
+   "Risperdal Consta",
+   "Okedi",
+   "Rykindo"
+  ]
+ },
+ {
+  "id": "sulpiride",
+  "name": "Sulpiride",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AL01",
+  "synonyms": [
+   "Dolmatil"
+  ]
+ },
+ {
+  "id": "trifluoperazine",
+  "name": "Trifluoperazine",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AB06",
+  "synonyms": [
+   "Stelazine"
+  ]
+ },
+ {
+  "id": "zuclopenthixol",
+  "name": "Zuclopenthixol",
+  "drugClass": "ANTIPSYCHOTIC",
+  "subClass": "First generation",
+  "atcCode": "N05AF05",
+  "synonyms": [
+   "Clopixol",
+   "Clopixol Acuphase",
+   "zuclopenthixol decanoate",
+   "zuclopenthixol acetate"
+  ]
+ },
+ {
+  "id": "sertraline",
+  "name": "Sertraline",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SSRI",
+  "atcCode": "N06AB06",
+  "synonyms": [
+   "Lustral"
+  ]
+ },
+ {
+  "id": "fluoxetine",
+  "name": "Fluoxetine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SSRI",
+  "atcCode": "N06AB03",
+  "synonyms": [
+   "Prozac"
+  ]
+ },
+ {
+  "id": "citalopram",
+  "name": "Citalopram",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SSRI",
+  "atcCode": "N06AB04",
+  "synonyms": [
+   "Cipramil"
+  ]
+ },
+ {
+  "id": "escitalopram",
+  "name": "Escitalopram",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SSRI",
+  "atcCode": "N06AB10",
+  "synonyms": [
+   "Cipralex"
+  ]
+ },
+ {
+  "id": "paroxetine",
+  "name": "Paroxetine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SSRI",
+  "atcCode": "N06AB05",
+  "synonyms": [
+   "Seroxat"
+  ]
+ },
+ {
+  "id": "fluvoxamine",
+  "name": "Fluvoxamine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SSRI",
+  "atcCode": "N06AB08",
+  "synonyms": [
+   "Faverin"
+  ]
+ },
+ {
+  "id": "mirtazapine",
+  "name": "Mirtazapine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "NaSSA",
+  "atcCode": "N06AX11",
+  "synonyms": [
+   "Zispin"
+  ]
+ },
+ {
+  "id": "venlafaxine",
+  "name": "Venlafaxine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SNRI",
+  "atcCode": "N06AX16",
+  "synonyms": [
+   "Efexor",
+   "Efexor XL"
+  ]
+ },
+ {
+  "id": "duloxetine",
+  "name": "Duloxetine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SNRI",
+  "atcCode": "N06AX21",
+  "synonyms": [
+   "Cymbalta"
+  ]
+ },
+ {
+  "id": "trazodone",
+  "name": "Trazodone",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "SARI",
+  "atcCode": "N06AX05",
+  "synonyms": [
+   "Molipaxin"
+  ]
+ },
+ {
+  "id": "vortioxetine",
+  "name": "Vortioxetine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "Multimodal",
+  "atcCode": "N06AX26",
+  "synonyms": [
+   "Brintellix"
+  ]
+ },
+ {
+  "id": "agomelatine",
+  "name": "Agomelatine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "Melatonergic",
+  "atcCode": "N06AX22",
+  "synonyms": [
+   "Valdoxan"
+  ]
+ },
+ {
+  "id": "bupropion",
+  "name": "Bupropion",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "NDRI",
+  "atcCode": "N06AX12",
+  "synonyms": [
+   "Zyban",
+   "Wellbutrin"
+  ]
+ },
+ {
+  "id": "amitriptyline",
+  "name": "Amitriptyline",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "Tricyclic",
+  "atcCode": "N06AA09",
+  "synonyms": []
+ },
+ {
+  "id": "clomipramine",
+  "name": "Clomipramine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "Tricyclic",
+  "atcCode": "N06AA04",
+  "synonyms": [
+   "Anafranil"
+  ]
+ },
+ {
+  "id": "lofepramine",
+  "name": "Lofepramine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "Tricyclic",
+  "atcCode": "N06AA07",
+  "synonyms": []
+ },
+ {
+  "id": "phenelzine",
+  "name": "Phenelzine",
+  "drugClass": "ANTIDEPRESSANT",
+  "subClass": "MAOI",
+  "atcCode": "N06AF03",
+  "synonyms": [
+   "Nardil"
+  ]
+ },
+ {
+  "id": "lithium",
+  "name": "Lithium",
+  "drugClass": "MOOD_STABILISER",
+  "subClass": "Lithium",
+  "atcCode": "N05AN01",
+  "synonyms": [
+   "lithium carbonate",
+   "lithium citrate",
+   "Priadel",
+   "Camcolit",
+   "Liskonum",
+   "Li-Liquid"
+  ]
+ },
+ {
+  "id": "valproate",
+  "name": "Valproate",
+  "drugClass": "MOOD_STABILISER",
+  "subClass": "Anticonvulsant",
+  "atcCode": "N03AG01",
+  "synonyms": [
+   "sodium valproate",
+   "semisodium valproate",
+   "valproic acid",
+   "Epilim",
+   "Depakote",
+   "Episenta"
+  ]
+ },
+ {
+  "id": "lamotrigine",
+  "name": "Lamotrigine",
+  "drugClass": "MOOD_STABILISER",
+  "subClass": "Anticonvulsant",
+  "atcCode": "N03AX09",
+  "synonyms": [
+   "Lamictal"
+  ]
+ },
+ {
+  "id": "carbamazepine",
+  "name": "Carbamazepine",
+  "drugClass": "MOOD_STABILISER",
+  "subClass": "Anticonvulsant",
+  "atcCode": "N03AF01",
+  "synonyms": [
+   "Tegretol"
+  ]
+ },
+ {
+  "id": "lorazepam",
+  "name": "Lorazepam",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Benzodiazepine",
+  "atcCode": "N05BA06",
+  "synonyms": [
+   "Ativan"
+  ]
+ },
+ {
+  "id": "diazepam",
+  "name": "Diazepam",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Benzodiazepine",
+  "atcCode": "N05BA01",
+  "synonyms": [
+   "Valium"
+  ]
+ },
+ {
+  "id": "clonazepam",
+  "name": "Clonazepam",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Benzodiazepine",
+  "atcCode": "N03AE01",
+  "synonyms": [
+   "Rivotril"
+  ]
+ },
+ {
+  "id": "zopiclone",
+  "name": "Zopiclone",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Z-drug",
+  "atcCode": "N05CF01",
+  "synonyms": [
+   "Zimovane"
+  ]
+ },
+ {
+  "id": "zolpidem",
+  "name": "Zolpidem",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Z-drug",
+  "atcCode": "N05CF02",
+  "synonyms": [
+   "Stilnoct"
+  ]
+ },
+ {
+  "id": "promethazine",
+  "name": "Promethazine",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Antihistamine",
+  "atcCode": "R06AD02",
+  "synonyms": [
+   "Phenergan"
+  ]
+ },
+ {
+  "id": "pregabalin",
+  "name": "Pregabalin",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Gabapentinoid",
+  "atcCode": "N03AX16",
+  "synonyms": [
+   "Lyrica"
+  ]
+ },
+ {
+  "id": "buspirone",
+  "name": "Buspirone",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Azapirone",
+  "atcCode": "N05BE01",
+  "synonyms": []
+ },
+ {
+  "id": "melatonin",
+  "name": "Melatonin",
+  "drugClass": "ANXIOLYTIC_HYPNOTIC",
+  "subClass": "Melatonergic",
+  "atcCode": "N05CH01",
+  "synonyms": [
+   "Circadin"
+  ]
+ },
+ {
+  "id": "procyclidine",
+  "name": "Procyclidine",
+  "drugClass": "ANTICHOLINERGIC",
+  "subClass": "Antimuscarinic",
+  "atcCode": "N04AA04",
+  "synonyms": [
+   "Kemadrin",
+   "Arpicolin"
+  ]
+ },
+ {
+  "id": "trihexyphenidyl",
+  "name": "Trihexyphenidyl",
+  "drugClass": "ANTICHOLINERGIC",
+  "subClass": "Antimuscarinic",
+  "atcCode": "N04AA01",
+  "synonyms": [
+   "benzhexol",
+   "Broflex"
+  ]
+ },
+ {
+  "id": "hyoscine",
+  "name": "Hyoscine hydrobromide",
+  "drugClass": "ANTICHOLINERGIC",
+  "subClass": "Antimuscarinic",
+  "atcCode": "A04AD01",
+  "synonyms": [
+   "hyoscine hydrobromide",
+   "Kwells"
+  ]
+ },
+ {
+  "id": "propranolol",
+  "name": "Propranolol",
+  "drugClass": "OTHER",
+  "subClass": "Beta blocker",
+  "atcCode": "C07AA05",
+  "synonyms": [
+   "Inderal"
+  ]
+ },
+ {
+  "id": "metformin",
+  "name": "Metformin",
+  "drugClass": "OTHER",
+  "subClass": "Biguanide",
+  "atcCode": "A10BA02",
+  "synonyms": [
+   "Glucophage"
+  ]
+ }
+]

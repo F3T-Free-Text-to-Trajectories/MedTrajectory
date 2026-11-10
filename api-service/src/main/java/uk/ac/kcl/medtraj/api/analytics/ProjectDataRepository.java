@@ -1,0 +1,214 @@
+package uk.ac.kcl.medtraj.api.analytics;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+import uk.ac.kcl.medtraj.common.search.Indices;
+import uk.ac.kcl.medtraj.common.search.MedicationDocument;
+import uk.ac.kcl.medtraj.common.search.MentionDocument;
+import uk.ac.kcl.medtraj.common.search.OpenSearchClient;
+import uk.ac.kcl.medtraj.common.search.Queries;
+import uk.ac.kcl.medtraj.core.analytics.MedicationObservation;
+import uk.ac.kcl.medtraj.core.model.OntologyConcept;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+
+/** Read-side queries over a project's clinical data in OpenSearch. Every query is filtered by project. */
+@Repository
+@RequiredArgsConstructor
+public class ProjectDataRepository {
+
+    private static final int PAGE = 2000;
+
+    private final OpenSearchClient client;
+    private final Indices indices;
+
+    public record ProjectStats(long notes, long patients, long medicationRecords, long unmappedMedicationRecords,
+                               long mentions, long pendingNotes, long failedNotes) {
+    }
+
+    public record PatientSummary(String patientId, long notes, long medicationRecords, LocalDate firstDate,
+                                 LocalDate lastDate) {
+    }
+
+    public record NoteSummary(String docId, String patientId, LocalDate date, String noteType, String extractionStatus,
+                              Integer mentionCount, String extractor, String snippet) {
+    }
+
+    public record PageDto<T>(List<T> items, long total, int page, int size) {
+    }
+
+    public record DocumentDetail(NoteSummary note, String text, List<MentionDocument> mentions) {
+    }
+
+    // ------------------------------------------------------------------ stats
+
+    public ProjectStats stats(String projectKey) {
+        long notes = client.count(indices.notes(), Queries.project(projectKey).build());
+        long meds = client.count(indices.medications(), Queries.project(projectKey).build());
+        ObjectNode unmappedQuery = Queries.project(projectKey).build();
+        ((ObjectNode) unmappedQuery.get("bool")).putArray("must_not").addObject().putObject("exists").put("field", "conceptId");
+        long unmapped = client.count(indices.medications(), unmappedQuery);
+        long mentions = client.count(indices.mentions(), Queries.project(projectKey).build());
+        long pending = client.count(indices.notes(), Queries.project(projectKey).term("extractionStatus", "PENDING").build());
+        long failed = client.count(indices.notes(), Queries.project(projectKey).term("extractionStatus", "FAILED").build());
+
+        ObjectNode body = client.object();
+        body.put("size", 0);
+        body.set("query", Queries.project(projectKey).build());
+        body.putObject("aggs").putObject("patients").putObject("cardinality")
+                .put("field", "patientId").put("precision_threshold", 40000);
+        JsonNode res = client.post("/" + indices.notes() + "," + indices.medications() + "/_search", body);
+        long patients = res.path("aggregations").path("patients").path("value").asLong();
+        return new ProjectStats(notes, patients, meds, unmapped, mentions, pending, failed);
+    }
+
+    // ------------------------------------------------------------------ patients
+
+    /** Per-patient note/record counts and date range, merged across notes and structured records. */
+    public Map<String, PatientSummary> patientSummaries(String projectKey, String patientId) {
+        Map<String, long[]> counts = new TreeMap<>();
+        Map<String, LocalDate[]> ranges = new TreeMap<>();
+        Queries.Bool q1 = Queries.project(projectKey).term("patientId", patientId);
+        Queries.Bool q2 = Queries.project(projectKey).term("patientId", patientId);
+        collectPatientBuckets(indices.notes(), q1.build(), 0, counts, ranges);
+        collectPatientBuckets(indices.medications(), q2.build(), 1, counts, ranges);
+        Map<String, PatientSummary> out = new TreeMap<>();
+        for (Map.Entry<String, long[]> e : counts.entrySet()) {
+            LocalDate[] r = ranges.get(e.getKey());
+            out.put(e.getKey(), new PatientSummary(e.getKey(), e.getValue()[0], e.getValue()[1], r[0], r[1]));
+        }
+        return out;
+    }
+
+    private void collectPatientBuckets(String index, JsonNode query, int slot, Map<String, long[]> counts,
+                                       Map<String, LocalDate[]> ranges) {
+        ObjectNode composite = client.object();
+        ObjectNode comp = composite.putObject("composite");
+        comp.put("size", 1000);
+        comp.putArray("sources").addObject().putObject("p").putObject("terms").put("field", "patientId");
+        ObjectNode aggs = composite.putObject("aggregations");
+        aggs.putObject("first").putObject("min").put("field", "date").put("format", "yyyy-MM-dd");
+        aggs.putObject("last").putObject("max").put("field", "date").put("format", "yyyy-MM-dd");
+        client.compositeBuckets(index, query, composite, b -> {
+            String pid = b.path("key").path("p").asText();
+            counts.computeIfAbsent(pid, k -> new long[2])[slot] = b.path("doc_count").asLong();
+            LocalDate first = parseDate(b.path("first").path("value_as_string").asText(null));
+            LocalDate last = parseDate(b.path("last").path("value_as_string").asText(null));
+            LocalDate[] r = ranges.computeIfAbsent(pid, k -> new LocalDate[2]);
+            if (first != null && (r[0] == null || first.isBefore(r[0]))) r[0] = first;
+            if (last != null && (r[1] == null || last.isAfter(r[1]))) r[1] = last;
+        });
+    }
+
+    public Map<String, LocalDate> followUpEnds(String projectKey, String patientId) {
+        Map<String, LocalDate> out = new TreeMap<>();
+        patientSummaries(projectKey, patientId).forEach((k, v) -> out.put(k, v.lastDate()));
+        return out;
+    }
+
+    // ------------------------------------------------------------------ documents
+
+    public PageDto<NoteSummary> documents(String projectKey, String patientId, String text, String status,
+                                          int page, int size) {
+        Queries.Bool q = Queries.project(projectKey).term("patientId", blankToNull(patientId))
+                .term("extractionStatus", blankToNull(status)).match("text", text);
+        ObjectNode body = client.object();
+        body.set("query", q.build());
+        body.put("from", page * size);
+        body.put("size", size);
+        body.put("track_total_hits", true);
+        ArrayNode sort = body.putArray("sort");
+        if (patientId != null && !patientId.isBlank()) sort.addObject().put("date", "asc");
+        else sort.addObject().put("date", "desc");
+        sort.addObject().put("docId", "asc");
+        body.putObject("_source").putArray("excludes").add("text");
+        if (text != null && !text.isBlank()) {
+            ObjectNode hl = body.putObject("highlight");
+            hl.putObject("fields").putObject("text").put("fragment_size", 160).put("number_of_fragments", 1);
+        }
+        JsonNode res = client.post("/" + indices.notes() + "/_search", body);
+        List<NoteSummary> items = new ArrayList<>();
+        for (JsonNode hit : res.path("hits").path("hits")) {
+            String snippet = hit.path("highlight").path("text").path(0).asText(null);
+            items.add(toSummary(hit.path("_source"), snippet));
+        }
+        return new PageDto<>(items, res.path("hits").path("total").path("value").asLong(), page, size);
+    }
+
+    public List<NoteSummary> patientDocuments(String projectKey, String patientId) {
+        List<NoteSummary> out = new ArrayList<>();
+        client.scan(indices.notes(), Queries.project(projectKey).term("patientId", patientId).build(),
+                List.of("date", "docId"), List.of("docId", "patientId", "date", "noteType", "extractionStatus",
+                        "mentionCount", "extractor"), PAGE, hit -> out.add(toSummary(hit.path("_source"), null)));
+        return out;
+    }
+
+    public DocumentDetail document(String projectKey, String docId) {
+        JsonNode res = client.getOrNull("/" + indices.notes() + "/_doc/" + docId);
+        if (res == null || !res.path("found").asBoolean(false)) return null;
+        JsonNode src = res.path("_source");
+        if (!projectKey.equals(src.path("projectId").asText())) return null; // never cross project boundaries
+        List<MentionDocument> mentions = new ArrayList<>();
+        client.scan(indices.mentions(), Queries.project(projectKey).term("docId", docId).build(),
+                List.of("mentionId"), null, PAGE, hit -> mentions.add(client.convert(hit.path("_source"), MentionDocument.class)));
+        mentions.sort((a, b) -> Integer.compare(a.start(), b.start()));
+        return new DocumentDetail(toSummary(src, null), src.path("text").asText(""), mentions);
+    }
+
+    // ------------------------------------------------------------------ observations for analytics
+
+    /** All in-scope observations (note mentions and mapped structured records), optionally for one patient. */
+    public List<MedicationObservation> observations(String projectKey, Collection<OntologyConcept> scope,
+                                                    String patientId) {
+        List<MedicationObservation> out = new ArrayList<>();
+        if (scope.isEmpty()) return out;
+        Map<String, OntologyConcept> byId = new TreeMap<>();
+        scope.forEach(c -> byId.put(c.id(), c));
+        List<String> ids = List.copyOf(byId.keySet());
+
+        forEachMention(projectKey, ids, patientId, m -> out.add(
+                MedicationObservation.fromMention(m.patientId(), m.date(), m.docId(), m.toMention())));
+        client.scan(indices.medications(), Queries.project(projectKey).terms("conceptId", ids)
+                        .term("patientId", patientId).build(), List.of("recordId"), null, PAGE, hit -> {
+            MedicationDocument d = client.convert(hit.path("_source"), MedicationDocument.class);
+            OntologyConcept c = byId.get(d.conceptId());
+            if (c != null) out.add(MedicationObservation.fromStructured(d.toStructured(), c));
+        });
+        return out;
+    }
+
+    public void forEachMention(String projectKey, List<String> conceptIds, String patientId,
+                               Consumer<MentionDocument> consumer) {
+        client.scan(indices.mentions(), Queries.project(projectKey).terms("conceptId", conceptIds)
+                        .term("patientId", patientId).build(), List.of("mentionId"), null, PAGE,
+                hit -> consumer.accept(client.convert(hit.path("_source"), MentionDocument.class)));
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static NoteSummary toSummary(JsonNode s, String snippet) {
+        return new NoteSummary(s.path("docId").asText(), s.path("patientId").asText(),
+                parseDate(s.path("date").asText(null)), s.path("noteType").asText(null),
+                s.path("extractionStatus").asText(null),
+                s.hasNonNull("mentionCount") ? s.get("mentionCount").asInt() : null,
+                s.path("extractor").asText(null), snippet);
+    }
+
+    private static LocalDate parseDate(String s) {
+        if (s == null || s.isBlank() || "null".equals(s)) return null;
+        return LocalDate.parse(s.length() > 10 ? s.substring(0, 10) : s);
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s;
+    }
+}
