@@ -4,6 +4,7 @@ import { useApi } from '../hooks'
 import { Card, Empty, ErrorBox, Pager, Spinner } from '../components/ui'
 import { can } from './ProjectShell'
 import { fmtCount, fmtDate, fmtDateTime } from '../format'
+import Landscape3D, { VIEWS } from '../components/Landscape3D'
 import { colorMap, Legend, LineChart, OTHER_COLOR, PatientStack, Sankey, StripChart, ViewToggle } from '../components/CohortCharts'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -45,6 +46,7 @@ export default function CohortTrajectories() {
         Population views are small-number suppressed: groups of fewer than {k} patients are hidden or shown as “&lt;{k}”.
         Generated {fmtDateTime(data.generatedAt)}.
       </p>
+      <LandscapeCard t={t} k={k} colorOf={colorOf} />
       <CalendarCard cal={t.calendar} k={k} colorOf={colorOf} />
       <AlignedCard al={t.aligned} k={k} colorOf={colorOf} />
       <SequencesCard seq={t.sequences} k={k} colorOf={colorOf} />
@@ -52,6 +54,87 @@ export default function CohortTrajectories() {
         ? <PatientsCard projectId={project.id} colorOf={colorOf} onDrugs={setPatientDrugs} />
         : <p className="muted small">Individual patient timelines are available to analysts and owners.</p>}
     </div>
+  )
+}
+
+function LandscapeCard({ t, k, colorOf }) {
+  const [basis, setBasis] = useState(t.aligned.series.length ? 'aligned' : 'calendar')
+  const [measure, setMeasure] = useState('pct')
+  const [view, setView] = useState(VIEWS.default)
+  const [zoom, setZoom] = useState(1)
+  const [mode, setMode] = useState('chart')
+
+  const src = basis === 'aligned' ? t.aligned : t.calendar
+  const x = src.months
+  const denom = basis === 'aligned' ? src.atRisk : src.followUp
+  const raw = src.series.map(s => ({
+    key: s.conceptId, label: s.name, color: colorOf(s.conceptId), suppressedText: `<${k}`,
+    values: measure === 'pct' ? s.percent : s.patients.map(c => (c.suppressed ? null : c.value))
+  }))
+  // Tallest ribbons at the back so they do not hide the others.
+  const mean = v => { const xs = v.filter(a => a != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0 }
+  const series = [...raw].sort((a, b) => mean(b.values) - mean(a.values))
+
+  const label = basis === 'aligned' ? (i => (x[i] === 0 ? 'Start' : `${x[i]}m`)) : (i => x[i].slice(0, 4))
+  const step = basis === 'aligned' ? 6 : (x.length > 120 ? 24 : 12)
+  const ticks = x.map((_, i) => i).filter(i => (basis === 'aligned' ? x[i] % step === 0 : i % step === 0))
+  const title = basis === 'aligned'
+    ? (i => (x[i] === 0 ? 'Month of first antipsychotic' : `Month ${x[i]} after first antipsychotic`))
+    : (i => monthLabel(x[i]))
+  const fmt = measure === 'pct' ? pctFmt : intFmt
+
+  return (
+    <Card title="3D treatment landscape"
+          subtitle="Each ribbon is one medication; its height is how many patients are on it over time. Drag to rotate, or use the arrow keys."
+          actions={<>
+            <ViewToggle value={basis} onChange={setBasis} options={[{ value: 'aligned', label: 'From first AP' }, { value: 'calendar', label: 'Calendar time' }]} />
+            <ViewToggle value={measure} onChange={setMeasure} options={[{ value: 'pct', label: '%' }, { value: 'count', label: 'Patients' }]} />
+            <ViewToggle value={mode} onChange={setMode} options={CHART_TABLE} />
+          </>}>
+      {mode === 'chart' ? (
+        <>
+          <div className="l3-controls">
+            <span className="muted small">View</span>
+            <ViewToggle value={Object.keys(VIEWS).find(v => VIEWS[v].yaw === view.yaw && VIEWS[v].pitch === view.pitch) || ''}
+                        onChange={v => setView(VIEWS[v])}
+                        options={[{ value: 'default', label: 'Angled' }, { value: 'front', label: 'Front' },
+                          { value: 'side', label: 'Side' }, { value: 'above', label: 'Above' }]} />
+            <span className="muted small">Zoom</span>
+            <div className="segmented" role="group">
+              <button type="button" aria-label="Zoom out" onClick={() => setZoom(z => Math.max(0.6, +(z - 0.15).toFixed(2)))}>−</button>
+              <button type="button" aria-label="Zoom in" onClick={() => setZoom(z => Math.min(2, +(z + 0.15).toFixed(2)))}>+</button>
+            </div>
+          </div>
+          <Legend items={series.map(s => ({ key: s.key, label: s.label, color: s.color }))} />
+          <Landscape3D x={x} ticks={ticks} tickLabel={label} series={series} format={fmt}
+                       tipTitle={title} view={view} onViewChange={setView}
+                       zoom={zoom} ariaLabel="Three-dimensional view of medication use over time, one ribbon per medication"
+                       extra={i => `${fmtCount(denom[i], k)} patients ${basis === 'aligned' ? 'still' : ''} in follow-up`} />
+          <p className="muted small">
+            {measure === 'pct'
+              ? `Height: % of patients ${basis === 'aligned' ? 'still in follow-up' : 'in follow-up that month'} who are on the medication. `
+              : 'Height: number of patients on the medication. '}
+            Gaps are months where the count is below {k} and is suppressed. The 2D charts below show the same data.
+          </p>
+        </>
+      ) : (
+        <div className="table-scroll short">
+          <table className="table table-compact">
+            <thead><tr><th>{basis === 'aligned' ? 'Month' : 'Calendar month'}</th><th className="num">In follow-up</th>
+              {series.map(s => <th key={s.key} className="num">{s.label}</th>)}</tr></thead>
+            <tbody>
+              {x.map((m, i) => (
+                <tr key={m}>
+                  <td>{basis === 'aligned' ? label(i) : monthLabel(m)}</td>
+                  <td className="num">{fmtCount(denom[i], k)}</td>
+                  {series.map(s => <td key={s.key} className="num">{s.values[i] == null ? <span className="muted">–</span> : fmt(s.values[i])}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   )
 }
 

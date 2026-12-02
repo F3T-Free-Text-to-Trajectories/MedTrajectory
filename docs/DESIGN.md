@@ -14,7 +14,7 @@
 | Manage a medication ontology and select project scope | `/ontology` admin UI and API (54 seeded concepts with ATC codes and synonyms); per-project scope selection with versioning, so workers refresh cached scopes. |
 | Identify medication, treatment response and side effects for in-scope medications | `RuleBasedMedicationExtractor` (core) and `LlmMedicationExtractor` / `HybridMedicationExtractor` (extraction-service). |
 | Derive patterns such as polypharmacy and treatment failure | `TrajectoryBuilder`: episodes, antipsychotic and psychotropic polypharmacy, treatment failure (inefficacy, intolerance, mixed), switch patterns, treatment-resistance criteria and clozapine delay. `CohortAnalyzer`: suppressed cohort summaries. |
-| Visualise medication trajectories on a responsive timeline | `frontend/src/components/Timeline.jsx` (per patient, linked to highlighted source notes) and `CohortCharts.jsx` (cohort: calendar, aligned, sequence Sankey, stacked patient rows), computed by `CohortTimelines` in core. |
+| Visualise medication trajectories on a responsive timeline | `frontend/src/components/Timeline.jsx` (per patient, linked to highlighted source notes) `Landscape3D.jsx` (rotatable 3D ribbons, SVG with its own projection) and `CohortCharts.jsx` (cohort: calendar, aligned, sequence Sankey, stacked patient rows), computed by `CohortTimelines` in core. |
 
 ## How it maps to the grant proposal
 

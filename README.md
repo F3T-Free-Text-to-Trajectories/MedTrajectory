@@ -197,7 +197,11 @@ used consistently in the exports.
   A table view of the episodes appears below the timeline.
 * **Cohort overview.** KPI tiles, exposure and response charts, switch sequences, side effects and the
   assumptions used.
-* **Cohort trajectories.** Four linked views, all using the same colour per drug:
+* **Cohort trajectories.** A 3D overview plus four linked views, all using the same colour per drug:
+  * *3D treatment landscape*: one ribbon per medication, with time (months since first antipsychotic, or calendar
+    time) across and the share or number of patients on it as height. Drag to rotate (or arrow keys; Shift for
+    bigger steps), use the Angled / Front / Side / Above presets and zoom, and hover for a slice through every drug at
+    that month. Drawn in SVG, so it needs no WebGL;
   * *Drug use over calendar time*: patients (or % of those in follow-up) on each of the most-used medications,
     month by month, with a follow-up strip underneath;
   * *Aligned from first antipsychotic*: % on each antipsychotic by months since each patient's first one, with
