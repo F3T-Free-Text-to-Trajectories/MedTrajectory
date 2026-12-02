@@ -21,6 +21,7 @@ public final class Queries {
         private final ObjectNode root = F.objectNode();
         private final ArrayNode filter;
         private ArrayNode must;
+        private ArrayNode mustNot;
 
         private Bool() {
             filter = root.putObject("bool").putArray("filter");
@@ -35,6 +36,13 @@ public final class Queries {
         public Bool terms(String field, Collection<String> values) {
             ArrayNode arr = filter.addObject().putObject("terms").putArray(field);
             values.forEach(arr::add);
+            return this;
+        }
+
+        public Bool notTerm(String field, Object value) {
+            if (value == null) return this;
+            if (mustNot == null) mustNot = ((ObjectNode) root.get("bool")).putArray("must_not");
+            mustNot.addObject().putObject("term").put(field, value.toString());
             return this;
         }
 

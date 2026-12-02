@@ -5,6 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import uk.ac.kcl.medtraj.api.datasource.ExternalDataSource;
+import uk.ac.kcl.medtraj.api.datasource.ExternalDataSourceRepository;
 import uk.ac.kcl.medtraj.api.ingest.IngestionJobRepository;
 import uk.ac.kcl.medtraj.api.ontology.MedicationConcept;
 import uk.ac.kcl.medtraj.api.ontology.MedicationConceptRepository;
@@ -36,6 +38,7 @@ public class ProjectService {
     private final AppUserRepository users;
     private final IngestionJobRepository jobs;
     private final DocumentStore documentStore;
+    private final ExternalDataSourceRepository dataSources;
 
     private ProjectDto toDto(Project p, ProjectRole role) {
         return new ProjectDto(p.getId(), p.getName(), p.getDescription(), p.getCreatedAt(), p.getCreatedBy(), role,
@@ -96,6 +99,7 @@ public class ProjectService {
     @Transactional
     public void delete(Long id) {
         Project p = load(id);
+        for (ExternalDataSource d : dataSources.findAllGrantedTo(id)) d.getProjects().remove(p);
         documentStore.deleteProject(p.key());
         memberships.deleteAllForProject(id);
         jobs.deleteAllForProject(id);

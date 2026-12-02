@@ -2,14 +2,14 @@ package uk.ac.kcl.medtraj.api.ingest;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVRecord;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import uk.ac.kcl.medtraj.api.config.ApiProperties;
+import uk.ac.kcl.medtraj.api.datasource.DataSourceService;
 import uk.ac.kcl.medtraj.api.ingest.IngestionJob.Phase;
 import uk.ac.kcl.medtraj.api.ingest.PipelinePublisher.Queued;
 import uk.ac.kcl.medtraj.api.ontology.OntologyService;
+import uk.ac.kcl.medtraj.api.project.ProjectService;
 import uk.ac.kcl.medtraj.common.search.DocumentStore;
 import uk.ac.kcl.medtraj.common.search.Indices;
 import uk.ac.kcl.medtraj.common.search.MedicationDocument;
@@ -19,8 +19,6 @@ import uk.ac.kcl.medtraj.common.search.Queries;
 import uk.ac.kcl.medtraj.core.model.OntologyConcept;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher;
 
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -30,7 +28,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * Background processing of uploaded files. Notes are validated, indexed in OpenSearch as
@@ -49,6 +46,8 @@ public class IngestWorker {
     private final OpenSearchClient client;
     private final Indices indices;
     private final ApiProperties props;
+    private final DataSourceService dataSources;
+    private final ProjectService projects;
 
     private static final class Validation {
         int rejected;
@@ -72,50 +71,75 @@ public class IngestWorker {
     }
 
     @Async
-    public void processNotes(String jobId, Path file, Long projectId, int scopeVersion) {
-        String projectKey = String.valueOf(projectId);
-        Validation v = new Validation(props.getIngest().getMaxReportedErrors());
-        int submitted = 0;
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8);
-             CSVParser parser = CsvSupport.open(reader)) {
-            jobs.startPhase(jobId, Phase.PARSING);
-            List<String> headers = parser.getHeaderNames();
-            String patientCol = require(CsvSupport.column(headers, CsvSupport.PATIENT), "patient_id");
-            String dateCol = require(CsvSupport.column(headers, CsvSupport.DATE), "date");
-            String textCol = require(CsvSupport.column(headers, CsvSupport.TEXT), "text");
-            Optional<String> typeCol = CsvSupport.column(headers, CsvSupport.NOTE_TYPE);
-
-            List<NoteDocument> batch = new ArrayList<>();
-            Instant now = DocumentStore.now();
-            for (CSVRecord r : parser) {
-                long line = r.getRecordNumber() + 1;
-                try {
-                    String patient = value(r, patientCol);
-                    String text = value(r, textCol);
-                    if (patient.isEmpty()) throw new IllegalArgumentException("missing patient id");
-                    if (text.isEmpty()) throw new IllegalArgumentException("empty note text");
-                    LocalDate date = CsvSupport.parseDate(value(r, dateCol));
-                    String type = typeCol.map(c -> value(r, c)).filter(s -> !s.isEmpty()).orElse("Clinical note");
-                    batch.add(new NoteDocument(projectKey, UUID.randomUUID().toString(), patient, date, type, text,
-                            jobId, NoteDocument.PENDING, null, null, null, now, null));
-                } catch (IllegalArgumentException e) {
-                    v.reject(line, e.getMessage());
-                }
-                if (batch.size() >= props.getIngest().getBatchSize()) {
-                    submitted += submitNotes(jobId, projectKey, scopeVersion, batch);
-                    batch.clear();
-                }
-            }
-            submitted += submitNotes(jobId, projectKey, scopeVersion, batch);
-            jobs.finishSubmission(jobId, submitted, v.rejected, 0,
-                    v.summary(submitted + " note(s) queued for extraction."), Phase.EXTRACTING);
-            jobs.completeIfDone(jobId);
+    public void processNotes(String jobId, Path file, Long projectId, int scopeVersion, ImportMode mode) {
+        try (RowSource rows = CsvRowSource.open(file)) {
+            ingestNotes(jobId, rows, projectId, scopeVersion, mode);
         } catch (Exception e) {
             log.error("Notes upload {} failed", jobId, e);
             jobs.fail(jobId, "Upload failed: " + e.getMessage());
         } finally {
             deleteQuietly(file);
         }
+    }
+
+    /** Imports notes returned by a SQL query against a registered database connection. */
+    @Async
+    public void importNotes(String jobId, Long dataSourceId, String sql, Long projectId, int scopeVersion,
+                            ImportMode mode) {
+        try (RowSource rows = dataSources.openQuery(dataSourceId, sql)) {
+            ingestNotes(jobId, rows, projectId, scopeVersion, mode);
+        } catch (Exception e) {
+            log.error("Notes database import {} failed", jobId, e);
+            jobs.fail(jobId, "Database import failed: " + e.getMessage());
+        }
+    }
+
+    private void ingestNotes(String jobId, RowSource rows, Long projectId, int scopeVersion, ImportMode mode)
+            throws Exception {
+        String projectKey = String.valueOf(projectId);
+        Validation v = new Validation(props.getIngest().getMaxReportedErrors());
+        int submitted = 0;
+        jobs.startPhase(jobId, Phase.PARSING);
+        List<String> headers = rows.headers();
+        String idCol = require(CsvSupport.column(headers, CsvSupport.NOTE_ID), "note_id");
+        String patientCol = require(CsvSupport.column(headers, CsvSupport.PATIENT), "patient_id");
+        String dateCol = require(CsvSupport.column(headers, CsvSupport.DATE), "date");
+        String textCol = require(CsvSupport.column(headers, CsvSupport.TEXT), "text");
+        String typeCol = CsvSupport.column(headers, CsvSupport.NOTE_TYPE).orElse(null);
+
+        List<NoteDocument> batch = new ArrayList<>();
+        Instant now = DocumentStore.now();
+        while (rows.next()) {
+            try {
+                String sourceId = CsvSupport.sourceId(rows.get(idCol), "note_id");
+                String patient = rows.get(patientCol);
+                String text = rows.get(textCol);
+                if (patient.isEmpty()) throw new IllegalArgumentException("missing patient id");
+                if (text.isEmpty()) throw new IllegalArgumentException("empty note text");
+                LocalDate date = CsvSupport.parseDate(rows.get(dateCol));
+                String type = typeCol == null || rows.get(typeCol).isEmpty() ? "Clinical note" : rows.get(typeCol);
+                batch.add(new NoteDocument(projectKey, NoteDocument.key(projectKey, sourceId), sourceId, patient, date, type,
+                        text,
+                        jobId, NoteDocument.PENDING, null, null, null, now, null));
+            } catch (IllegalArgumentException e) {
+                v.reject(rows.rowNumber(), e.getMessage());
+            }
+            if (batch.size() >= props.getIngest().getBatchSize()) {
+                submitted += submitNotes(jobId, projectKey, scopeVersion, batch);
+                batch.clear();
+            }
+        }
+        submitted += submitNotes(jobId, projectKey, scopeVersion, batch);
+        String replaced = "";
+        if (mode == ImportMode.REPLACE) {
+            replaced = submitted == 0 ? " No valid rows, so the existing notes were kept."
+                    : " " + store.deleteNotesNotFromJob(projectKey, jobId) + " previous note(s) not in this import removed.";
+            if (submitted > 0) projects.touchData(projectId);
+        }
+        jobs.finishSubmission(jobId, submitted, v.rejected, 0,
+                v.summary(submitted + " note(s) from " + rows.describe() + " queued for extraction." + replaced),
+                Phase.EXTRACTING);
+        jobs.completeIfDone(jobId);
     }
 
     /** Indexes a batch of notes and publishes extraction events; returns how many were submitted. */
@@ -132,55 +156,75 @@ public class IngestWorker {
     }
 
     @Async
-    public void processMedications(String jobId, Path file, Long projectId) {
-        String projectKey = String.valueOf(projectId);
-        Validation v = new Validation(props.getIngest().getMaxReportedErrors());
-        int accepted = 0;
-        int unmapped = 0;
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8);
-             CSVParser parser = CsvSupport.open(reader)) {
-            jobs.startPhase(jobId, Phase.PARSING);
-            ConceptMatcher matcher = ontology.fullMatcher();
-            List<String> headers = parser.getHeaderNames();
-            String patientCol = require(CsvSupport.column(headers, CsvSupport.PATIENT), "patient_id");
-            String drugCol = require(CsvSupport.column(headers, CsvSupport.DRUG), "medication");
-            String dateCol = require(CsvSupport.column(headers, CsvSupport.DATE), "date");
-            Optional<String> doseCol = CsvSupport.column(headers, CsvSupport.DOSE);
-
-            List<MedicationDocument> batch = new ArrayList<>();
-            Instant now = DocumentStore.now();
-            for (CSVRecord r : parser) {
-                long line = r.getRecordNumber() + 1;
-                try {
-                    String patient = value(r, patientCol);
-                    String drug = value(r, drugCol);
-                    if (patient.isEmpty()) throw new IllegalArgumentException("missing patient id");
-                    if (drug.isEmpty()) throw new IllegalArgumentException("missing medication");
-                    LocalDate date = CsvSupport.parseDate(value(r, dateCol));
-                    Optional<OntologyConcept> concept = matcher.normaliseDrug(drug);
-                    if (concept.isEmpty()) unmapped++;
-                    String dose = doseCol.map(c -> value(r, c)).filter(s -> !s.isEmpty()).orElse(null);
-                    batch.add(new MedicationDocument(projectKey, UUID.randomUUID().toString(), patient, drug,
-                            concept.map(OntologyConcept::id).orElse(null), concept.map(OntologyConcept::name).orElse(null),
-                            concept.map(OntologyConcept::drugClass).orElse(null), date, dose, jobId, now));
-                } catch (IllegalArgumentException e) {
-                    v.reject(line, e.getMessage());
-                }
-                if (batch.size() >= props.getIngest().getBatchSize()) {
-                    accepted += indexMedications(jobId, batch);
-                    batch.clear();
-                }
-            }
-            accepted += indexMedications(jobId, batch);
-            String msg = accepted + " record(s) indexed" + (unmapped > 0 ? ", " + unmapped + " not mapped to the ontology" : "") + ".";
-            jobs.finishSubmission(jobId, accepted, v.rejected, unmapped, v.summary(msg), Phase.INDEXING);
-            jobs.completeIfDone(jobId);
+    public void processMedications(String jobId, Path file, Long projectId, ImportMode mode) {
+        try (RowSource rows = CsvRowSource.open(file)) {
+            ingestMedications(jobId, rows, projectId, mode);
         } catch (Exception e) {
             log.error("Medication upload {} failed", jobId, e);
             jobs.fail(jobId, "Upload failed: " + e.getMessage());
         } finally {
             deleteQuietly(file);
         }
+    }
+
+    /** Imports prescribing records returned by a SQL query against a registered database connection. */
+    @Async
+    public void importMedications(String jobId, Long dataSourceId, String sql, Long projectId, ImportMode mode) {
+        try (RowSource rows = dataSources.openQuery(dataSourceId, sql)) {
+            ingestMedications(jobId, rows, projectId, mode);
+        } catch (Exception e) {
+            log.error("Medication database import {} failed", jobId, e);
+            jobs.fail(jobId, "Database import failed: " + e.getMessage());
+        }
+    }
+
+    private void ingestMedications(String jobId, RowSource rows, Long projectId, ImportMode mode) throws Exception {
+        String projectKey = String.valueOf(projectId);
+        Validation v = new Validation(props.getIngest().getMaxReportedErrors());
+        int accepted = 0;
+        int unmapped = 0;
+        jobs.startPhase(jobId, Phase.PARSING);
+        ConceptMatcher matcher = ontology.fullMatcher();
+        List<String> headers = rows.headers();
+        String idCol = require(CsvSupport.column(headers, CsvSupport.RECORD_ID), "record_id");
+        String patientCol = require(CsvSupport.column(headers, CsvSupport.PATIENT), "patient_id");
+        String drugCol = require(CsvSupport.column(headers, CsvSupport.DRUG), "medication");
+        String dateCol = require(CsvSupport.column(headers, CsvSupport.DATE), "date");
+        String doseCol = CsvSupport.column(headers, CsvSupport.DOSE).orElse(null);
+
+        List<MedicationDocument> batch = new ArrayList<>();
+        Instant now = DocumentStore.now();
+        while (rows.next()) {
+            try {
+                String sourceId = CsvSupport.sourceId(rows.get(idCol), "record_id");
+                String patient = rows.get(patientCol);
+                String drug = rows.get(drugCol);
+                if (patient.isEmpty()) throw new IllegalArgumentException("missing patient id");
+                if (drug.isEmpty()) throw new IllegalArgumentException("missing medication");
+                LocalDate date = CsvSupport.parseDate(rows.get(dateCol));
+                Optional<OntologyConcept> concept = matcher.normaliseDrug(drug);
+                if (concept.isEmpty()) unmapped++;
+                String dose = doseCol == null || rows.get(doseCol).isEmpty() ? null : rows.get(doseCol);
+                batch.add(new MedicationDocument(projectKey, NoteDocument.key(projectKey, sourceId), sourceId, patient, drug,
+                        concept.map(OntologyConcept::id).orElse(null), concept.map(OntologyConcept::name).orElse(null),
+                        concept.map(OntologyConcept::drugClass).orElse(null), date, dose, jobId, now));
+            } catch (IllegalArgumentException e) {
+                v.reject(rows.rowNumber(), e.getMessage());
+            }
+            if (batch.size() >= props.getIngest().getBatchSize()) {
+                accepted += indexMedications(jobId, batch);
+                batch.clear();
+            }
+        }
+        accepted += indexMedications(jobId, batch);
+        String msg = accepted + " record(s) from " + rows.describe() + " indexed"
+                + (unmapped > 0 ? ", " + unmapped + " not mapped to the ontology" : "") + ".";
+        if (mode == ImportMode.REPLACE) {
+            msg += accepted == 0 ? " No valid rows, so the existing records were kept."
+                    : " " + store.deleteMedicationsNotFromJob(projectKey, jobId) + " previous record(s) not in this import removed.";
+        }
+        jobs.finishSubmission(jobId, accepted, v.rejected, unmapped, v.summary(msg), Phase.INDEXING);
+        jobs.completeIfDone(jobId);
     }
 
     private int indexMedications(String jobId, List<MedicationDocument> batch) {
@@ -227,11 +271,6 @@ public class IngestWorker {
         return column.orElseThrow(() -> new IllegalStateException("Missing required column '" + name + "'"));
     }
 
-    private static String value(CSVRecord r, String column) {
-        if (!r.isSet(column)) return "";
-        String v = r.get(column);
-        return v == null ? "" : v.trim();
-    }
 
     private static void deleteQuietly(Path file) {
         try {

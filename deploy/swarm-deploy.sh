@@ -50,6 +50,7 @@ create_secret medtraj_jwt_secret 64
 create_secret medtraj_service_token 40
 create_secret medtraj_admin_password 20 print
 create_secret medtraj_demo_user_password 16 print
+create_secret medtraj_datasource_key 64
 
 [[ "${1:-}" == "secrets" ]] && exit 0
 
@@ -60,10 +61,18 @@ if ! docker node ls --filter "node.label=medtraj.data=true" --format '{{.Hostnam
   exit 1
 fi
 
+if ! docker node ls --filter "node.label=medtraj.web=true" --format '{{.Hostname}}' | grep -q .; then
+  echo >&2
+  echo "No node is labelled to serve the UI. Label the node that should expose port ${HTTP_PORT:-8088}:" >&2
+  echo "  docker node update --label-add medtraj.web=true <node-name>" >&2
+  exit 1
+fi
+
 echo "Deploying stack '${STACK_NAME:-medtraj}' with ${DOCKERHUB_NAMESPACE}/medtraj-*:${MEDTRAJ_VERSION:-latest}"
 docker stack deploy --with-registry-auth --prune --resolve-image always \
   -c docker-stack.yml "${STACK_NAME:-medtraj}"
 
 echo
 echo "Follow progress with:  docker stack services ${STACK_NAME:-medtraj}"
-echo "First start takes 2-3 minutes. The UI will be on port ${HTTP_PORT:-8088} of any swarm node."
+WEB_NODES=$(docker node ls --filter "node.label=medtraj.web=true" --format '{{.Hostname}}' | paste -sd, -)
+echo "First start takes 2-3 minutes. The UI will be on port ${HTTP_PORT:-8088} of: ${WEB_NODES}"

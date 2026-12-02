@@ -18,6 +18,7 @@ export default function Layout() {
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to="/ontology">Medication ontology</NavLink>
           {user.admin && <NavLink to="/admin/users">Users</NavLink>}
+          {user.admin && <NavLink to="/admin/datasources">Databases</NavLink>}
         </nav>
         <div className="topbar-user">
           <NavLink to="/account" className="user-chip" title="Account">

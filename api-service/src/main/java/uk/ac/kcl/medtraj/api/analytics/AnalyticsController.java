@@ -6,10 +6,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.CohortResponse;
 import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.ExportKind;
+import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.PatientFilter;
+import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.PatientRowsPage;
+import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.PatientSort;
+import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.TimelinesResponse;
 import uk.ac.kcl.medtraj.api.analytics.AnalyticsService.TrajectoryResponse;
 import uk.ac.kcl.medtraj.api.audit.AuditService;
 import uk.ac.kcl.medtraj.api.project.ProjectRole;
@@ -35,6 +40,27 @@ public class AnalyticsController {
     public CohortResponse cohort(@PathVariable Long projectId) {
         access.require(projectId, ProjectRole.VIEWER);
         return analytics.cohort(projectId);
+    }
+
+    /** Cohort timelines (calendar, aligned, sequences); suppressed, available to every project member. */
+    @GetMapping("/analytics/cohort-timelines")
+    public TimelinesResponse timelines(@PathVariable Long projectId) {
+        access.require(projectId, ProjectRole.VIEWER);
+        return analytics.timelines(projectId);
+    }
+
+    /** Stacked individual timelines (ANALYST and above, audited). */
+    @GetMapping("/analytics/patient-timelines")
+    public PatientRowsPage patientTimelines(@PathVariable Long projectId,
+                                            @RequestParam(defaultValue = "ALL") PatientFilter filter,
+                                            @RequestParam(defaultValue = "FIRST_TREATMENT") PatientSort sort,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "40") int size) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        PatientRowsPage p = analytics.patientRows(projectId, filter, sort, page, size);
+        audit.record(a.user().getUsername(), projectId, "VIEW_PATIENT_TIMELINES",
+                "filter=" + filter + " sort=" + sort + " page=" + p.page() + " rows=" + p.rows().size());
+        return p;
     }
 
     /** Pseudonymised individual trajectory, for validation and research analysis (ANALYST and above). */

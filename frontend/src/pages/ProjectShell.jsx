@@ -22,6 +22,7 @@ export default function ProjectShell() {
       </div>
       <nav className="tabs" aria-label="Project sections">
         <NavLink end to={base}>Cohort overview</NavLink>
+        <NavLink to={`${base}/trajectories`}>Cohort trajectories</NavLink>
         {can(project, 'ANALYST') && <NavLink to={`${base}/patients`}>Patient trajectories</NavLink>}
         {can(project, 'ANALYST') && <NavLink to={`${base}/documents`}>Documents</NavLink>}
         {can(project, 'ANALYST') && <NavLink to={`${base}/data`}>Data &amp; pipeline</NavLink>}

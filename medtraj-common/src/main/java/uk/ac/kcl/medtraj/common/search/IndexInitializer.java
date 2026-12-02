@@ -54,8 +54,12 @@ public class IndexInitializer implements ApplicationRunner {
     }
 
     private void createIfMissing(String index, String resource) throws Exception {
-        if (client.exists(index)) return;
         String body = new ClassPathResource(resource).getContentAsString(StandardCharsets.UTF_8);
+        if (client.exists(index)) {
+            // Fields added in newer versions are additive, so the mapping of an existing index can be updated in place.
+            client.put("/" + index + "/_mapping", client.readTree(body).get("mappings"));
+            return;
+        }
         try {
             client.put("/" + index, body);
             log.info("Created index {}", index);

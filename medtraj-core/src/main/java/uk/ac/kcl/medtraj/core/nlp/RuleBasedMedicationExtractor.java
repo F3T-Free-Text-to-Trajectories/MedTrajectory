@@ -162,8 +162,9 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
             }
         }
 
-        // Treatment response
+        // Treatment response (conditional phrases such as "if no response" are not documented responses)
         for (Hit<ResponseCategory> r : RESPONSES.findAll(text, s.start(), s.end())) {
+            if (isConditional(text, s, r.span())) continue;
             MedicationMention.Builder b = ctx.outcomeTarget(r.span());
             if (b != null && rank(r.value()) > rank(b.response)) b.response = r.value();
         }
@@ -182,10 +183,21 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
                 b.discontinuationReason = reasonFor(b, patientChoice);
             }
             if (b.certainty == null) b.certainty = Certainty.CURRENT;
+            // A medication that is only planned, offered or declined has no documented response to it.
+            if (b.certainty == Certainty.HYPOTHETICAL || b.certainty == Certainty.NEGATED) b.response = null;
             if (b.action == null) b.action = MedicationAction.MENTION;
             if (hits.size() > 1) b.confidence = Math.min(b.confidence, 0.8);
         }
         return ctx.builders;
+    }
+
+    private static final Pattern CONDITIONAL_BEFORE =
+            Pattern.compile("(?i)\\b(?:if|unless|should there be|in case of|in the event of)\\s+(?:\\w+\\s+){0,2}$");
+
+    /** True when the cue is introduced by a conditional ("if no response", "unless settled"). */
+    private static boolean isConditional(String text, Span sentence, Span cue) {
+        int from = Math.max(sentence.start(), cue.start() - 40);
+        return CONDITIONAL_BEFORE.matcher(text.substring(from, cue.start())).find();
     }
 
     private static DiscontinuationReason reasonFor(MedicationMention.Builder b, boolean patientChoice) {
@@ -247,6 +259,7 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
             used = true;
         }
         for (Hit<ResponseCategory> r : RESPONSES.findAll(text, s.start(), s.end())) {
+            if (isConditional(text, s, r.span())) continue;
             if (rank(r.value()) > rank(carry.response)) carry.response = r.value();
             used = true;
         }

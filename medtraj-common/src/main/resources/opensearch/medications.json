@@ -12,6 +12,9 @@
       "recordId": {
         "type": "keyword"
       },
+      "sourceId": {
+        "type": "keyword"
+      },
       "patientId": {
         "type": "keyword"
       },

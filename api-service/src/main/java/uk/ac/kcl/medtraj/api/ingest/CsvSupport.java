@@ -17,6 +17,9 @@ import java.util.regex.Pattern;
 /** CSV parsing helpers: header aliases, BOM handling and tolerant date parsing. */
 final class CsvSupport {
 
+    static final List<String> NOTE_ID = List.of("note_id", "noteid", "doc_id", "document_id", "cn_doc_id", "id");
+    static final List<String> RECORD_ID = List.of("record_id", "recordid", "medication_id", "prescription_id",
+            "medication_record_id", "id");
     static final List<String> PATIENT = List.of("patient_id", "patientid", "patient", "subject_id", "brcid", "person_id");
     static final List<String> DATE = List.of("date", "note_date", "document_date", "event_date", "prescription_date",
             "start_date", "viewdate");
@@ -80,5 +83,17 @@ final class CsvSupport {
             }
         }
         throw new IllegalArgumentException("unrecognised date '" + s + "'");
+    }
+
+    private static final java.util.regex.Pattern SOURCE_ID = java.util.regex.Pattern.compile("[A-Za-z0-9._:@~+\\-]{1,200}");
+
+    /** Validates an identifier from the source system; it becomes part of URLs and storage keys. */
+    static String sourceId(String value, String name) {
+        if (value == null || value.isEmpty()) throw new IllegalArgumentException("missing " + name);
+        if (!SOURCE_ID.matcher(value).matches()) {
+            throw new IllegalArgumentException(name + " '" + (value.length() > 40 ? value.substring(0, 40) + "…" : value)
+                    + "' may only contain letters, digits and . _ - : @ ~ + (at most 200 characters)");
+        }
+        return value;
     }
 }

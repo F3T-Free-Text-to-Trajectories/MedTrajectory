@@ -219,4 +219,19 @@ class RuleBasedMedicationExtractorTest {
         assertTrue(pro.sideEffects().isEmpty());
         assertEquals("Extrapyramidal symptoms", hal.assertedSideEffects().get(0).name());
     }
+
+    @Test
+    void conditionalResponseIsNotADocumentedResponse() {
+        List<MedicationMention> ms = run("Remains on haloperidol 5mg with good effect. Consider clozapine if no response to current treatment.");
+        assertEquals(ResponseCategory.GOOD, find(ms, "haloperidol").response());
+        MedicationMention cloz = find(ms, "clozapine");
+        assertEquals(Certainty.HYPOTHETICAL, cloz.certainty());
+        assertNull(cloz.response());
+    }
+
+    @Test
+    void conditionalCueDoesNotMarkCurrentDrugAsFailing() {
+        MedicationMention m = only("Continue olanzapine; review dose if no improvement.");
+        assertNull(m.response());
+    }
 }

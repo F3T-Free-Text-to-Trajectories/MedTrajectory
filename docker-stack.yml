@@ -64,7 +64,11 @@ services:
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      # The controller is reached via localhost: in Swarm the service name "kafka" only resolves
+      # once this container is healthy, so using it here would deadlock start-up.
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      # Store data in the mounted volume (default is inside the container and lost on restart)
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -129,6 +133,9 @@ services:
         target: MEDTRAJ_ADMIN_PASSWORD
       - source: medtraj_demo_user_password
         target: MEDTRAJ_DEMO_USER_PASSWORD
+      # Encrypts stored database-connection passwords. Keep it stable: changing it makes them unreadable.
+      - source: medtraj_datasource_key
+        target: MEDTRAJ_DATASOURCE_KEY
     networks: [backend, frontend]
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
@@ -173,11 +180,13 @@ services:
 
   frontend:
     image: ${DOCKERHUB_NAMESPACE}/medtraj-frontend:${MEDTRAJ_VERSION:-latest}
+    # Published in host mode: the UI port opens only on nodes labelled medtraj.web=true,
+    # not on every swarm node through the routing mesh.
     ports:
       - target: 80
         published: ${HTTP_PORT:-8088}
         protocol: tcp
-        mode: ingress
+        mode: host
     networks: [frontend]
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost/ || exit 1"]
@@ -185,8 +194,23 @@ services:
       timeout: 5s
       retries: 5
     deploy:
-      <<: *app-update
-      replicas: ${FRONTEND_REPLICAS:-2}
+      # One nginx per labelled node (a host-mode port can only be bound once per node).
+      mode: global
+      placement:
+        constraints:
+          - node.labels.medtraj.web == true
+      update_config:
+        parallelism: 1
+        # stop-first: the new container cannot bind the port until the old one has stopped
+        order: stop-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+      restart_policy:
+        condition: any
+        delay: 5s
       resources:
         limits: { memory: 128M }
 
@@ -216,4 +240,6 @@ secrets:
   medtraj_admin_password:
     external: true
   medtraj_demo_user_password:
+    external: true
+  medtraj_datasource_key:
     external: true

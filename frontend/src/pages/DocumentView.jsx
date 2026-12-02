@@ -20,7 +20,7 @@ export default function DocumentView() {
         <Link to={`/projects/${project.id}/patients/${encodeURIComponent(n.patientId)}`}>{n.patientId}</Link> / {fmtDate(n.date)}
       </div>
       <Card title={`${n.noteType} · ${fmtDate(n.date)}`}
-            subtitle={`Patient ${n.patientId} · extracted by ${n.extractor || '–'}`}
+            subtitle={`Patient ${n.patientId}${n.sourceId ? ` · note ID ${n.sourceId}` : ''} · extracted by ${n.extractor || '–'}`}
             actions={<Badge tone={n.extractionStatus === 'DONE' ? 'green' : n.extractionStatus === 'FAILED' ? 'red' : 'amber'}>{n.extractionStatus}</Badge>}>
         <div className="legend small">
           {Object.entries(CLASS_LABELS).map(([k, v]) => <span key={k}><Swatch color={CLASS_COLORS[k]} />{v}</span>)}

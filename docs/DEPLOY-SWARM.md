@@ -7,7 +7,7 @@ For local development, keep using `docker compose up --build` with `docker-compo
 
 | Service | Replicas | Placement | Notes |
 |---|---|---|---|
-| `frontend` (nginx + React) | 2 (`FRONTEND_REPLICAS`) | any node | Publishes `HTTP_PORT` (default 8088) on every node through the ingress mesh |
+| `frontend` (nginx + React) | 1 per labelled node | nodes labelled `medtraj.web=true` | Publishes `HTTP_PORT` (default 8088) **only on those nodes** (host-mode port) |
 | `api-service` | **1** | any node | Keep at 1: first-start bootstrap and the analytics cache assume a single instance |
 | `extraction-service` | 2 (`EXTRACTION_REPLICAS`) | any node | Scale freely up to 6 (the Kafka partition count) |
 | `opensearch`, `kafka`, `postgres` | 1 each | node labelled `medtraj.data=true` | Their volumes are local to that node, so they are pinned to it |
@@ -49,9 +49,10 @@ them appear in environment variables, `docker inspect` output or the stack file.
 Run these on a **manager** node with a checkout of the repository.
 
 ```bash
-# 1. Label the node that will hold the data volumes (choose one with good disk and memory)
+# 1. Label the nodes
 docker node ls
-docker node update --label-add medtraj.data=true <node-name>
+docker node update --label-add medtraj.data=true <node-name>   # holds the data volumes (good disk and memory)
+docker node update --label-add medtraj.web=true <node-name>    # exposes the UI on port 8088 (can be the same node)
 
 # 2. Settings
 cp deploy/stack.env.example deploy/stack.env
@@ -89,7 +90,29 @@ docker service logs -f medtraj_api-service
 The first start takes 2–3 minutes: OpenSearch initialises, and the API creates the indices, topics and
 schema and seeds the ontology. Before the services are ready, a few restarts of `api-service`,
 `extraction-service` or `frontend` are normal, because Swarm does not order start-up; each one retries
-until its dependencies are up. Then open `http://<any-node>:8088` and sign in as `admin`.
+until its dependencies are up. Then open `http://<web-node>:8088` (the node labelled `medtraj.web=true`) and sign in as `admin`.
+
+## Choosing which node exposes the UI
+
+The frontend publishes its port in **host mode**, so port 8088 is open only on nodes labelled
+`medtraj.web=true`. The other nodes do not listen on it at all, unlike Swarm's default routing mesh,
+which opens a published port on every node.
+
+```bash
+docker node update --label-add medtraj.web=true node-a        # expose the UI on node-a
+docker node update --label-rm medtraj.web node-a              # stop exposing it there
+docker node update --label-add medtraj.web=true node-b        # ...and move it to node-b
+```
+
+The stack runs one nginx on each labelled node (global mode), and label changes take effect
+immediately, with no redeploy needed. To serve from two nodes for resilience, label both and point your
+load balancer or DNS at both. nginx reaches the API over the overlay network, so the API can run on any node.
+
+When the frontend image is updated, the old container stops before the new one starts, because both
+cannot bind the same port. Expect a few seconds of UI downtime per node. The API and workers keep running.
+
+To restrict access further, for example to your institution's network, also firewall port 8088 on the
+web node, or bind it behind your reverse proxy.
 
 ## Updating to a new version
 
@@ -116,6 +139,8 @@ docker service update \
 ```
 
 Afterwards, update the secret name in `docker-stack.yml` so the next deploy does not revert it.
+Do **not** rotate `medtraj_datasource_key` once database connections exist: it encrypts their stored passwords,
+which would then need re-entering under *Admin → Databases*.
 Rotating `medtraj_jwt_secret` signs everyone out. `medtraj_admin_password` is only used to create the
 admin on first start; after that, change the password in the app under *Account*.
 
@@ -147,3 +172,31 @@ docker stack rm medtraj                 # keeps volumes and secrets
 docker volume rm medtraj_postgres-data medtraj_opensearch-data medtraj_kafka-data   # on the data node; deletes all data
 docker secret rm medtraj_db_password medtraj_jwt_secret medtraj_service_token medtraj_admin_password medtraj_demo_user_password
 ```
+
+## Upgrading an existing deployment to the database-import release
+
+This release adds one secret, `medtraj_datasource_key`. Run the deploy script as usual: it creates the new secret
+and keeps the existing ones.
+
+```bash
+./deploy/swarm-deploy.sh
+```
+
+If you deploy with `docker stack deploy` directly instead, create the secret first:
+
+```bash
+printf '%s' "$(openssl rand -base64 48)" | docker secret create medtraj_datasource_key -
+```
+
+To reach CRIS or another database, the `api-service` containers must be able to connect to it over the network:
+the overlay network allows outbound connections, but firewalls between the Swarm nodes and the database
+server may need a rule for its port (for example 1433 for SQL Server).
+
+### Source IDs are now required
+
+Uploads and imports must now include a `note_id` / `record_id` column (the bundled `sample-data/` files have them).
+Data loaded before this release has no source IDs. The first **Replace** import of each kind removes it, so to bring an
+existing project up to date, re-import its notes and its medication records once with *Replace*. The demo project is
+only seeded when it does not exist; to refresh it, upload `sample-data/notes.csv` and `sample-data/medications.csv`
+with *Replace*.
+

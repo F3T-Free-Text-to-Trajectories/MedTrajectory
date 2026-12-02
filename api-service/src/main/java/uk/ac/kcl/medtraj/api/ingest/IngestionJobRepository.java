@@ -11,6 +11,10 @@ public interface IngestionJobRepository extends JpaRepository<IngestionJob, Stri
 
     List<IngestionJob> findTop50ByProjectIdOrderByCreatedAtDesc(Long projectId);
 
+    List<IngestionJob> findByProjectIdAndTypeInAndStatusInAndCreatedAtAfter(
+            Long projectId, java.util.Collection<IngestionJob.Type> types,
+            java.util.Collection<IngestionJob.Status> statuses, java.time.Instant after);
+
     @Modifying
     @Query("update IngestionJob j set j.processed = j.processed + :n where j.id = :id")
     int addProcessed(@Param("id") String id, @Param("n") int n);

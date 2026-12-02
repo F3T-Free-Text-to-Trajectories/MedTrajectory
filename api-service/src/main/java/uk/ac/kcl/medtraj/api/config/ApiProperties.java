@@ -12,6 +12,7 @@ public class ApiProperties {
     private Security security = new Security();
     private Bootstrap bootstrap = new Bootstrap();
     private Ingest ingest = new Ingest();
+    private DatabaseImport databaseImport = new DatabaseImport();
 
     @Data
     public static class Security {
@@ -20,6 +21,8 @@ public class ApiProperties {
         private Duration tokenTtl = Duration.ofHours(8);
         /** Shared secret that internal services present in the X-Service-Token header. */
         private String serviceToken;
+        /** Key for encrypting stored database passwords; falls back to the JWT secret when unset. */
+        private String datasourceKey;
     }
 
     @Data
@@ -37,5 +40,17 @@ public class ApiProperties {
         private int batchSize = 500;
         /** Maximum invalid rows reported back in the job message. */
         private int maxReportedErrors = 20;
+    }
+
+    @Data
+    public static class DatabaseImport {
+        /** Allow H2 connections (testing and demos only: H2 URLs can run code on the server). */
+        private boolean allowH2 = false;
+        /** Maximum time a single import query may run. */
+        private int queryTimeoutSeconds = 1800;
+        /** Rows fetched per round trip when streaming results. */
+        private int fetchSize = 500;
+        /** Rows returned by a preview. */
+        private int previewRows = 20;
     }
 }

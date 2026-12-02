@@ -39,7 +39,7 @@ public class ProjectDataRepository {
                                  LocalDate lastDate) {
     }
 
-    public record NoteSummary(String docId, String patientId, LocalDate date, String noteType, String extractionStatus,
+    public record NoteSummary(String docId, String sourceId, String patientId, LocalDate date, String noteType, String extractionStatus,
                               Integer mentionCount, String extractor, String snippet) {
     }
 
@@ -147,7 +147,7 @@ public class ProjectDataRepository {
     public List<NoteSummary> patientDocuments(String projectKey, String patientId) {
         List<NoteSummary> out = new ArrayList<>();
         client.scan(indices.notes(), Queries.project(projectKey).term("patientId", patientId).build(),
-                List.of("date", "docId"), List.of("docId", "patientId", "date", "noteType", "extractionStatus",
+                List.of("date", "docId"), List.of("docId", "sourceId", "patientId", "date", "noteType", "extractionStatus",
                         "mentionCount", "extractor"), PAGE, hit -> out.add(toSummary(hit.path("_source"), null)));
         return out;
     }
@@ -196,7 +196,7 @@ public class ProjectDataRepository {
     // ------------------------------------------------------------------ helpers
 
     private static NoteSummary toSummary(JsonNode s, String snippet) {
-        return new NoteSummary(s.path("docId").asText(), s.path("patientId").asText(),
+        return new NoteSummary(s.path("docId").asText(), s.path("sourceId").asText(null), s.path("patientId").asText(),
                 parseDate(s.path("date").asText(null)), s.path("noteType").asText(null),
                 s.path("extractionStatus").asText(null),
                 s.hasNonNull("mentionCount") ? s.get("mentionCount").asInt() : null,

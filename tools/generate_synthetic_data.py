@@ -304,12 +304,12 @@ def main():
             meds.append((p.id, raw, d.isoformat()))
     with open(os.path.join(a.out, "notes.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["patient_id", "date", "note_type", "text"])
-        w.writerows(notes)
+        w.writerow(["note_id", "patient_id", "date", "note_type", "text"])
+        w.writerows([f"SYN-N{i:06d}", *row] for i, row in enumerate(notes, 1))
     with open(os.path.join(a.out, "medications.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["patient_id", "medication", "date"])
-        w.writerows(meds)
+        w.writerow(["record_id", "patient_id", "medication", "date"])
+        w.writerows([f"SYN-M{i:06d}", *row] for i, row in enumerate(meds, 1))
     print(f"{a.patients} synthetic patients, {len(notes)} notes, {len(meds)} medication records -> {a.out}/")
 
 

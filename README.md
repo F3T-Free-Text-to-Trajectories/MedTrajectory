@@ -66,12 +66,57 @@ CSV files with flexible header names and UTF-8 or BOM encoding. Dates may be `yy
 
 | File | Required columns | Optional |
 |---|---|---|
-| Clinical notes | `patient_id`, `date`, `text` | `note_type` |
-| Medication records | `patient_id`, `medication` (or `drug`), `date` | `dose` |
+| Clinical notes | `note_id`, `patient_id`, `date`, `text` | `note_type` |
+| Medication records | `record_id`, `patient_id`, `medication` (or `drug`), `date` | `dose` |
+
+`note_id` and `record_id` are the identifiers from the source system (for CRIS notes, `cn_doc_id`). They may contain
+letters, digits and `. _ - : @ ~ +` (at most 200 characters). IDs are scoped to the project, so two projects can hold
+the same source note.
+
+**Replace or append.** Every upload or import chooses what happens to the project's existing data *of the same kind*
+(importing notes never touches medication records, and vice versa):
+
+* **Replace** (default): the import becomes the project's complete set. After the new rows are stored, notes or
+  records that were not in the import are deleted, notes together with their extracted mentions. If the import fails
+  or has no valid rows, the existing data is kept. The UI asks for confirmation when data would be replaced.
+* **Append**: rows are added; a row whose ID already exists overwrites that note or record (and the note is
+  re-extracted).
+
+Only one import of each kind can run in a project at a time; a notes import also waits for a running
+*Re-run extraction*.
 
 Invalid rows are rejected and reported back with their row numbers. Medication strings such as
 `OLANZAPINE 10MG TABLETS` or `Risperdal Consta 37.5mg` are normalised to the ontology, and unmapped
 records are counted.
+
+### Import directly from a database (SQL Server / CRIS, PostgreSQL, MySQL/MariaDB, Oracle)
+As well as uploading CSV files, analysts can pull notes or medication records straight from a research database.
+
+1. **An administrator registers the connection** under *Admin → Databases*: name, JDBC URL, a **read-only**
+   database account, and the projects that may use it. Passwords are encrypted at rest (AES-256-GCM, key from
+   `MEDTRAJ_DATASOURCE_KEY`) and never shown again. *Test* checks the connection.
+2. **An analyst writes a SELECT** on the project's *Data & pipeline* page, aliasing columns to the names above,
+   for example against CRIS:
+   ```sql
+   SELECT cn_doc_id AS note_id, brcid AS patient_id, viewdate AS date, doc_type AS note_type, text
+   FROM   attachments
+   WHERE  viewdate >= '2015-01-01'
+   ```
+3. **Preview** shows the first 20 rows and how each column maps; missing required columns block the import.
+   **Import all rows** streams the full result through the same pipeline as a CSV upload (Kafka, extraction,
+   job progress).
+
+Safeguards: only a single `SELECT`/`WITH … SELECT` statement is accepted (no writes, `INTO`, `EXEC`,
+`OPENROWSET`, multiple statements); connections are opened read-only with a query timeout (default 30 minutes);
+risky driver options (`INIT=`, `allowLoadLocalInfile`, `socketFactory`, …) are rejected; every preview and import
+is audited with the SQL text. Connections are offered only to the projects an administrator grants.
+
+The query must return a `note_id` / `record_id` column (see above). To refresh a project from CRIS, re-run the
+query with **Replace**; to add a new period, run a query for that period with **Append**. The preview warns about IDs
+that would be rejected or that repeat within the previewed rows.
+
+The JDBC drivers for SQL Server, PostgreSQL, MariaDB/MySQL and Oracle are bundled. ODBC-only sources need a
+JDBC driver added to `api-service/pom.xml`.
 
 ### Pipeline (Kafka)
 1. **Upload.** Notes are indexed in OpenSearch as `PENDING` and one event per note is published to
@@ -152,6 +197,18 @@ used consistently in the exports.
   A table view of the episodes appears below the timeline.
 * **Cohort overview.** KPI tiles, exposure and response charts, switch sequences, side effects and the
   assumptions used.
+* **Cohort trajectories.** Four linked views, all using the same colour per drug:
+  * *Drug use over calendar time*: patients (or % of those in follow-up) on each of the most-used medications,
+    month by month, with a follow-up strip underneath;
+  * *Aligned from first antipsychotic*: % on each antipsychotic by months since each patient's first one, with
+    the number still in follow-up;
+  * *Treatment sequences*: a Sankey of 1st → 2nd → 3rd → 4th distinct antipsychotics;
+  * *Individual patient timelines* (analysts only, audited): one compact row per patient with failures (▼),
+    resistance criteria (◆) and polypharmacy, filterable (TRS, clozapine, polypharmacy, failure), sortable, in
+    calendar time or aligned to first antipsychotic; click a row to open the full timeline.
+
+  The population views apply the project's small-number suppression: counts below the threshold are hidden
+  (lines break), small drugs fold into "Other" and small transitions are not drawn. Every chart has a table view.
 
 ### Research-ready exports (CSV)
 `episodes`, `patterns`, `polypharmacy`, `patients` (per-patient metrics) and `mentions`.
@@ -196,14 +253,17 @@ All endpoints are under `/api` and require a bearer token except `POST /api/auth
 | `GET /projects`, `GET /projects/{id}` | member |
 | `POST /projects`, `DELETE /projects/{id}` | admin |
 | `GET/PUT /projects/{id}/scope`, `PUT /projects/{id}/settings`, `PUT/DELETE /projects/{id}/members` | owner |
-| `POST /projects/{id}/uploads/notes`, `POST /projects/{id}/uploads/medications`, `GET /projects/{id}/jobs` | analyst |
+| `POST /projects/{id}/uploads/notes?mode=REPLACE\|APPEND`, `POST /projects/{id}/uploads/medications?mode=…`, `GET /projects/{id}/jobs` | analyst |
 | `POST /projects/{id}/reprocess` | owner |
-| `GET /projects/{id}/analytics/cohort`, `GET /projects/{id}/stats` | viewer |
+| `GET /projects/{id}/analytics/cohort`, `GET /projects/{id}/analytics/cohort-timelines`, `GET /projects/{id}/stats` | viewer |
+| `GET /projects/{id}/analytics/patient-timelines?filter=&sort=&page=&size=` | analyst (audited) |
+| `GET /projects/{id}/datasources`, `POST /projects/{id}/imports/preview`, `POST /projects/{id}/imports` (body: `dataSourceId`, `kind`, `sql`, `mode`) | analyst (audited) |
 | `GET /projects/{id}/patients`, `GET /projects/{id}/patients/{pid}/trajectory` | analyst |
 | `GET /projects/{id}/documents?q=&patientId=&status=`, `GET /projects/{id}/documents/{docId}` | analyst |
 | `GET /projects/{id}/export/{episodes,patterns,polypharmacy,patients,mentions}.csv` | analyst |
 | `GET /ontology`; `POST/PUT /ontology` | any user; admin to edit |
 | `GET/POST/PUT /admin/users` | admin |
+| `GET/POST/PUT/DELETE /admin/datasources`, `POST /admin/datasources/{id}/test` | admin |
 
 ## Information governance notes
 * Passwords and tokens can be supplied as files in `/run/secrets` (Docker or Swarm secrets) instead of environment

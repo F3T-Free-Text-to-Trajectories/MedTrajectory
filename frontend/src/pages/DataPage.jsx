@@ -5,6 +5,8 @@ import { useApi, useInterval } from '../hooks'
 import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
 import { fmtDateTime } from '../format'
 import { can } from './ProjectShell'
+import DatabaseImport from '../components/DatabaseImport'
+import { ImportButton, ImportModeChoice } from '../components/ImportMode'
 
 const STATUS_TONE = { COMPLETED: 'green', COMPLETED_WITH_ERRORS: 'amber', FAILED: 'red', RUNNING: 'blue', QUEUED: 'neutral' }
 
@@ -43,13 +45,17 @@ export default function DataPage() {
         </div>
       )}
       <div className="grid-2">
-        <Upload title="Clinical notes" path={`${base}/uploads/notes`} onDone={() => jobs.reload()}
-                columns={['patient_id', 'date', 'note_type (optional)', 'text']}
+        <Upload title="Clinical notes" path={`${base}/uploads/notes`} onDone={() => { jobs.reload(); stats.reload(true) }}
+                noun="notes" existing={stats.data?.notes}
+                columns={['note_id', 'patient_id', 'date', 'note_type (optional)', 'text']}
                 help="Each note is stored in OpenSearch and queued on Kafka for medication extraction." />
-        <Upload title="Structured medication records" path={`${base}/uploads/medications`} onDone={() => jobs.reload()}
-                columns={['patient_id', 'medication', 'date', 'dose (optional)']}
+        <Upload title="Structured medication records" path={`${base}/uploads/medications`} onDone={() => { jobs.reload(); stats.reload(true) }}
+                noun="medication records" existing={stats.data?.medicationRecords}
+                columns={['record_id', 'patient_id', 'medication', 'date', 'dose (optional)']}
                 help="Drug names are normalised to the medication ontology (brand names and strengths are handled)." />
       </div>
+      <DatabaseImport base={base} onStarted={() => { jobs.reload(); stats.reload(true) }}
+                      existing={{ NOTES: stats.data?.notes, MEDICATIONS: stats.data?.medicationRecords }} />
       <ErrorBox error={error} />
       <Card title="Pipeline jobs" subtitle="Progress is reported by the extraction workers through Kafka"
             actions={can(project, 'OWNER') && (
@@ -103,7 +109,8 @@ export default function DataPage() {
   )
 }
 
-function Upload({ title, path, columns, help, onDone }) {
+function Upload({ title, path, columns, help, onDone, noun, existing }) {
+  const [mode, setMode] = useState('REPLACE')
   const input = useRef(null)
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -116,7 +123,7 @@ function Upload({ title, path, columns, help, onDone }) {
     try {
       const form = new FormData()
       form.append('file', file)
-      await api(path, { method: 'POST', form })
+      await api(`${path}?mode=${mode}`, { method: 'POST', form })
       setFile(null)
       if (input.current) input.current.value = ''
       onDone()
@@ -134,8 +141,12 @@ function Upload({ title, path, columns, help, onDone }) {
           : <><b>Drop a CSV file here</b><span className="muted small">or click to choose</span></>}
       </div>
       <p className="small muted">Columns: {columns.map(c => <code key={c}>{c}</code>).reduce((a, b) => [a, ', ', b])}</p>
+      <ImportModeChoice mode={mode} onChange={setMode} existing={existing} noun={noun} name={`mode-${noun}`} />
       <ErrorBox error={error} />
-      <button className="btn btn-primary" disabled={!file || busy} onClick={submit}>{busy ? 'Uploading…' : 'Upload'}</button>
+      <div className="row-actions">
+        <ImportButton mode={mode} existing={existing} noun={noun} disabled={!file} busy={busy}
+                      label="Upload" busyLabel="Uploading…" onRun={submit} />
+      </div>
     </Card>
   )
 }

@@ -48,6 +48,10 @@ medtraj:
       jwt-secret: ${MEDTRAJ_JWT_SECRET:}
       token-ttl: ${MEDTRAJ_TOKEN_TTL:8h}
       service-token: ${MEDTRAJ_SERVICE_TOKEN:}
+      datasource-key: ${MEDTRAJ_DATASOURCE_KEY:}
+    database-import:
+      allow-h2: ${MEDTRAJ_IMPORT_ALLOW_H2:false}
+      query-timeout-seconds: ${MEDTRAJ_IMPORT_TIMEOUT_SECONDS:1800}
     bootstrap:
       admin-username: ${MEDTRAJ_ADMIN_USERNAME:admin}
       admin-password: ${MEDTRAJ_ADMIN_PASSWORD:}

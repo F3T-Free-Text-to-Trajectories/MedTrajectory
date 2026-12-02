@@ -134,9 +134,9 @@ function DocumentPanel({ projectId, docId, onClose }) {
   return (
     <div ref={ref} className="scroll-anchor">
     <Card title={data ? `${data.note.noteType} · ${fmtDate(data.note.date)}` : 'Source note'}
-          subtitle="Extracted medications are highlighted in the source text"
+          subtitle={`${data?.note.sourceId ? `Note ID ${data.note.sourceId} · ` : ''}Extracted medications are highlighted in the source text`}
           actions={<>
-            <Link className="btn btn-ghost btn-sm" to={`/projects/${projectId}/documents/${docId}`}>Open full view</Link>
+            <Link className="btn btn-ghost btn-sm" to={`/projects/${projectId}/documents/${encodeURIComponent(docId)}`}>Open full view</Link>
             <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">Close</button>
           </>}
           className="doc-panel">

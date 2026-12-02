@@ -37,7 +37,7 @@ export default function Documents() {
             <tbody>
               {data.items.map(d => (
                 <tr key={d.docId}>
-                  <td className="nowrap"><Link to={`/projects/${project.id}/documents/${d.docId}`}>{fmtDate(d.date)}</Link></td>
+                  <td className="nowrap"><Link to={`/projects/${project.id}/documents/${encodeURIComponent(d.docId)}`}>{fmtDate(d.date)}</Link></td>
                   <td><Link to={`/projects/${project.id}/patients/${encodeURIComponent(d.patientId)}`}>{d.patientId}</Link></td>
                   <td>{d.noteType}</td>
                   <td className="small snippet" dangerouslySetInnerHTML={{ __html: sanitizeHighlight(d.snippet) || '<span class="muted">–</span>' }} />

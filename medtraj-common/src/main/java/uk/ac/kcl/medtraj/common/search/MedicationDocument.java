@@ -7,7 +7,10 @@ import java.time.LocalDate;
 
 /** A structured medication record as stored in OpenSearch, normalised to the ontology where possible. */
 public record MedicationDocument(String projectId,
+                                 /* storage key, unique across projects: "<projectId>:<sourceId>" */
                                  String recordId,
+                                 /* the record's identifier in the source system */
+                                 String sourceId,
                                  String patientId,
                                  String rawDrug,
                                  String conceptId,

@@ -7,7 +7,10 @@ import java.time.LocalDate;
 
 /** A clinical note as stored in OpenSearch. */
 public record NoteDocument(String projectId,
+                           /* storage key, unique across projects: "<projectId>:<sourceId>" */
                            String docId,
+                           /* the note's identifier in the source system (CSV note_id or database column) */
+                           String sourceId,
                            String patientId,
                            LocalDate date,
                            String noteType,
@@ -23,6 +26,11 @@ public record NoteDocument(String projectId,
     public static final String PENDING = "PENDING";
     public static final String DONE = "DONE";
     public static final String FAILED = "FAILED";
+
+    /** Storage key for a source identifier within a project. */
+    public static String key(String projectId, String sourceId) {
+        return projectId + ":" + sourceId;
+    }
 
     public ClinicalNote toClinicalNote() {
         return new ClinicalNote(docId, patientId, date, noteType, text);

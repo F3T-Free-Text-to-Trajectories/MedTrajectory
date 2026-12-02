@@ -5,9 +5,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import uk.ac.kcl.medtraj.api.datasource.DataSourceService;
+import uk.ac.kcl.medtraj.api.datasource.ExternalDataSource;
+import uk.ac.kcl.medtraj.api.datasource.JdbcPolicy;
 import uk.ac.kcl.medtraj.api.project.ProjectService;
 
 import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,42 +27,90 @@ public class IngestService {
     private final JobService jobs;
     private final IngestWorker worker;
     private final ProjectService projects;
+    private final DataSourceService dataSources;
+    private final IngestionJobRepository jobRepository;
 
-    public JobDto uploadNotes(Long projectId, MultipartFile file, String user) {
+    /** Unfinished jobs older than this are treated as abandoned (e.g. interrupted by a restart). */
+    static final Duration STALE_AFTER = Duration.ofHours(48);
+
+    public JobDto uploadNotes(Long projectId, MultipartFile file, ImportMode mode, String user) {
+        requireNoRunningImport(projectId, IngestionJob.Type.NOTES);
         Path tmp = stage(file);
-        return startNotes(projectId, tmp, file.getOriginalFilename(), user);
+        return startNotes(projectId, tmp, file.getOriginalFilename(), mode, user);
     }
 
-    public JobDto uploadMedications(Long projectId, MultipartFile file, String user) {
+    public JobDto uploadMedications(Long projectId, MultipartFile file, ImportMode mode, String user) {
+        requireNoRunningImport(projectId, IngestionJob.Type.MEDICATIONS);
         Path tmp = stage(file);
-        return startMedications(projectId, tmp, file.getOriginalFilename(), user);
+        return startMedications(projectId, tmp, file.getOriginalFilename(), mode, user);
     }
 
     public JobDto startNotes(Long projectId, InputStream in, String fileName, String user) throws IOException {
         Path tmp = Files.createTempFile("medtraj-notes-", ".csv");
         Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
-        return startNotes(projectId, tmp, fileName, user);
+        return startNotes(projectId, tmp, fileName, ImportMode.REPLACE, user);
     }
 
     public JobDto startMedications(Long projectId, InputStream in, String fileName, String user) throws IOException {
         Path tmp = Files.createTempFile("medtraj-meds-", ".csv");
         Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
-        return startMedications(projectId, tmp, fileName, user);
+        return startMedications(projectId, tmp, fileName, ImportMode.REPLACE, user);
     }
 
-    private JobDto startNotes(Long projectId, Path file, String fileName, String user) {
-        IngestionJob job = jobs.create(projectId, IngestionJob.Type.NOTES, fileName, user);
-        worker.processNotes(job.getId(), file, projectId, projects.scopeVersion(projectId));
+    private JobDto startNotes(Long projectId, Path file, String fileName, ImportMode mode, String user) {
+        IngestionJob job = jobs.create(projectId, IngestionJob.Type.NOTES, label(fileName, mode), user);
+        worker.processNotes(job.getId(), file, projectId, projects.scopeVersion(projectId), mode);
         return JobDto.of(job);
     }
 
-    private JobDto startMedications(Long projectId, Path file, String fileName, String user) {
-        IngestionJob job = jobs.create(projectId, IngestionJob.Type.MEDICATIONS, fileName, user);
-        worker.processMedications(job.getId(), file, projectId);
+    private JobDto startMedications(Long projectId, Path file, String fileName, ImportMode mode, String user) {
+        IngestionJob job = jobs.create(projectId, IngestionJob.Type.MEDICATIONS, label(fileName, mode), user);
+        worker.processMedications(job.getId(), file, projectId, mode);
+        return JobDto.of(job);
+    }
+
+    private static String label(String source, ImportMode mode) {
+        return (source == null ? "upload" : source) + (mode == ImportMode.APPEND ? " (append)" : " (replace)");
+    }
+
+    /**
+     * Only one import of each kind may run in a project at a time: a replacing import deletes rows that a concurrent
+     * import (or, for notes, a re-extraction) is still working on.
+     */
+    void requireNoRunningImport(Long projectId, IngestionJob.Type type) {
+        List<IngestionJob.Type> conflicting = type == IngestionJob.Type.NOTES
+                ? List.of(IngestionJob.Type.NOTES, IngestionJob.Type.REPROCESS) : List.of(type);
+        List<IngestionJob> running = jobRepository.findByProjectIdAndTypeInAndStatusInAndCreatedAtAfter(projectId,
+                conflicting, List.of(IngestionJob.Status.QUEUED, IngestionJob.Status.RUNNING),
+                Instant.now().minus(STALE_AFTER));
+        if (!running.isEmpty()) {
+            IngestionJob j = running.get(0);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Another " + j.getType().name().toLowerCase()
+                    + " job (" + (j.getFileName() == null ? j.getId() : j.getFileName())
+                    + ") is still running in this project. Wait for it to finish, then import again.");
+        }
+    }
+
+    /** Starts an import of notes or medication records from a SQL query on a registered connection. */
+    public JobDto importFromDatabase(Long projectId, Long dataSourceId, DataSourceService.Kind kind, String sql,
+                                     ImportMode mode, String user) {
+        ExternalDataSource ds = dataSources.requireForProject(dataSourceId, projectId);
+        String query = JdbcPolicy.checkQuery(sql);
+        String label = label("SQL import from '" + ds.getName() + "'", mode);
+        if (kind == DataSourceService.Kind.NOTES) {
+            requireNoRunningImport(projectId, IngestionJob.Type.NOTES);
+            IngestionJob job = jobs.create(projectId, IngestionJob.Type.NOTES, label, user);
+            worker.importNotes(job.getId(), dataSourceId, query, projectId, projects.scopeVersion(projectId), mode);
+            return JobDto.of(job);
+        }
+        requireNoRunningImport(projectId, IngestionJob.Type.MEDICATIONS);
+        IngestionJob job = jobs.create(projectId, IngestionJob.Type.MEDICATIONS, label, user);
+        worker.importMedications(job.getId(), dataSourceId, query, projectId, mode);
         return JobDto.of(job);
     }
 
     public JobDto reprocess(Long projectId, String user) {
+        requireNoRunningImport(projectId, IngestionJob.Type.NOTES);
         IngestionJob job = jobs.create(projectId, IngestionJob.Type.REPROCESS, null, user);
         worker.reprocess(job.getId(), projectId, projects.scopeVersion(projectId));
         return JobDto.of(job);

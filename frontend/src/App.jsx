@@ -7,12 +7,14 @@ import ProjectShell from './pages/ProjectShell'
 import Overview from './pages/Overview'
 import DataPage from './pages/DataPage'
 import Patients from './pages/Patients'
+import CohortTrajectories from './pages/CohortTrajectories'
 import PatientTimeline from './pages/PatientTimeline'
 import Documents from './pages/Documents'
 import DocumentView from './pages/DocumentView'
 import ScopePage from './pages/ScopePage'
 import SettingsPage from './pages/SettingsPage'
 import AdminUsers from './pages/AdminUsers'
+import AdminDataSources from './pages/AdminDataSources'
 import Ontology from './pages/Ontology'
 import Account from './pages/Account'
 import { Spinner } from './components/ui'
@@ -29,6 +31,7 @@ export default function App() {
         <Route path="projects/:projectId" element={<ProjectShell />}>
           <Route index element={<Overview />} />
           <Route path="data" element={<DataPage />} />
+          <Route path="trajectories" element={<CohortTrajectories />} />
           <Route path="patients" element={<Patients />} />
           <Route path="patients/:patientId" element={<PatientTimeline />} />
           <Route path="documents" element={<Documents />} />
@@ -38,6 +41,7 @@ export default function App() {
         </Route>
         <Route path="ontology" element={<Ontology />} />
         <Route path="admin/users" element={<AdminUsers />} />
+        <Route path="admin/datasources" element={<AdminDataSources />} />
         <Route path="account" element={<Account />} />
         <Route path="*" element={<Navigate to="/projects" replace />} />
       </Route>

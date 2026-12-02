@@ -19,6 +19,7 @@ import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.PageDto;
 import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.PatientSummary;
 import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.ProjectStats;
 import uk.ac.kcl.medtraj.api.audit.AuditService;
+import uk.ac.kcl.medtraj.api.ingest.ImportMode;
 import uk.ac.kcl.medtraj.api.ingest.IngestService;
 import uk.ac.kcl.medtraj.api.ingest.JobDto;
 import uk.ac.kcl.medtraj.api.ingest.JobService;
@@ -42,18 +43,22 @@ public class ProjectDataController {
     private final AuditService audit;
 
     @PostMapping(value = "/uploads/notes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<JobDto> uploadNotes(@PathVariable Long projectId, @RequestPart("file") MultipartFile file) {
+    public ResponseEntity<JobDto> uploadNotes(@PathVariable Long projectId, @RequestPart("file") MultipartFile file,
+                                              @RequestParam(defaultValue = "REPLACE") ImportMode mode) {
         ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
-        JobDto job = ingest.uploadNotes(projectId, file, a.user().getUsername());
-        audit.record(a.user().getUsername(), projectId, "UPLOAD_NOTES", file.getOriginalFilename() + " job " + job.id());
+        JobDto job = ingest.uploadNotes(projectId, file, mode, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "UPLOAD_NOTES",
+                file.getOriginalFilename() + " " + mode + " job " + job.id());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
     }
 
     @PostMapping(value = "/uploads/medications", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<JobDto> uploadMedications(@PathVariable Long projectId, @RequestPart("file") MultipartFile file) {
+    public ResponseEntity<JobDto> uploadMedications(@PathVariable Long projectId, @RequestPart("file") MultipartFile file,
+                                              @RequestParam(defaultValue = "REPLACE") ImportMode mode) {
         ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
-        JobDto job = ingest.uploadMedications(projectId, file, a.user().getUsername());
-        audit.record(a.user().getUsername(), projectId, "UPLOAD_MEDICATIONS", file.getOriginalFilename() + " job " + job.id());
+        JobDto job = ingest.uploadMedications(projectId, file, mode, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "UPLOAD_MEDICATIONS",
+                file.getOriginalFilename() + " " + mode + " job " + job.id());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
     }
 

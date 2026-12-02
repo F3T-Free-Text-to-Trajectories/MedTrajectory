@@ -8,6 +8,7 @@ import uk.ac.kcl.medtraj.core.model.MedicationMention;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Write-side operations on the clinical data indices shared by both services. */
@@ -75,6 +76,36 @@ public class DocumentStore {
         body.set("query", Queries.project(projectId).build());
         body.putObject("script").put("lang", "painless").put("source", "ctx._source.extractionStatus = 'PENDING'");
         client.post("/" + indices.notes() + "/_update_by_query?conflicts=proceed&refresh=true", body);
+    }
+
+    /**
+     * Deletes a project's notes that were not written by the given job, together with their extracted mentions.
+     * Used when an import replaces the project's notes; returns the number of notes removed.
+     */
+    public long deleteNotesNotFromJob(String projectId, String keepJobId) {
+        JsonNode stale = Queries.project(projectId).notTerm("jobId", keepJobId).build();
+        List<String> ids = new ArrayList<>();
+        long[] removed = {0};
+        client.scan(indices.notes(), stale, List.of("docId"), List.of("docId"), 1000, hit -> {
+            ids.add(hit.path("_source").path("docId").asText());
+            if (ids.size() >= 1000) {
+                removed[0] += deleteNotesAndMentions(projectId, ids);
+                ids.clear();
+            }
+        });
+        removed[0] += deleteNotesAndMentions(projectId, ids);
+        return removed[0];
+    }
+
+    private long deleteNotesAndMentions(String projectId, List<String> docIds) {
+        if (docIds.isEmpty()) return 0;
+        client.deleteByQuery(indices.mentions(), Queries.project(projectId).terms("docId", docIds).build());
+        return client.deleteByQuery(indices.notes(), Queries.project(projectId).terms("docId", docIds).build());
+    }
+
+    /** Deletes a project's medication records that were not written by the given job; returns how many. */
+    public long deleteMedicationsNotFromJob(String projectId, String keepJobId) {
+        return client.deleteByQuery(indices.medications(), Queries.project(projectId).notTerm("jobId", keepJobId).build());
     }
 
     /** Removes every document belonging to a project from all indices. */
