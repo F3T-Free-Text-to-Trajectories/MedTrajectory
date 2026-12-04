@@ -81,4 +81,33 @@ class OpenAiCompatibleLlmClientTest {
         assertThat(m.path(0).path("content").asText()).startsWith("You extract medications.").endsWith("started olanzapine.");
         assertThat(auth.get()).isNull();
     }
+
+    @Test
+    void reportsTheServersOwnErrorMessage() {
+        server.removeContext("/");
+        server.createContext("/", ex -> {
+            byte[] out = "{\"object\":\"error\",\"message\":\"The model `wrong-model` does not exist.\"}".getBytes();
+            ex.sendResponseHeaders(404, out.length);
+            try (OutputStream os = ex.getResponseBody()) { os.write(out); }
+        });
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> client(true, null).complete("s", "u"))
+                .hasMessageContaining("HTTP 404").hasMessageContaining("does not exist");
+    }
+
+    @Test
+    void startupCheckToleratesAWrongModelAndAnUnreachableServer() {
+        server.removeContext("/");
+        server.createContext("/", ex -> {
+            byte[] out = "{\"data\":[{\"id\":\"/models/medgemma-27b-text-it\"}]}".getBytes();
+            ex.sendResponseHeaders(200, out.length);
+            try (OutputStream os = ex.getResponseBody()) { os.write(out); }
+        });
+        ExtractionProperties props = new ExtractionProperties();
+        props.setMode(ExtractionProperties.Mode.HYBRID);
+        props.getLlm().setBaseUrl("http://127.0.0.1:" + server.getAddress().getPort() + "/v1");
+        props.getLlm().setModel("google/medgemma-27b-text-it");
+        new LlmStartupCheck(props, RestClient.builder(), mapper).check();   // logs the served ids, does not throw
+        props.getLlm().setBaseUrl("http://127.0.0.1:1/v1");
+        new LlmStartupCheck(props, RestClient.builder(), mapper).check();   // logs "not reachable", does not throw
+    }
 }

@@ -37,6 +37,9 @@ import java.util.Optional;
 @Slf4j
 public class LlmMedicationExtractor implements MedicationExtractor {
 
+    private static final uk.ac.kcl.medtraj.extraction.ThrottledWarn WARN =
+            new uk.ac.kcl.medtraj.extraction.ThrottledWarn(log, 30_000);
+
     static final String SYSTEM_PROMPT = """
             You are a clinical information extraction system for de-identified UK mental health records.
             Extract every mention of the IN-SCOPE MEDICATIONS listed by the user from the clinical note.
@@ -97,7 +100,7 @@ public class LlmMedicationExtractor implements MedicationExtractor {
         try {
             return extractWithModel(note, scope);
         } catch (Exception e) {
-            log.warn("LLM extraction failed for {} ({}); using rule-based fallback", note.docId(), e.toString());
+            WARN.warn("LLM call failed for note {} ({}); using rule-based fallback for it", note.docId(), e.toString());
             return fallback.extract(note, scope).stream().map(m -> {
                 MedicationMention.Builder b = m.toBuilder();
                 b.extractor = m.extractor() + " (llm-fallback)";

@@ -1,5 +1,7 @@
 package uk.ac.kcl.medtraj.extraction.llm;
 
+import uk.ac.kcl.medtraj.extraction.ThrottledWarn;
+
 import uk.ac.kcl.medtraj.core.model.Certainty;
 import uk.ac.kcl.medtraj.core.model.ClinicalNote;
 import uk.ac.kcl.medtraj.core.model.MedicationAction;
@@ -23,6 +25,9 @@ import java.util.Set;
  */
 public class HybridMedicationExtractor implements MedicationExtractor {
 
+    private static final ThrottledWarn WARN =
+            new ThrottledWarn(org.slf4j.LoggerFactory.getLogger(HybridMedicationExtractor.class), 30_000);
+
     private final MedicationExtractor rules;
     private final LlmMedicationExtractor llm;
 
@@ -43,6 +48,7 @@ public class HybridMedicationExtractor implements MedicationExtractor {
         try {
             llmMentions = llm.extractWithModel(note, scope);
         } catch (Exception e) {
+            WARN.warn("LLM call failed for note {} ({}); using {} for it", note.docId(), rootMessage(e), rules.name());
             return ruleMentions.stream().map(m -> relabel(m, rules.name() + fallbackSuffix(m) + " (llm-fallback)")).toList();
         }
         List<MedicationMention> out = new ArrayList<>();
@@ -97,6 +103,12 @@ public class HybridMedicationExtractor implements MedicationExtractor {
         String x = m.extractor();
         int i = x == null ? -1 : x.lastIndexOf(" (");
         return i >= 0 && x.endsWith("-fallback)") ? x.substring(i) : "";
+    }
+
+    private static String rootMessage(Throwable e) {
+        Throwable t = e;
+        while (t.getCause() != null && t.getCause() != t && t.getMessage() == null) t = t.getCause();
+        return t.toString();
     }
 
     private static MedicationMention relabel(MedicationMention m, String extractor) {

@@ -22,6 +22,9 @@ import java.util.Set;
  */
 public class MedSpacyMedicationExtractor implements MedicationExtractor {
 
+    private static final uk.ac.kcl.medtraj.extraction.ThrottledWarn WARN = new uk.ac.kcl.medtraj.extraction.ThrottledWarn(
+            org.slf4j.LoggerFactory.getLogger(MedSpacyMedicationExtractor.class), 30_000);
+
     private final MedicationExtractor rules;
     private final MedSpacyClient client;
 
@@ -42,6 +45,7 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
         try {
             hits = client.extract(note.text(), scope.concepts());
         } catch (Exception e) {
+            WARN.warn("medspacy-service call failed for note {} ({}); using rules for it", note.docId(), e.toString());
             return ruleMentions.stream().map(m -> relabel(m, rules.name() + " (medspacy-fallback)")).toList();
         }
         List<MedicationMention> out = new ArrayList<>();

@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -18,12 +20,14 @@ import uk.ac.kcl.medtraj.extraction.ExtractionProperties;
  * hosted service). Open-weight models served inside the trusted research environment are the
  * intended deployment, so that no clinical text leaves the secure network.
  */
+@Slf4j
 @Component
 public class OpenAiCompatibleLlmClient implements LlmClient {
 
     private final RestClient http;
     private final ExtractionProperties.Llm cfg;
     private final ObjectMapper mapper;
+    private final LlmCallStats stats = new LlmCallStats(60_000);
 
     public OpenAiCompatibleLlmClient(RestClient.Builder builder, ExtractionProperties props, ObjectMapper mapper) {
         this.cfg = props.getLlm();
@@ -53,17 +57,41 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
             messages.addObject().put("role", "user").put("content", systemPrompt + "\n\n" + userPrompt);
         }
 
-        String response = http.post().uri("/chat/completions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(body.toString())
-                .retrieve()
-                .body(String.class);
+        long t0 = System.nanoTime();
+        String response;
+        try {
+            response = http.post().uri("/chat/completions")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body.toString())
+                    .retrieve()
+                    .body(String.class);
+        } catch (RestClientResponseException e) {
+            stats.failure(ms(t0));
+            // the server's own error message (e.g. unknown model, chat template, context length); never note text
+            String detail = e.getResponseBodyAsString();
+            throw new IllegalStateException("HTTP " + e.getStatusCode().value() + " from " + cfg.getBaseUrl()
+                    + "/chat/completions: " + (detail.length() > 300 ? detail.substring(0, 300) + "…" : detail), e);
+        } catch (RuntimeException e) {
+            stats.failure(ms(t0));
+            throw e;
+        }
         try {
             JsonNode res = mapper.readTree(response);
+            JsonNode usage = res.path("usage");
+            long took = ms(t0);
+            stats.success(took, usage.path("prompt_tokens").asLong(-1), usage.path("completion_tokens").asLong(-1));
+            log.debug("LLM call ok: model={} {} ms, prompt {} chars / {} tokens, completion {} tokens, finish={}",
+                    res.path("model").asText(cfg.getModel()), took, systemPrompt.length() + userPrompt.length(),
+                    usage.path("prompt_tokens").asText("?"), usage.path("completion_tokens").asText("?"),
+                    res.path("choices").path(0).path("finish_reason").asText("?"));
             return res.path("choices").path(0).path("message").path("content").asText("");
         } catch (Exception e) {
             throw new IllegalStateException("Unexpected LLM response", e);
         }
+    }
+
+    private static long ms(long t0) {
+        return (System.nanoTime() - t0) / 1_000_000;
     }
 
     @Override
