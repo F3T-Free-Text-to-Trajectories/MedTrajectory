@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Combines the rule-based extractor (precise spans, doses, frequencies) with LLM judgements on
+ * Combines a base extractor (the rules, or medSpaCy plus the rules) with LLM judgements on context. With rules as
+ * the base: the rule-based extractor (precise spans, doses, frequencies) with LLM judgements on
  * context: where both find the same medication in the same sentence, the LLM's reading of
  * certainty, action, response, adherence and side effects is preferred; medications found only
  * by the LLM are added. The rule-based result is kept wherever the LLM is silent.
@@ -42,7 +43,7 @@ public class HybridMedicationExtractor implements MedicationExtractor {
         try {
             llmMentions = llm.extractWithModel(note, scope);
         } catch (Exception e) {
-            return ruleMentions.stream().map(m -> relabel(m, rules.name() + " (llm-fallback)")).toList();
+            return ruleMentions.stream().map(m -> relabel(m, rules.name() + fallbackSuffix(m) + " (llm-fallback)")).toList();
         }
         List<MedicationMention> out = new ArrayList<>();
         Set<MedicationMention> usedLlm = new HashSet<>();
@@ -54,11 +55,12 @@ public class HybridMedicationExtractor implements MedicationExtractor {
                     .filter(l -> new Span(l.evidenceStart(), l.evidenceEnd()).overlaps(rs))
                     .findFirst().orElse(null);
             if (match == null) {
-                out.add(relabel(r, name()));
+                out.add(relabel(r, name() + fallbackSuffix(r)));
                 continue;
             }
             usedLlm.add(match);
-            out.add(merge(r, match));
+            MedicationMention merged = merge(r, match);
+            out.add(relabel(merged, name() + fallbackSuffix(r)));
         }
         for (MedicationMention l : llmMentions) {
             if (!usedLlm.contains(l)) out.add(relabel(l, name()));
@@ -88,6 +90,13 @@ public class HybridMedicationExtractor implements MedicationExtractor {
         b.confidence = Math.max(r.confidence(), 0.9);
         b.extractor = name();
         return b.build();
+    }
+
+    /** Keeps a base extractor's own fallback visible, e.g. " (medspacy-fallback)" when medSpaCy was unreachable. */
+    private static String fallbackSuffix(MedicationMention m) {
+        String x = m.extractor();
+        int i = x == null ? -1 : x.lastIndexOf(" (");
+        return i >= 0 && x.endsWith("-fallback)") ? x.substring(i) : "";
     }
 
     private static MedicationMention relabel(MedicationMention m, String extractor) {

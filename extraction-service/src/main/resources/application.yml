@@ -29,6 +29,7 @@ medtraj:
     index-prefix: ${OPENSEARCH_INDEX_PREFIX:medtraj}
   extraction:
     mode: ${EXTRACTION_MODE:RULES}
+    hybrid-base: ${EXTRACTION_HYBRID_BASE:RULES}
     concurrency: ${EXTRACTION_CONCURRENCY:3}
     api-base-url: ${API_BASE_URL:http://localhost:8080}
     service-token: ${MEDTRAJ_SERVICE_TOKEN:}

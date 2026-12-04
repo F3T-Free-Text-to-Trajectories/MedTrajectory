@@ -25,6 +25,11 @@ public class ExtractionProperties {
 
     private Mode mode = Mode.RULES;
 
+    /** What HYBRID combines with the LLM: the rules alone, or medSpaCy for context plus the rules. */
+    public enum HybridBase { RULES, MEDSPACY }
+
+    private HybridBase hybridBase = HybridBase.RULES;
+
     /** Base URL of the API service, used to fetch project medication scopes. */
     private String apiBaseUrl = "http://localhost:8080";
 

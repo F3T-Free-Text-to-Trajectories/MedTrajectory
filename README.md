@@ -154,6 +154,7 @@ Every result keeps character offsets and the evidence sentence, so it can be che
 | `LLM` | Open-weight model via any OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp). The model returns strict JSON, and every item is grounded back in the text: the drug is normalised to the project scope and the evidence and offsets are located in the note. Items that cannot be grounded are dropped. Falls back to rules on error. |
 | `HYBRID` | Rules for spans and doses; the LLM's reading of context (certainty, action, response, side effects) where they agree on a mention. |
 | `MEDSPACY` | [medSpaCy](https://github.com/medspacy/medspacy) decides which mentions count and their certainty (ConText: negated, hypothetical, historical, family; Sectionizer: past-medication and family-history sections). The rules add dose, action, response, adherence and side effects for the same mention. Mentions about a family member are dropped. No GPU or model needed. |
+| `HYBRID` + `EXTRACTION_HYBRID_BASE=MEDSPACY` | All three: medSpaCy and the rules as the base (as in `MEDSPACY`), with the LLM's reading laid over it as in `HYBRID`. A non-current certainty from the LLM wins; otherwise medSpaCy's stands. If the LLM fails the note keeps the medSpaCy result (`(llm-fallback)`); if medSpaCy fails it keeps rules plus LLM (`(medspacy-fallback)`). |
 
 To use the LLM modes with the bundled Ollama:
 
@@ -194,7 +195,7 @@ If the model's chat template rejects system messages (some Gemma templates do), 
 `medspacy-service/` is a small Python service. It turns the project's medication scope (names, brands, synonyms) into medSpaCy target rules, then runs ConText and the Sectionizer over each note. The scope is sent once per project and cached.
 
 * **Compose:** set `EXTRACTION_MODE=MEDSPACY` in `.env`, then `docker compose --profile medspacy up -d --build medspacy-service extraction-service`.
-* **Swarm:** in `deploy/stack.env` set `EXTRACTION_MODE=MEDSPACY` and `MEDSPACY_REPLICAS=1`, then `./deploy/swarm-deploy.sh`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
+* **Swarm:** in `deploy/stack.env` set `EXTRACTION_MODE=MEDSPACY` (or `EXTRACTION_MODE=HYBRID` with `EXTRACTION_HYBRID_BASE=MEDSPACY` to add the LLM) and `MEDSPACY_REPLICAS=1`, then `./deploy/swarm-deploy.sh`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
 * **Check it is being used.** Each note's page shows `medspacy+rules`. A label ending in `(medspacy-fallback)` means the service could not be reached and rules were used for that note.
 * **Tune the context rules** in `medspacy-service/rules.json`: extra ConText phrases (e.g. "to be considered", "previously tried") and section headings (e.g. "Drug history:"), added to medSpaCy's defaults. Edit and rebuild, or mount your own copy and point `MEDSPACY_RULES` at it.
 

@@ -23,7 +23,9 @@ public class ExtractorConfig {
         MedicationExtractor extractor = switch (props.getMode()) {
             case RULES -> rules;
             case LLM -> new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars());
-            case HYBRID -> new HybridMedicationExtractor(rules,
+            case HYBRID -> new HybridMedicationExtractor(
+                    props.getHybridBase() == ExtractionProperties.HybridBase.MEDSPACY
+                            ? new MedSpacyMedicationExtractor(rules, medSpacyClient) : rules,
                     new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars()));
             case MEDSPACY -> new MedSpacyMedicationExtractor(rules, medSpacyClient);
         };
