@@ -108,6 +108,38 @@ class RuleBasedMedicationExtractorTest {
         assertEquals(ResponseCategory.PARTIAL, only("Partial response to aripiprazole so far.").response());
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "Was wondering if Sulpiride could be better as he had tried it once.",
+            "Mother wondered whether sulpiride might help.",
+            "He asked whether he could go back on sulpiride.",
+            "Keen to try sulpiride.",
+            "Interested in trying sulpiride.",
+            "Sulpiride could be an option.",
+            "Sulpiride might be worth a try.",
+            "Query sulpiride.",
+            "?sulpiride",
+            "Not sure whether sulpiride would suit him."})
+    void wonderingAskingAndQueriedMentionsAreHypothetical(String text) {
+        assertEquals(Certainty.HYPOTHETICAL, only(text).certainty(), text);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "Continues on sulpiride 200mg bd, wondering if it is helping.",
+            "Sulpiride 200mg bd, asked about side effects.",
+            "Started sulpiride 200mg bd today, keen to try it."})
+    void directionalCuesDoNotReachBackToCurrentMedication(String text) {
+        assertEquals(Certainty.CURRENT, only(text).certainty(), text);
+    }
+
+    @Test
+    void directionalCueTakesOnlyTheMedicationInItsClause() {
+        List<MedicationMention> ms = run("He is on olanzapine 10mg, and asked about sulpiride.");
+        assertEquals(Certainty.CURRENT, ms.get(0).certainty());
+        assertEquals(Certainty.HYPOTHETICAL, ms.get(1).certainty());
+    }
+
     @Test
     void hypotheticalMentionsAreFlagged() {
         MedicationMention m = only("Discussed starting clozapine with the team.");

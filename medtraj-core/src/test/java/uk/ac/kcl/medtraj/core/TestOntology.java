@@ -16,6 +16,8 @@ public final class TestOntology {
                     List.of("Risperdal", "Risperdal Consta")),
             new OntologyConcept("aripiprazole", "Aripiprazole", DrugClasses.ANTIPSYCHOTIC, "Second generation", "N05AX12",
                     List.of("Abilify", "Abilify Maintena")),
+            new OntologyConcept("sulpiride", "Sulpiride", DrugClasses.ANTIPSYCHOTIC, "First generation", "N05AL01",
+                    List.of("Dolmatil")),
             new OntologyConcept("haloperidol", "Haloperidol", DrugClasses.ANTIPSYCHOTIC, "First generation", "N05AD01",
                     List.of("Haldol", "haloperidol decanoate")),
             new OntologyConcept("clozapine", "Clozapine", DrugClasses.ANTIPSYCHOTIC, "Second generation", "N05AH02",

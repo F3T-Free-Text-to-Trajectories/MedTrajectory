@@ -142,6 +142,18 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
             }
         }
 
+        // Directional hypothetical cues: the next medication in the clause, or the one just before
+        for (Hit<Certainty> c : HYPOTHETICAL_BEFORE_DRUG.findAll(text, s.start(), s.end())) {
+            ctx.raiseGroup(ctx.nextInClause(c.span()), c.value());
+        }
+        for (Hit<Certainty> c : HYPOTHETICAL_AFTER_DRUG.findAll(text, s.start(), s.end())) {
+            ctx.raiseGroup(ctx.previousInClause(c.span()), c.value());
+        }
+        // "?sulpiride" / "? sulpiride": a queried medication
+        for (int i = 0; i < hits.size(); i++) {
+            if (isQueried(text, s, hits.get(i))) ctx.raiseGroup(i, Certainty.HYPOTHETICAL);
+        }
+
         // A concept mentioned twice in one sentence shares a negated/hypothetical status
         // ("Clozapine was offered; he declined clozapine").
         for (MedicationMention.Builder b : ctx.builders) {
@@ -198,6 +210,14 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
     private static boolean isConditional(String text, Span sentence, Span cue) {
         int from = Math.max(sentence.start(), cue.start() - 40);
         return CONDITIONAL_BEFORE.matcher(text.substring(from, cue.start())).find();
+    }
+
+    /** A "?" directly before the drug name, not ending a preceding word ("?sulpiride", "? depot"). */
+    private static boolean isQueried(String text, Span sentence, ConceptHit h) {
+        int i = h.start() - 1;
+        while (i >= sentence.start() && text.charAt(i) == ' ') i--;
+        if (i < sentence.start() || text.charAt(i) != '?') return false;
+        return i == sentence.start() || !Character.isLetterOrDigit(text.charAt(i - 1));
     }
 
     private static DiscontinuationReason reasonFor(MedicationMention.Builder b, boolean patientChoice) {
@@ -426,6 +446,56 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
                 if (h.start() >= attr.end() && cost(attr, h.span()) <= DOSE_WINDOW) return builders.get(i);
             }
             return null;
+        }
+
+        private static final Pattern CONTRAST_BEFORE = Pattern.compile("(?i)\\b(?:rather than|instead of)\\s*$");
+
+        /** Directional cues reach this far and never across a comma, semicolon or clause delimiter. */
+        private static final int DIRECTIONAL_WINDOW = 60;
+
+        private boolean clauseBreakBetween(int from, int to) {
+            String between = text.substring(from, to);
+            if (between.indexOf(',') >= 0 || between.indexOf(';') >= 0 || between.indexOf(':') >= 0) return true;
+            for (Span d : strong) if (d.start() >= from && d.end() <= to) return true;
+            return false;
+        }
+
+        /** Index of the first mention after the cue in the same clause, or -1. */
+        int nextInClause(Span cue) {
+            for (int i = 0; i < hits.size(); i++) {
+                ConceptHit h = hits.get(i);
+                if (h.start() < cue.end()) continue;
+                if (h.start() - cue.end() > DIRECTIONAL_WINDOW || clauseBreakBetween(cue.end(), h.start())) return -1;
+                return i;
+            }
+            return -1;
+        }
+
+        /** Index of the last mention before the cue in the same clause, or -1. */
+        int previousInClause(Span cue) {
+            for (int i = hits.size() - 1; i >= 0; i--) {
+                ConceptHit h = hits.get(i);
+                if (h.end() > cue.start()) continue;
+                if (cue.start() - h.end() > DIRECTIONAL_WINDOW || clauseBreakBetween(h.end(), cue.start())) return -1;
+                // "sulpiride rather than olanzapine would be preferable": skip the alternative being set aside
+                if (CONTRAST_BEFORE.matcher(text.substring(Math.max(sentence.start(), h.start() - 20), h.start())).find()) {
+                    continue;
+                }
+                return i;
+            }
+            return -1;
+        }
+
+        /** Raise the certainty of mention i and the list it belongs to ("asked about clozapine or sulpiride"). */
+        void raiseGroup(int i, Certainty c) {
+            if (i < 0) return;
+            for (List<Integer> g : groups) {
+                if (!g.contains(i)) continue;
+                for (int j : g) {
+                    MedicationMention.Builder b = builders.get(j);
+                    if (rank(c) > rank(b.certainty)) b.certainty = c;
+                }
+            }
         }
 
         Span segmentOf(Span cue) {

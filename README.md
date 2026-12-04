@@ -153,6 +153,7 @@ Every result keeps character offsets and the evidence sentence, so it can be che
 | `RULES` (default) | Transparent, deterministic extractor. The lexicons are in `ClinicalLexicons.java` so clinicians and lived-experience advisors can review exactly what is matched. Handles coordinated lists, switch "from/to" phrasing, causal "due to …" links, NegEx-style negation and outcomes reported in the following sentence. |
 | `LLM` | Open-weight model via any OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp). The model returns strict JSON, and every item is grounded back in the text: the drug is normalised to the project scope and the evidence and offsets are located in the note. Items that cannot be grounded are dropped. Falls back to rules on error. |
 | `HYBRID` | Rules for spans and doses; the LLM's reading of context (certainty, action, response, side effects) where they agree on a mention. |
+| `MEDSPACY` | [medSpaCy](https://github.com/medspacy/medspacy) decides which mentions count and their certainty (ConText: negated, hypothetical, historical, family; Sectionizer: past-medication and family-history sections). The rules add dose, action, response, adherence and side effects for the same mention. Mentions about a family member are dropped. No GPU or model needed. |
 
 To use the LLM modes with the bundled Ollama:
 
@@ -162,6 +163,40 @@ docker compose exec ollama ollama pull llama3.1:8b
 # in .env: EXTRACTION_MODE=HYBRID, then
 docker compose up -d extraction-service
 ```
+
+#### Using a vLLM server (e.g. MedGemma)
+
+The extractor calls any OpenAI-compatible `/v1/chat/completions` endpoint with temperature 0 and JSON output. A vLLM server elsewhere in the environment works as it is:
+
+1. **Make vLLM reachable from the MedTrajectory nodes.**
+   - Start it listening on all interfaces, not only localhost: `vllm serve … --host 0.0.0.0 --port 8000`.
+   - Allow port 8000 from the Swarm nodes.
+   - Check from a MedTrajectory node with `curl http://<vllm-host>:8000/v1/models`. Note the model `id` it lists.
+2. **Configure MedTrajectory** in `deploy/stack.env` (Swarm) or `.env` (Compose):
+   ```bash
+   EXTRACTION_MODE=HYBRID                     # or LLM
+   LLM_BASE_URL=http://<vllm-host>:8000/v1    # the VM's internal name or IP; not localhost (that is the container)
+   LLM_MODEL=google/medgemma-27b-text-it      # exactly the id from /v1/models (may be a local path)
+   LLM_TIMEOUT=300s                           # a 27B model on long notes can exceed the 120s default
+   LLM_API_KEY=                               # only if vLLM was started with --api-key
+   ```
+   Then redeploy with `./deploy/swarm-deploy.sh`, or `docker compose up -d extraction-service`.
+3. **Size the load.** The server receives up to `EXTRACTION_CONCURRENCY × EXTRACTION_REPLICAS` requests at once (3 × 2 = 6 by default). vLLM batches them; raise either setting if the GPU has headroom.
+4. **Check it is being used.** Each note's page shows "extracted by …".
+   - `llm:google/medgemma-27b-text-it`, or `hybrid(…+llm:…)`, means the model was used.
+   - A label ending in `(llm-fallback)` means the model call failed and rules were used for that note. Look at the extraction-service logs; the usual causes are a timeout or an unreachable host.
+   - Re-run extraction on the *Data & pipeline* page to apply the model to notes extracted earlier.
+
+If the model's chat template rejects system messages (some Gemma templates do), set `LLM_SYSTEM_ROLE=false`: the instructions are then sent at the start of the user message instead. If the server rejects `response_format`, set `LLM_JSON_MODE=false`. The extractor still parses JSON from the reply.
+
+#### Using medSpaCy
+
+`medspacy-service/` is a small Python service. It turns the project's medication scope (names, brands, synonyms) into medSpaCy target rules, then runs ConText and the Sectionizer over each note. The scope is sent once per project and cached.
+
+* **Compose:** set `EXTRACTION_MODE=MEDSPACY` in `.env`, then `docker compose --profile medspacy up -d --build medspacy-service extraction-service`.
+* **Swarm:** in `deploy/stack.env` set `EXTRACTION_MODE=MEDSPACY` and `MEDSPACY_REPLICAS=1`, then `./deploy/swarm-deploy.sh`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
+* **Check it is being used.** Each note's page shows `medspacy+rules`. A label ending in `(medspacy-fallback)` means the service could not be reached and rules were used for that note.
+* **Tune the context rules** in `medspacy-service/rules.json`: extra ConText phrases (e.g. "to be considered", "previously tried") and section headings (e.g. "Drug history:"), added to medSpaCy's defaults. Edit and rebuild, or mount your own copy and point `MEDSPACY_RULES` at it.
 
 ### Derived patterns (`medtraj-core/.../analytics`)
 * **Episodes.** Dated observations of the same medication, from notes and prescription records, are merged

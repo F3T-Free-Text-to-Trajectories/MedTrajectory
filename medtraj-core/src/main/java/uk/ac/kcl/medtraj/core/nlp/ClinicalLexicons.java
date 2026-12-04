@@ -98,6 +98,32 @@ public final class ClinicalLexicons {
                     "previous (?:trial|treatment|episode)", "had been on", "has been on in the past", "was on",
                     "\\d+ years ago", "past trials? of");
 
+    /**
+     * Hypothetical cues that apply only to the medication that follows them in the same clause
+     * ("was wondering if sulpiride…", "asked about clozapine", "keen to try aripiprazole"). They are directional
+     * because the same words after a current medication describe something else ("sulpiride 200mg bd, asked
+     * about side effects").
+     */
+    public static final Lexicon<Certainty> HYPOTHETICAL_BEFORE_DRUG = new Lexicon<Certainty>()
+            .add(Certainty.HYPOTHETICAL,
+                    "wonder(?:s|ed|ing)? (?:if|whether|about)", "(?:was|is|were|are) wondering",
+                    "ask(?:s|ed|ing)? (?:about|whether|if|for|to (?:try|start|switch|change|go back))",
+                    "(?:enquir|inquir)(?:es|ed|ing|y) (?:about|whether|if|re)",
+                    "(?:keen|wants?|wanted|wish(?:es|ed)?|would like|willing|hoping|hopes?|prefers?|preferred|eager) "
+                            + "(?:to (?:try|trial|start|restart|re-start|go back (?:on|to)|switch (?:to|back to)|change to|be (?:started|put) on))",
+                    "interested in(?: trying| starting| switching to)?", "open to(?: trying)?",
+                    "(?:not sure|unsure|uncertain) (?:whether|if|about)", "whether (?:to|or not to|he|she|they) ",
+                    "(?:could|might|may|should|would) (?:try|trial|switch to|change to|go back (?:on|to)|restart|re-start)",
+                    "thinking (?:about|of)", "think(?:s)? about", "possibility of", "query");
+
+    /** Hypothetical cues that apply to the medication just before them ("sulpiride could be an option"). */
+    public static final Lexicon<Certainty> HYPOTHETICAL_AFTER_DRUG = new Lexicon<Certainty>()
+            .add(Certainty.HYPOTHETICAL,
+                    "(?:could|would|might|may) (?:be|have been) (?:an? )?(?:options?|alternatives?|better|preferable|"
+                            + "helpful|beneficial|useful|worth (?:a try|trying|considering)|considered|tried|suitable)",
+                    "(?:is|are|as|remains?) (?:an? )?(?:options?|alternatives?|possibilit(?:y|ies))", "worth (?:a try|trying|considering)",
+                    "(?:may|might|could) help", "to be (?:considered|discussed|tried)");
+
     // ---------------------------------------------------------------- side effects
     public static final Lexicon<String> SIDE_EFFECTS = new Lexicon<String>()
             .add("Weight gain", "weight gain", "gain(?:ed|ing)? (?:\\d+ ?kgs? (?:in )?)?weight", "gained \\d+ ?kgs?",

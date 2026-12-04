@@ -1,0 +1,974 @@
+{
+ "_comment": "Added to medSpaCy's default ConText and section rules, using the same cues as the rule-based extractor (ClinicalLexicons.java). Categories: NEGATED_EXISTENCE, HYPOTHETICAL, HISTORICAL, FAMILY, POSSIBLE_EXISTENCE. Directions: FORWARD (modifies what follows), BACKWARD, BIDIRECTIONAL, TERMINATE (ends other cues' scope), PSEUDO (matches but modifies nothing: stops a longer phrase such as 'no improvement on X' being read as negation). max_scope limits how many tokens a cue reaches. Mount your own copy with MEDSPACY_RULES=/path/rules.json. A family cue does not mark a mention as family when the relative is speaking or present (followed by a word in family_speaking_verbs, or preceded by one in family_accompanying_words).",
+ "context": [
+  {
+   "literal": "lack of response",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "lack of efficacy",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "lack of benefit",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "lack of improvement",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "lack of effect",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "poor response",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "inadequate response",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "partial response",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no improvement",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no significant improvement",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no real improvement",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no response",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no benefit",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no effect",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no change",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no side effects",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no adverse effects",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no problems",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no concerns",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no issues",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not been taking",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not taking",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not been compliant",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not compliant",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not adherent",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not concordant",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not tolerating",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not tolerated",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not helped",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not helping",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not effective",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "not working",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "no longer",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "PSEUDO"
+  },
+  {
+   "literal": "previously",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 5
+  },
+  {
+   "literal": "previously on",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "previously tried",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "previous trial of",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "past trial of",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "has tried",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "had tried",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "had a trial of",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "used to take",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "in the past",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 6
+  },
+  {
+   "literal": "consider",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "considering",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "to be considered",
+   "category": "HYPOTHETICAL",
+   "direction": "BACKWARD"
+  },
+  {
+   "literal": "may benefit from",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "would benefit from",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "could try",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "discussed the possibility of",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "discussed starting",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "if no response",
+   "category": "HYPOTHETICAL",
+   "direction": "BIDIRECTIONAL"
+  },
+  {
+   "literal": "never been on",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "never taken",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "not prescribed",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "BIDIRECTIONAL"
+  },
+  {
+   "literal": "declined",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "declines",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "refused",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "refuses",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "allergic to",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "allergy to",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "contraindicated",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 4
+  },
+  {
+   "literal": "no history of",
+   "category": "NEGATED_EXISTENCE"
+  },
+  {
+   "literal": "discussed",
+   "category": "HYPOTHETICAL",
+   "max_scope": 2
+  },
+  {
+   "literal": "offered",
+   "category": "HYPOTHETICAL",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 3
+  },
+  {
+   "literal": "option of",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "options include",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "recommend",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "recommended",
+   "category": "HYPOTHETICAL",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 4
+  },
+  {
+   "literal": "suggested",
+   "category": "HYPOTHETICAL",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 4
+  },
+  {
+   "literal": "plan to start",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "planning to start",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "plan to switch",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "awaiting",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "referred for",
+   "category": "HYPOTHETICAL"
+  },
+  {
+   "literal": "proposed",
+   "category": "HYPOTHETICAL",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 4
+  },
+  {
+   "literal": "think about it",
+   "category": "HYPOTHETICAL",
+   "direction": "BACKWARD"
+  },
+  {
+   "literal": "history of",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "historically",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL",
+   "max_scope": 6
+  },
+  {
+   "literal": "had been on",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "was on",
+   "category": "HISTORICAL"
+  },
+  {
+   "literal": "years ago",
+   "category": "HISTORICAL",
+   "direction": "BACKWARD"
+  },
+  {
+   "literal": "wondering if/whether/about",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "wonder",
+       "wonders",
+       "wondered",
+       "wondering"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "if",
+       "whether",
+       "about"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "asked about/whether",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "ask",
+       "asks",
+       "asked",
+       "asking",
+       "enquired",
+       "enquires",
+       "enquiring",
+       "inquired",
+       "inquires",
+       "queried",
+       "queries",
+       "querying"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "about",
+       "whether",
+       "if",
+       "for",
+       "re"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "keen to try",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "keen",
+       "want",
+       "wants",
+       "wanted",
+       "wish",
+       "wishes",
+       "wished",
+       "willing",
+       "hoping",
+       "hopes",
+       "eager",
+       "prefers",
+       "preferred",
+       "like"
+      ]
+     }
+    },
+    {
+     "LOWER": "to"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "try",
+       "trial",
+       "start",
+       "restart",
+       "switch",
+       "change",
+       "go",
+       "be"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "interested in / open to",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "interested",
+       "open"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "in",
+       "to"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "not sure whether",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "not",
+       "un"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "-"
+      ]
+     },
+     "OP": "?"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "sure",
+       "certain"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "whether",
+       "if",
+       "about"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "unsure whether",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "unsure",
+       "uncertain",
+       "undecided"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "whether",
+       "if",
+       "about"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "could try / go back on",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "could",
+       "might",
+       "may",
+       "should",
+       "would"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "try",
+       "trial",
+       "restart",
+       "switch",
+       "change",
+       "go",
+       "re"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "thinking about",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "thinking",
+       "think",
+       "thinks"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "about",
+       "of"
+      ]
+     }
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "possibility of",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": "possibility"
+    },
+    {
+     "LOWER": "of"
+    }
+   ],
+   "max_scope": 8
+  },
+  {
+   "literal": "query",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": "query"
+    }
+   ],
+   "max_scope": 3
+  },
+  {
+   "literal": "?",
+   "category": "HYPOTHETICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": "?"
+    }
+   ],
+   "max_scope": 2
+  },
+  {
+   "literal": "could be an option / better",
+   "category": "HYPOTHETICAL",
+   "direction": "BACKWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "could",
+       "would",
+       "might",
+       "may"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "be",
+       "have"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "been"
+      ]
+     },
+     "OP": "?"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "a",
+       "an"
+      ]
+     },
+     "OP": "?"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "option",
+       "options",
+       "alternative",
+       "alternatives",
+       "better",
+       "preferable",
+       "helpful",
+       "beneficial",
+       "useful",
+       "worth",
+       "considered",
+       "tried",
+       "suitable"
+      ]
+     }
+    }
+   ],
+   "max_scope": 6
+  },
+  {
+   "literal": "is an option",
+   "category": "HYPOTHETICAL",
+   "direction": "BACKWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "is",
+       "are",
+       "as",
+       "remains",
+       "remain"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "a",
+       "an"
+      ]
+     },
+     "OP": "?"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "option",
+       "options",
+       "alternative",
+       "alternatives",
+       "possibility"
+      ]
+     }
+    }
+   ],
+   "max_scope": 6
+  },
+  {
+   "literal": "worth a try",
+   "category": "HYPOTHETICAL",
+   "direction": "BACKWARD",
+   "pattern": [
+    {
+     "LOWER": "worth"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "a",
+       "trying",
+       "considering"
+      ]
+     }
+    }
+   ],
+   "max_scope": 6
+  },
+  {
+   "literal": "may help",
+   "category": "HYPOTHETICAL",
+   "direction": "BACKWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "may",
+       "might",
+       "could"
+      ]
+     }
+    },
+    {
+     "LOWER": "help"
+    }
+   ],
+   "max_scope": 6
+  }
+ ],
+ "sections": [
+  {
+   "literal": "Past psychiatric history:",
+   "category": "past_psychiatric_history"
+  },
+  {
+   "literal": "Past psychiatric history",
+   "category": "past_psychiatric_history"
+  },
+  {
+   "literal": "Medication history:",
+   "category": "medication_history"
+  },
+  {
+   "literal": "Drug history:",
+   "category": "medication_history"
+  },
+  {
+   "literal": "Previous medication:",
+   "category": "medication_history"
+  },
+  {
+   "literal": "Previous medications:",
+   "category": "medication_history"
+  },
+  {
+   "literal": "Past medication:",
+   "category": "medication_history"
+  },
+  {
+   "literal": "Current medication:",
+   "category": "medications"
+  },
+  {
+   "literal": "Current medications:",
+   "category": "medications"
+  },
+  {
+   "literal": "Medication:",
+   "category": "medications"
+  },
+  {
+   "literal": "Presenting complaint:",
+   "category": "history_of_present_illness"
+  },
+  {
+   "literal": "History of presenting complaint:",
+   "category": "history_of_present_illness"
+  },
+  {
+   "literal": "Mental state examination:",
+   "category": "observation_and_plan"
+  },
+  {
+   "literal": "MSE:",
+   "category": "observation_and_plan"
+  },
+  {
+   "literal": "Impression:",
+   "category": "observation_and_plan"
+  },
+  {
+   "literal": "Formulation:",
+   "category": "observation_and_plan"
+  },
+  {
+   "literal": "Plan:",
+   "category": "observation_and_plan"
+  },
+  {
+   "literal": "Risk:",
+   "category": "observation_and_plan"
+  },
+  {
+   "literal": "Forensic history:",
+   "category": "social_history"
+  },
+  {
+   "literal": "Family history:",
+   "category": "family_history"
+  }
+ ],
+ "historical_sections": [
+  "past_medical_history",
+  "past_psychiatric_history",
+  "medication_history"
+ ],
+ "family_sections": [
+  "family_history"
+ ],
+ "family_speaking_verbs": [
+  "wondered",
+  "wonders",
+  "wondering",
+  "asked",
+  "asks",
+  "asking",
+  "reports",
+  "reported",
+  "said",
+  "says",
+  "feels",
+  "felt",
+  "thinks",
+  "thought",
+  "believes",
+  "believed",
+  "concerned",
+  "worried",
+  "requested",
+  "requests",
+  "queried",
+  "queries",
+  "wants",
+  "wanted",
+  "would",
+  "enquired",
+  "described",
+  "describes",
+  "noted",
+  "mentioned",
+  "explained",
+  "told",
+  "tells",
+  "informed",
+  "agreed",
+  "agrees",
+  "supportive",
+  "happy",
+  "keen",
+  "prefers",
+  "preferred",
+  "unhappy",
+  "raised",
+  "expressed",
+  "feel",
+  "think",
+  "report",
+  "attended",
+  "present",
+  "called",
+  "phoned",
+  "rang",
+  "visited"
+ ],
+ "family_accompanying_words": [
+  "with",
+  "by",
+  "to",
+  "from",
+  "and"
+ ]
+}

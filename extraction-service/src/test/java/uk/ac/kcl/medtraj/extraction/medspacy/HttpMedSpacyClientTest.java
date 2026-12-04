@@ -1,0 +1,82 @@
+package uk.ac.kcl.medtraj.extraction.medspacy;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
+import uk.ac.kcl.medtraj.core.model.OntologyConcept;
+import uk.ac.kcl.medtraj.extraction.ExtractionProperties;
+
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class HttpMedSpacyClientTest {
+
+    private HttpServer server;
+
+    @AfterEach
+    void stop() {
+        if (server != null) server.stop(0);
+    }
+
+    @Test
+    void scopeKeyMatchesThePythonService() {
+        String key = HttpMedSpacyClient.scopeKey(List.of(
+                new OntologyConcept("b", "B", null, null, null, List.of("y", "x")),
+                new OntologyConcept("a", "A", null, null, null, List.of())));
+        assertThat(key).isEqualTo("1052e1d1d2cbba4fd158c0e04d128ffdce6842428ade6b2566598c65c6cfc7de"); // see medspacy-service/tests/test_app.py
+    }
+
+    @Test
+    void sendsScopeOnceAndResendsAfterARestart() throws Exception {
+        List<String> bodies = new ArrayList<>();
+        AtomicBoolean restarted = new AtomicBoolean(false);
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/extract", ex -> {
+            String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            bodies.add(body);
+            boolean forget = restarted.getAndSet(false);
+            byte[] out;
+            int status;
+            if (!body.contains("\"concepts\"") && (forget || bodies.size() == 1)) {
+                status = 409;
+                out = "{\"detail\":\"unknown scope_key\"}".getBytes();
+            } else {
+                status = 200;
+                out = ("{\"mentions\":[{\"concept_id\":\"olanzapine\",\"start\":8,\"end\":18,\"text\":\"olanzapine\","
+                        + "\"sentence_start\":0,\"sentence_end\":19,\"section\":null,\"negated\":true,"
+                        + "\"hypothetical\":false,\"historical\":false,\"family\":false,\"uncertain\":false}]}").getBytes();
+            }
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            ex.sendResponseHeaders(status, out.length);
+            ex.getResponseBody().write(out);
+            ex.close();
+        });
+        server.start();
+        ExtractionProperties props = new ExtractionProperties();
+        props.getMedspacy().setBaseUrl("http://127.0.0.1:" + server.getAddress().getPort());
+        HttpMedSpacyClient c = new HttpMedSpacyClient(RestClient.builder(), props, new ObjectMapper());
+        List<OntologyConcept> scope = List.of(new OntologyConcept("olanzapine", "Olanzapine", null, null, null, List.of("Zyprexa")));
+
+        List<MedSpacyHit> hits = c.extract("Denies  olanzapine.", scope);
+        assertThat(hits).singleElement().satisfies(h -> {
+            assertThat(h.negated()).isTrue();
+            assertThat(h.start()).isEqualTo(8);
+        });
+        assertThat(bodies.get(0)).contains("\"concepts\"").contains("Zyprexa");
+
+        c.extract("Denies  olanzapine.", scope);
+        assertThat(bodies.get(1)).doesNotContain("\"concepts\"");
+
+        restarted.set(true);
+        assertThat(c.extract("Denies  olanzapine.", scope)).hasSize(1);
+        assertThat(bodies.get(2)).doesNotContain("\"concepts\"");
+        assertThat(bodies.get(3)).contains("\"concepts\"");
+    }
+}

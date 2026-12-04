@@ -1,0 +1,98 @@
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from fastapi.testclient import TestClient  # noqa: E402
+
+import app as A  # noqa: E402
+
+CONCEPTS = [{"id": "olanzapine", "name": "Olanzapine", "synonyms": ["Zyprexa"]},
+            {"id": "clozapine", "name": "Clozapine", "synonyms": ["Clozaril"]},
+            {"id": "aripiprazole", "name": "Aripiprazole", "synonyms": ["Abilify"]}]
+KEY = A.scope_key([A.Concept(**c) for c in CONCEPTS])
+client = TestClient(A.app)
+
+
+def run(text):
+    r = client.post("/extract", json={"scope_key": KEY, "text": text, "concepts": CONCEPTS})
+    assert r.status_code == 200, r.text
+    return [(m["text"], m["concept_id"], {k for k in ("negated", "hypothetical", "historical", "family") if m[k]})
+            for m in r.json()["mentions"]]
+
+
+def test_unknown_scope_asks_for_concepts():
+    r = client.post("/extract", json={"scope_key": "nope", "text": "olanzapine"})
+    assert r.status_code == 409
+
+
+def test_context_and_sections():
+    got = run("Past psychiatric history: treated with Olanzapine.\n\nPlan: consider clozapine. "
+              "Denies taking zyprexa. Mother was on clozapine.")
+    assert got == [("Olanzapine", "olanzapine", {"historical"}), ("clozapine", "clozapine", {"hypothetical"}),
+                   ("zyprexa", "olanzapine", {"negated"}), ("clozapine", "clozapine", {"historical", "family"})]
+
+
+def test_uk_phrasings():
+    got = run("Previously tried clozapine. Started aripiprazole 10mg today. Olanzapine to be considered. "
+              "Has never been on Abilify.")
+    assert got == [("clozapine", "clozapine", {"historical"}), ("aripiprazole", "aripiprazole", set()),
+                   ("Olanzapine", "olanzapine", {"hypothetical"}), ("Abilify", "aripiprazole", {"negated"})]
+
+
+def test_offsets_are_code_points_and_cached_scope_is_reused():
+    text = "\U0001F600 olanzapine"
+    run(text)
+    r = client.post("/extract", json={"scope_key": KEY, "text": text})
+    m = r.json()["mentions"][0]
+    assert text[m["start"]:m["end"]] == "olanzapine"
+
+
+def test_scope_key_matches_java():
+    # HttpMedSpacyClientTest asserts the same value for the same scope
+    key = A.scope_key([A.Concept(id="b", name="B", synonyms=["y", "x"]), A.Concept(id="a", name="A")])
+    assert key == "1052e1d1d2cbba4fd158c0e04d128ffdce6842428ade6b2566598c65c6cfc7de"
+
+
+def test_psychiatric_phrasings_from_sample_notes():
+    cases = {
+        "No improvement in positive symptoms on olanzapine.": set(),           # outcome, not negation
+        "He has not been taking his olanzapine regularly.": set(),             # adherence, not negation
+        "No side effects on olanzapine.": set(),
+        "Discussed side effects of olanzapine with him.": set(),
+        "Discussed clozapine; patient wishes to think about it.": {"hypothetical"},
+        "He declined clozapine at this stage.": {"negated"},
+        "Was on olanzapine 3 years ago.": {"historical"},
+        "Not on olanzapine.": {"negated"},
+    }
+    for text, flags in cases.items():
+        got = run(text)
+        assert len(got) == 1 and got[0][2] == flags, (text, got)
+
+
+SULPIRIDE = CONCEPTS + [{"id": "sulpiride", "name": "Sulpiride", "synonyms": ["Dolmatil"]}]
+
+
+def flags(text):
+    r = client.post("/extract", json={"scope_key": "sulp", "text": text, "concepts": SULPIRIDE})
+    return [(m["text"], {k for k in ("negated", "hypothetical", "historical", "family") if m[k]}) for m in r.json()["mentions"]]
+
+
+def test_wondering_asking_and_queried_mentions_are_hypothetical():
+    for text in ["Was wondering if Sulpiride could be better as he had tried it once.",
+                 "He asked whether he could go back on sulpiride.", "Keen to try sulpiride.",
+                 "Interested in trying sulpiride.", "Sulpiride could be an option.", "Query sulpiride.", "?sulpiride",
+                 "Not sure whether sulpiride would suit him.", "Dad asked about sulpiride."]:
+        assert flags(text) == [(flags(text)[0][0], {"hypothetical"})], text
+
+
+def test_directional_cues_do_not_reach_back_to_current_medication():
+    for text in ["Continues on sulpiride 200mg bd, wondering if it is helping.",
+                 "Sulpiride 200mg bd, asked about side effects.", "Started sulpiride 200mg bd today, keen to try it."]:
+        assert flags(text)[0][1] == set(), text
+
+
+def test_relative_speaking_or_present_is_not_family_history():
+    assert flags("Mum reports he is taking his sulpiride.")[0][1] == set()
+    assert flags("Seen with his mother, who is worried about sulpiride.")[0][1] == set()
+    assert "family" in flags("His brother takes sulpiride.")[0][1]
+    assert "family" in flags("Mother's sulpiride was stopped.")[0][1]

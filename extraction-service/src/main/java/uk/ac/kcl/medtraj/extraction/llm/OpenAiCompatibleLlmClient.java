@@ -46,8 +46,12 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
         body.put("stream", false);
         if (cfg.isJsonMode()) body.putObject("response_format").put("type", "json_object");
         ArrayNode messages = body.putArray("messages");
-        messages.addObject().put("role", "system").put("content", systemPrompt);
-        messages.addObject().put("role", "user").put("content", userPrompt);
+        if (cfg.isSystemRole()) {
+            messages.addObject().put("role", "system").put("content", systemPrompt);
+            messages.addObject().put("role", "user").put("content", userPrompt);
+        } else {
+            messages.addObject().put("role", "user").put("content", systemPrompt + "\n\n" + userPrompt);
+        }
 
         String response = http.post().uri("/chat/completions")
                 .contentType(MediaType.APPLICATION_JSON)

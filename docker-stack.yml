@@ -160,6 +160,13 @@ services:
       EXTRACTION_CONCURRENCY: ${EXTRACTION_CONCURRENCY:-3}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
       LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-120s}
+      LLM_MAX_CHARS: ${LLM_MAX_CHARS:-6000}
+      LLM_JSON_MODE: ${LLM_JSON_MODE:-true}
+      LLM_SYSTEM_ROLE: ${LLM_SYSTEM_ROLE:-true}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      MEDSPACY_URL: http://medspacy-service:8090
+      MEDSPACY_TIMEOUT: ${MEDSPACY_TIMEOUT:-30s}
       JAVA_OPTS: -XX:MaxRAMPercentage=75
     secrets:
       - source: medtraj_service_token
@@ -175,6 +182,16 @@ services:
       <<: *app-update
       # Scales horizontally; Kafka spreads notes across replicas (up to 6, the partition count).
       replicas: ${EXTRACTION_REPLICAS:-2}
+      resources:
+        limits: { memory: 1G }
+
+  # medSpaCy for EXTRACTION_MODE=MEDSPACY. Off (0 replicas) unless MEDSPACY_REPLICAS is set.
+  medspacy-service:
+    image: ${DOCKERHUB_NAMESPACE}/medtraj-medspacy-service:${MEDTRAJ_VERSION:-latest}
+    networks: [backend]
+    deploy:
+      <<: *app-update
+      replicas: ${MEDSPACY_REPLICAS:-0}
       resources:
         limits: { memory: 1G }
 

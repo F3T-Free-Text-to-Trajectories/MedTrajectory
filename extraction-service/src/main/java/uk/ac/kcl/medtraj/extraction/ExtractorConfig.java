@@ -8,6 +8,8 @@ import uk.ac.kcl.medtraj.core.nlp.RuleBasedMedicationExtractor;
 import uk.ac.kcl.medtraj.extraction.llm.HybridMedicationExtractor;
 import uk.ac.kcl.medtraj.extraction.llm.LlmClient;
 import uk.ac.kcl.medtraj.extraction.llm.LlmMedicationExtractor;
+import uk.ac.kcl.medtraj.extraction.medspacy.MedSpacyClient;
+import uk.ac.kcl.medtraj.extraction.medspacy.MedSpacyMedicationExtractor;
 
 /** Selects the extractor implementation from {@code medtraj.extraction.mode}. */
 @Slf4j
@@ -15,13 +17,15 @@ import uk.ac.kcl.medtraj.extraction.llm.LlmMedicationExtractor;
 public class ExtractorConfig {
 
     @Bean
-    MedicationExtractor medicationExtractor(ExtractionProperties props, LlmClient llmClient) {
+    MedicationExtractor medicationExtractor(ExtractionProperties props, LlmClient llmClient,
+                                            MedSpacyClient medSpacyClient) {
         RuleBasedMedicationExtractor rules = new RuleBasedMedicationExtractor();
         MedicationExtractor extractor = switch (props.getMode()) {
             case RULES -> rules;
             case LLM -> new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars());
             case HYBRID -> new HybridMedicationExtractor(rules,
                     new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars()));
+            case MEDSPACY -> new MedSpacyMedicationExtractor(rules, medSpacyClient);
         };
         log.info("Medication extraction mode: {} ({})", props.getMode(), extractor.name());
         return extractor;

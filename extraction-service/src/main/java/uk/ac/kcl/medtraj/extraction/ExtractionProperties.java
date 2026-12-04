@@ -15,7 +15,12 @@ public class ExtractionProperties {
         /** Large language model via an OpenAI-compatible endpoint, falling back to rules on error. */
         LLM,
         /** Rules for spans and doses, enriched with LLM judgements on context (response, certainty, side effects). */
-        HYBRID
+        HYBRID,
+        /**
+         * medSpaCy (TargetMatcher, ConText, Sectionizer) via the medspacy-service decides which mentions count and
+         * their certainty; the rules add doses, actions, response and side effects for the same mentions.
+         */
+        MEDSPACY
     }
 
     private Mode mode = Mode.RULES;
@@ -30,6 +35,15 @@ public class ExtractionProperties {
 
     private Llm llm = new Llm();
 
+    private Medspacy medspacy = new Medspacy();
+
+    @Data
+    public static class Medspacy {
+        /** Base URL of the medspacy-service, e.g. http://medspacy-service:8090 */
+        private String baseUrl = "http://localhost:8090";
+        private Duration timeout = Duration.ofSeconds(30);
+    }
+
     @Data
     public static class Llm {
         /** OpenAI-compatible base URL, e.g. http://ollama:11434/v1 or a vLLM endpoint. */
@@ -43,5 +57,10 @@ public class ExtractionProperties {
         private double temperature = 0.0;
         /** Ask the server for JSON output (supported by Ollama, vLLM and OpenAI). */
         private boolean jsonMode = true;
+        /**
+         * Send the instructions as a system message. Turn off for chat templates without a system role (some Gemma
+         * templates reject it); the instructions are then sent at the start of the user message instead.
+         */
+        private boolean systemRole = true;
     }
 }

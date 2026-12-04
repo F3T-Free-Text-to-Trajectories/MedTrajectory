@@ -38,6 +38,11 @@ medtraj:
       api-key: ${LLM_API_KEY:}
       timeout: ${LLM_TIMEOUT:120s}
       max-chars: ${LLM_MAX_CHARS:6000}
+      json-mode: ${LLM_JSON_MODE:true}
+      system-role: ${LLM_SYSTEM_ROLE:true}
+    medspacy:
+      base-url: ${MEDSPACY_URL:http://localhost:8090}
+      timeout: ${MEDSPACY_TIMEOUT:30s}
 
 management:
   endpoints:
