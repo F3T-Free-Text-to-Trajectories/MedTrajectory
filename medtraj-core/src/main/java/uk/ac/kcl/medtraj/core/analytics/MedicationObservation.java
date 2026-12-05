@@ -32,7 +32,8 @@ public record MedicationObservation(String patientId,
                                     String doseUnit,
                                     String docId,
                                     String evidence,
-                                    double confidence) {
+                                    double confidence,
+                                    Integer mentionStart) {
 
     public enum Source { STRUCTURED, NOTE }
 
@@ -42,11 +43,21 @@ public record MedicationObservation(String patientId,
         certainty = certainty == null ? Certainty.CURRENT : certainty;
     }
 
+    /** Without the mention's position in its note (structured records, tests). */
+    public MedicationObservation(String patientId, String conceptId, String conceptName, String drugClass, LocalDate date,
+                                 Source source, MedicationAction action, Certainty certainty, ResponseCategory response,
+                                 Adherence adherence, DiscontinuationReason discontinuationReason, List<String> sideEffects,
+                                 String dose, Double doseValue, String doseUnit, String docId, String evidence,
+                                 double confidence) {
+        this(patientId, conceptId, conceptName, drugClass, date, source, action, certainty, response, adherence,
+                discontinuationReason, sideEffects, dose, doseValue, doseUnit, docId, evidence, confidence, null);
+    }
+
     public static MedicationObservation fromMention(String patientId, LocalDate date, String docId, MedicationMention m) {
         return new MedicationObservation(patientId, m.conceptId(), m.conceptName(), m.drugClass(), date, Source.NOTE,
                 m.action(), m.certainty(), m.response(), m.adherence(), m.discontinuationReason(),
                 m.assertedSideEffects().stream().map(SideEffectFinding::name).distinct().toList(),
-                m.dose(), m.doseValue(), m.doseUnit(), docId, m.evidence(), m.confidence());
+                m.dose(), m.doseValue(), m.doseUnit(), docId, m.evidence(), m.confidence(), m.start());
     }
 
     public static MedicationObservation fromMention(ClinicalNote note, MedicationMention m) {

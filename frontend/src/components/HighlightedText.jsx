@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ACTION_LABELS, CERTAINTY_LABELS, RESPONSE, classColor } from '../format'
 
 /**
@@ -6,12 +6,28 @@ import { ACTION_LABELS, CERTAINTY_LABELS, RESPONSE, classColor } from '../format
  * table so that mention's row lines up with it, and clicking a row does the same for the highlight in the note.
  * On narrow screens the two stack and the page scrolls to the other one instead.
  */
-export function LinkedNote({ text, mentions }) {
+export function LinkedNote({ text, mentions, focusStart, onSelectMention }) {
   const [active, setActive] = useState(null)
   const notePane = useRef(null)
   const tablePane = useRef(null)
+  // A mention picked elsewhere (e.g. on the timeline), identified by where it starts in the text:
+  // select it and bring it into view on both sides.
+  useEffect(() => {
+    if (focusStart == null) return
+    const i = mentions.findIndex(m => m.start === focusStart)
+    if (i < 0) return
+    setActive(i)
+    const frame = requestAnimationFrame(() => {
+      const mark = notePane.current?.querySelector(`mark.hl-drug[data-mention="${i}"]`)
+      const row = tablePane.current?.querySelector(`tr[data-mention="${i}"]`)
+      if (mark) alignWith(mark, notePane.current, null, null)
+      if (row) alignWith(row, tablePane.current, mark, notePane.current, true)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [focusStart, mentions])
   function select(i, clicked, fromNote) {
     setActive(i)
+    onSelectMention && onSelectMention(mentions[i])
     const pane = fromNote ? tablePane.current : notePane.current
     const target = pane?.querySelector(fromNote ? `tr[data-mention="${i}"]` : `mark.hl-drug[data-mention="${i}"]`)
     if (target) alignWith(target, pane, clicked, fromNote ? notePane.current : tablePane.current)
@@ -30,17 +46,20 @@ export function LinkedNote({ text, mentions }) {
 
 const scrollable = el => el && el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible'
 
-/** Scrolls `pane` so `target` sits at the same height as `clicked` does in its own pane. */
-function alignWith(target, pane, clicked, clickedPane) {
+/**
+ * Scrolls `pane` so `target` sits at the same height as `clicked` does in its own pane. `pending` means `clicked`
+ * is itself still scrolling into place: use where it will end up (a third of the way down).
+ */
+function alignWith(target, pane, clicked, clickedPane, pending = false) {
   if (!scrollable(pane)) {
     target.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     return
   }
   const paneTop = pane.getBoundingClientRect().top
   const header = pane.querySelector('thead')?.offsetHeight || 0   // the table's header stays put at the top
-  let want = clicked && clickedPane && scrollable(clickedPane)
+  let want = clicked && clickedPane && scrollable(clickedPane) && !pending
     ? clicked.getBoundingClientRect().top - clickedPane.getBoundingClientRect().top
-    : pane.clientHeight / 3
+    : (clickedPane && scrollable(clickedPane) ? clickedPane.clientHeight : pane.clientHeight) / 3
   want = Math.max(header + 4, Math.min(want, pane.clientHeight - target.offsetHeight - 4))
   pane.scrollBy({ top: target.getBoundingClientRect().top - paneTop - want, behavior: 'smooth' })
 }

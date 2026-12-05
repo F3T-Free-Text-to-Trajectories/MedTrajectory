@@ -12,6 +12,8 @@ export default function PatientTimeline() {
   const base = `/projects/${project.id}`
   const { data, error } = useApi(`${base}/patients/${encodeURIComponent(patientId)}/trajectory`)
   const [docId, setDocId] = useState(null)
+  const [mentionStart, setMentionStart] = useState(null)   // which mention in the open note is selected
+  const openDocument = (id, start = null) => { setDocId(id); setMentionStart(start) }
 
   if (error) return <ErrorBox error={error} />
   if (!data) return <Spinner label="Building trajectory…" />
@@ -33,11 +35,12 @@ export default function PatientTimeline() {
                 m.trialsBeforeClozapine != null ? `after ${m.trialsBeforeClozapine} prior trial(s)` : null} />
       </div>
 
-      <Card title="Medication trajectory" subtitle="Hover any mark for details; click a note mention to open the source text.">
-        <Timeline trajectory={tr} onOpenDocument={setDocId} selectedDocId={docId} />
+      <Card title="Medication trajectory" subtitle="Hover any mark for details; click a note mention to show it in the source text.">
+        <Timeline trajectory={tr} onOpenDocument={openDocument} selectedDocId={docId} selectedStart={mentionStart} />
       </Card>
 
-      {docId && <DocumentPanel projectId={project.id} docId={docId} onClose={() => setDocId(null)} />}
+      {docId && <DocumentPanel projectId={project.id} docId={docId} focusStart={mentionStart}
+                               onSelectMention={m => setMentionStart(m.start)} onClose={() => openDocument(null)} />}
 
       <div className="grid-2">
         <Card title="Treatment events">
@@ -104,7 +107,7 @@ export default function PatientTimeline() {
               {data.documents.map(d => (
                 <tr key={d.docId} className={d.docId === docId ? 'active' : ''}>
                   <td>{fmtDate(d.date)}</td><td>{d.noteType}</td><td className="num">{d.mentionCount ?? '–'}</td>
-                  <td className="num"><button className="btn btn-ghost btn-sm" onClick={() => setDocId(d.docId)}>Open</button></td>
+                  <td className="num"><button className="btn btn-ghost btn-sm" onClick={() => openDocument(d.docId)}>Open</button></td>
                 </tr>
               ))}
             </tbody>
@@ -122,7 +125,7 @@ function summariseResponses(responses) {
   return Object.entries(counts).map(([k, v]) => `${RESPONSE[k].short} ×${v}`).join(', ')
 }
 
-function DocumentPanel({ projectId, docId, onClose }) {
+function DocumentPanel({ projectId, docId, focusStart, onSelectMention, onClose }) {
   const { data, error } = useApi(`/projects/${projectId}/documents/${docId}`)
   const ref = useRef(null)
   // Bring the note into view whenever a different document is opened.
@@ -140,7 +143,8 @@ function DocumentPanel({ projectId, docId, onClose }) {
           className="doc-panel">
       <ErrorBox error={error} />
       {!data ? <Spinner /> : (
-        <LinkedNote key={docId} text={data.text} mentions={data.mentions} />
+        <LinkedNote key={docId} text={data.text} mentions={data.mentions} focusStart={focusStart}
+                    onSelectMention={onSelectMention} />
       )}
     </Card>
     </div>

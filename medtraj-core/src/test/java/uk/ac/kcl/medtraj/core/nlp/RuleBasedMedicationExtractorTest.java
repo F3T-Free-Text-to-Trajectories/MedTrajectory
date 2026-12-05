@@ -314,4 +314,12 @@ class RuleBasedMedicationExtractorTest {
         MedicationMention m = only("Continue olanzapine; review dose if no improvement.");
         assertNull(m.response());
     }
+
+    @Test
+    void observationsKeepWhereTheirMentionStartsSoTheTimelineCanPointAtIt() {
+        String text = "Seen today. Started aripiprazole 10mg.";
+        MedicationMention m = run(text).get(0);
+        var o = uk.ac.kcl.medtraj.core.analytics.MedicationObservation.fromMention("p1", LocalDate.of(2021, 3, 1), "d1", m);
+        assertEquals(text.indexOf("aripiprazole"), o.mentionStart());
+    }
 }

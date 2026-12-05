@@ -21,7 +21,7 @@ const t = d => new Date(d + 'T00:00:00Z').getTime()
  * episodes, the dated evidence behind them (note mentions and structured records), derived
  * polypharmacy periods and treatment-pattern events.
  */
-export default function Timeline({ trajectory, onOpenDocument, selectedDocId }) {
+export default function Timeline({ trajectory, onOpenDocument, selectedDocId, selectedStart }) {
   const [wrapRef, width] = useWidth()
   const scrollRef = useRef(null)
   const [zoom, setZoom] = useState(1)
@@ -173,10 +173,12 @@ export default function Timeline({ trajectory, onOpenDocument, selectedDocId }) 
                     const ox = x(t(o.date))
                     const current = o.certainty === 'CURRENT'
                     const fill = o.response ? RESPONSE[o.response].color : '#ffffff'
+                    // the mention selected in the note panel, or every mention of an opened note
                     const selected = selectedDocId && o.docId === selectedDocId
+                      && (selectedStart == null || o.mentionStart === selectedStart)
                     return (
                       <g key={`n${j}`} className="tl-hit" onMouseMove={ev => show(ev, <ObsTip o={o} />)}
-                         onClick={() => onOpenDocument && onOpenDocument(o.docId)}>
+                         onClick={() => onOpenDocument && onOpenDocument(o.docId, o.mentionStart)}>
                         <circle cx={ox} cy={cy} r={10} fill="transparent" />
                         {o.sideEffects.length > 0 &&
                           <path d={`M${ox} ${cy - 19} L${ox + 5} ${cy - 11} L${ox - 5} ${cy - 11} Z`} fill="#6250d6" />}
