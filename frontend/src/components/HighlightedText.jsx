@@ -1,4 +1,49 @@
+import { useRef, useState } from 'react'
 import { ACTION_LABELS, CERTAINTY_LABELS, RESPONSE, classColor } from '../format'
+
+/**
+ * The note beside its table of extracted mentions, each in its own scroll area. Clicking a highlight scrolls the
+ * table so that mention's row lines up with it, and clicking a row does the same for the highlight in the note.
+ * On narrow screens the two stack and the page scrolls to the other one instead.
+ */
+export function LinkedNote({ text, mentions }) {
+  const [active, setActive] = useState(null)
+  const notePane = useRef(null)
+  const tablePane = useRef(null)
+  function select(i, clicked, fromNote) {
+    setActive(i)
+    const pane = fromNote ? tablePane.current : notePane.current
+    const target = pane?.querySelector(fromNote ? `tr[data-mention="${i}"]` : `mark.hl-drug[data-mention="${i}"]`)
+    if (target) alignWith(target, pane, clicked, fromNote ? notePane.current : tablePane.current)
+  }
+  return (
+    <div className="doc-grid">
+      <div className="doc-pane" ref={notePane}>
+        <HighlightedText text={text} mentions={mentions} activeIndex={active} onSelect={(i, el) => select(i, el, true)} />
+      </div>
+      <div className="doc-pane" ref={tablePane}>
+        <MentionTable mentions={mentions} activeIndex={active} onSelect={(i, el) => select(i, el, false)} />
+      </div>
+    </div>
+  )
+}
+
+const scrollable = el => el && el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible'
+
+/** Scrolls `pane` so `target` sits at the same height as `clicked` does in its own pane. */
+function alignWith(target, pane, clicked, clickedPane) {
+  if (!scrollable(pane)) {
+    target.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    return
+  }
+  const paneTop = pane.getBoundingClientRect().top
+  const header = pane.querySelector('thead')?.offsetHeight || 0   // the table's header stays put at the top
+  let want = clicked && clickedPane && scrollable(clickedPane)
+    ? clicked.getBoundingClientRect().top - clickedPane.getBoundingClientRect().top
+    : pane.clientHeight / 3
+  want = Math.max(header + 4, Math.min(want, pane.clientHeight - target.offsetHeight - 4))
+  pane.scrollBy({ top: target.getBoundingClientRect().top - paneTop - want, behavior: 'smooth' })
+}
 
 /**
  * Renders a note with extracted medication mentions and side effects highlighted, so every
@@ -28,7 +73,7 @@ export default function HighlightedText({ text, mentions, activeIndex, onSelect 
     parts.push(
       <mark key={`m${mk.start}-${mk.kind}`} className={`hl hl-${mk.kind} ${activeIndex === mk.i ? 'hl-active' : ''}`}
             style={mk.kind === 'drug' ? { '--hl': mk.color } : undefined} title={title}
-            onClick={onSelect ? () => onSelect(mk.i) : undefined}>
+            data-mention={mk.i} onClick={onSelect ? e => onSelect(mk.i, e.currentTarget) : undefined}>
         {text.slice(mk.start, mk.end)}
       </mark>
     )
@@ -48,7 +93,8 @@ export function MentionTable({ mentions, activeIndex, onSelect }) {
       </thead>
       <tbody>
         {mentions.map((m, i) => (
-          <tr key={i} className={activeIndex === i ? 'active' : ''} onClick={() => onSelect && onSelect(i)}>
+          <tr key={i} data-mention={i} className={activeIndex === i ? 'active' : ''}
+              onClick={e => onSelect && onSelect(i, e.currentTarget)}>
             <td><span className="swatch" style={{ background: classColor(m.drugClass) }} />{m.conceptName}
               <div className="muted small">“{m.matchedText}”</div></td>
             <td>{ACTION_LABELS[m.action]}{m.discontinuationReason && m.discontinuationReason !== 'UNKNOWN'

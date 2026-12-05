@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { useApi } from '../hooks'
 import Timeline from '../components/Timeline'
-import HighlightedText, { MentionTable } from '../components/HighlightedText'
+import { LinkedNote } from '../components/HighlightedText'
 import { Card, ErrorBox, Spinner, Stat, Swatch } from '../components/ui'
 import { END_LABELS, PATTERN, REASON_LABELS, RESPONSE, classColor, daysBetween, fmtDate, fmtDays } from '../format'
 
@@ -124,11 +124,9 @@ function summariseResponses(responses) {
 
 function DocumentPanel({ projectId, docId, onClose }) {
   const { data, error } = useApi(`/projects/${projectId}/documents/${docId}`)
-  const [active, setActive] = useState(null)
   const ref = useRef(null)
   // Bring the note into view whenever a different document is opened.
   useEffect(() => {
-    setActive(null)
     ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [docId])
   return (
@@ -142,10 +140,7 @@ function DocumentPanel({ projectId, docId, onClose }) {
           className="doc-panel">
       <ErrorBox error={error} />
       {!data ? <Spinner /> : (
-        <div className="doc-grid">
-          <HighlightedText text={data.text} mentions={data.mentions} activeIndex={active} onSelect={setActive} />
-          <MentionTable mentions={data.mentions} activeIndex={active} onSelect={setActive} />
-        </div>
+        <LinkedNote key={docId} text={data.text} mentions={data.mentions} />
       )}
     </Card>
     </div>
