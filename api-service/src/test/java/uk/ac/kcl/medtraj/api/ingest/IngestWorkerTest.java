@@ -132,4 +132,13 @@ class IngestWorkerTest {
         verify(store, never()).deleteNotesNotFromJob(anyString(), anyString());
         verify(jobs, never()).finishSubmission(anyString(), anyInt(), anyInt(), anyInt(), anyString(), any());
     }
+
+    @Test
+    void aNoteThatCannotBeQueuedIsMarkedFailedSoTheJobCanStillComplete() throws Exception {
+        when(publisher.publishFailures(anyString(), anyString(), anyInt(), anyList())).thenReturn(List.of("7:A2"));
+        worker.processNotes("job", csv("note_id,patient_id,date,text\nA1,P1,2021-03-04,One\nA2,P1,2021-03-05,Two\n"),
+                7L, 1, ImportMode.APPEND);
+        verify(store).markNote(eq("7:A2"), eq(NoteDocument.FAILED), any(), any(), anyString());
+        verify(jobs).addFailed("job", 1);
+    }
 }

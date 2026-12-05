@@ -9,7 +9,9 @@ import DatabaseImport from '../components/DatabaseImport'
 import { ImportButton, ImportModeChoice } from '../components/ImportMode'
 
 // One label per job: while it runs, what it is doing; otherwise how it ended.
-const RUNNING_LABEL = { UPLOADED: 'starting', PARSING: 'reading file', INDEXING: 'indexing', EXTRACTING: 'extracting' }
+const RUNNING_LABEL = {
+  UPLOADED: 'starting', PARSING: 'reading file', QUEUEING: 'queueing notes', INDEXING: 'indexing', EXTRACTING: 'extracting',
+}
 function statusLabel(j) {
   if (j.status === 'RUNNING') return RUNNING_LABEL[j.phase] || 'running'
   return j.status === 'COMPLETED_WITH_ERRORS' ? 'completed with errors' : j.status.toLowerCase()
@@ -114,7 +116,8 @@ export default function DataPage() {
                   // a note delivered twice can be counted twice: never show more done than there is
                   const done = of ? Math.min(of, j.processed + j.failed) : j.processed + j.failed
                   // until the whole file has been read the total is not known: show what has been queued so far
-                  const reading = !j.totalRecords && j.status === 'RUNNING' && (j.phase === 'PARSING' || j.phase === 'UPLOADED')
+                  const reading = !j.totalRecords && (j.status === 'RUNNING' || j.status === 'PAUSED')
+                    && ['UPLOADED', 'PARSING', 'QUEUEING'].includes(j.phase)
                   const pctDone = j.status === 'COMPLETED' ? 100 : of ? Math.min(100, Math.round((100 * done) / of)) : 0
                   return (
                     <tr key={j.id}>
@@ -127,7 +130,7 @@ export default function DataPage() {
                           <span style={{ width: `${pctDone}%` }} />
                         </div>
                         <div className="muted small">{done.toLocaleString('en-GB')} / {of.toLocaleString('en-GB')}
-                          {reading && <> queued so far · still reading</>}
+                          {reading && <> queued so far · {j.phase === 'QUEUEING' ? 'still queueing' : 'still reading'}</>}
                           {j.failed > 0 && <> · {j.failed.toLocaleString('en-GB')} failed</>}
                           {j.rejectedRows > 0 && <> · {j.rejectedRows.toLocaleString('en-GB')} rejected</>}</div>
                       </td>

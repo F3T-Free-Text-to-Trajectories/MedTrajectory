@@ -146,7 +146,7 @@ public class JobService {
             j.setTotalRecords(total);
             j.setRejectedRows(rejected);
             j.setUnmappedRecords(unmapped);
-            j.setMessage(message);
+            j.setMessage(append(j.getMessage(), message));   // keeps any "Paused by …" notes
             j.setPhase(next);
         });
     }
@@ -190,7 +190,10 @@ public class JobService {
     public boolean completeIfDone(String jobId) {
         IngestionJob j = jobs.findById(jobId).orElse(null);
         if (j == null || j.isFinished() || j.getStatus() == Status.PAUSED) return false;
-        if (j.getPhase() != Phase.EXTRACTING && j.getPhase() != Phase.INDEXING) return false;
+        // Only once every record has been read and queued: notes then move to EXTRACTING, medication records to
+        // INDEXING. Until then the total is not known, so the counts say nothing about being done.
+        Phase finalPhase = j.getType() == IngestionJob.Type.MEDICATIONS ? Phase.INDEXING : Phase.EXTRACTING;
+        if (j.getPhase() != finalPhase) return false;
         if (j.getProcessed() + j.getFailed() < j.getTotalRecords()) return false;
         if (j.getType() != IngestionJob.Type.MEDICATIONS && j.getTotalRecords() > 0) {
             java.util.Map<String, Long> notes = store.jobNoteStatusCounts(String.valueOf(j.getProjectId()), jobId);

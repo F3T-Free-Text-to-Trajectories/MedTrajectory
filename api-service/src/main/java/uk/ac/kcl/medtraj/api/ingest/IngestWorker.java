@@ -158,7 +158,7 @@ public class IngestWorker {
         Set<String> failedIds = new HashSet<>(store.indexNotes(batch));
         List<Queued> queued = batch.stream().filter(n -> !failedIds.contains(n.docId()))
                 .map(n -> new Queued(n.docId(), n.patientId())).toList();
-        int publishFailures = publisher.publish(jobId, projectKey, scopeVersion, queued);
+        int publishFailures = queue(jobId, projectKey, scopeVersion, queued);
         int indexFailures = failedIds.size();
         // Failures count towards the job total so that it can still complete.
         jobs.addFailed(jobId, indexFailures + publishFailures);
@@ -288,6 +288,23 @@ public class IngestWorker {
                 + " source was not read" + (mode == ImportMode.REPLACE ? " and the existing notes were kept." : "."));
     }
 
+    /**
+     * Publishes the notes' extraction messages. A note that could not be queued is marked failed straight away:
+     * left waiting, it would never be extracted and its job would never complete. Returns how many failed.
+     */
+    private int queue(String jobId, String projectKey, int scopeVersion, List<Queued> batch) {
+        if (batch.isEmpty()) return 0;
+        List<String> failed = publisher.publishFailures(jobId, projectKey, scopeVersion, batch);
+        for (String docId : failed) {
+            try {
+                store.markNote(docId, NoteDocument.FAILED, null, null, "Could not be queued for extraction");
+            } catch (Exception e) {
+                log.warn("Could not mark {} as failed: {}", docId, e.getMessage());
+            }
+        }
+        return failed.size();
+    }
+
     /** After a resume: puts the job's paused notes back in the queue. */
     @Async
     public void requeuePaused(String jobId, Long projectId, int scopeVersion) {
@@ -299,11 +316,11 @@ public class IngestWorker {
             store.scanJobNotes(projectKey, jobId, NoteDocument.PENDING, (docId, patientId) -> {
                 batch.add(new Queued(docId, patientId));
                 if (batch.size() >= 1000) {
-                    failed[0] += publisher.publish(jobId, projectKey, scopeVersion, batch);
+                    failed[0] += queue(jobId, projectKey, scopeVersion, batch);
                     batch.clear();
                 }
             });
-            failed[0] += publisher.publish(jobId, projectKey, scopeVersion, batch);
+            failed[0] += queue(jobId, projectKey, scopeVersion, batch);
             jobs.addFailed(jobId, failed[0]);
             jobs.completeIfDone(jobId);
         } catch (Exception e) {
@@ -317,7 +334,7 @@ public class IngestWorker {
     public void reprocess(String jobId, Long projectId, int scopeVersion) {
         String projectKey = String.valueOf(projectId);
         try {
-            jobs.startPhase(jobId, Phase.INDEXING);
+            jobs.startPhase(jobId, Phase.QUEUEING);
             store.markAllPending(projectKey, jobId);
             List<Queued> batch = new ArrayList<>();
             int[] total = {0};
@@ -330,13 +347,13 @@ public class IngestWorker {
                         if (batch.size() >= 1000) {
                             // a paused re-run keeps queueing (its notes are held as paused); a cancel stops it
                             if (jobs.status(jobId) == IngestionJob.Status.CANCELLED) throw new JobCancelled();
-                            jobs.addFailed(jobId, publisher.publish(jobId, projectKey, scopeVersion, batch));
+                            jobs.addFailed(jobId, queue(jobId, projectKey, scopeVersion, batch));
                             jobs.addSubmitted(jobId, batch.size());
                             holdIfPaused(jobId, projectId, IngestionJob.Type.REPROCESS);
                             batch.clear();
                         }
                     });
-            jobs.addFailed(jobId, publisher.publish(jobId, projectKey, scopeVersion, batch));
+            jobs.addFailed(jobId, queue(jobId, projectKey, scopeVersion, batch));
             jobs.addSubmitted(jobId, batch.size());
             holdIfPaused(jobId, projectId, IngestionJob.Type.REPROCESS);
             jobs.finishSubmission(jobId, total[0], 0, 0, total[0] + " note(s) re-queued for extraction.", Phase.EXTRACTING);

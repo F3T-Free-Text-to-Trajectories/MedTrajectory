@@ -31,7 +31,8 @@ public class IngestionJob {
 
     public enum Status { QUEUED, RUNNING, PAUSED, COMPLETED, COMPLETED_WITH_ERRORS, FAILED, CANCELLED }
 
-    public enum Phase { UPLOADED, PARSING, INDEXING, EXTRACTING, DONE }
+    /** QUEUEING: a re-run putting the project's notes back in the queue. */
+    public enum Phase { UPLOADED, PARSING, QUEUEING, INDEXING, EXTRACTING, DONE }
 
     @Id
     @Column(length = 36)

@@ -101,4 +101,22 @@ class JobServiceTest {
     void anotherProjectsJobIsNotFound() {
         assertThatThrownBy(() -> jobs.cancel(8L, job.getId(), "ann")).isInstanceOf(ResponseStatusException.class);
     }
+
+    @Test
+    void aJobStillReadingOrQueueingNeverCompletesHoweverFarTheCountsHaveGot() {
+        // a re-run while it is still queueing: the total is not known yet, and the first results are already in
+        job.setType(IngestionJob.Type.REPROCESS);
+        job.setPhase(Phase.QUEUEING);
+        job.setTotalRecords(0);
+        job.setProcessed(1);
+        when(store.jobNoteStatusCounts("7", job.getId())).thenReturn(Map.of(NoteDocument.DONE, 1L));
+        assertThat(jobs.completeIfDone(job.getId())).isFalse();
+        // nor in the medication import's final phase, nor while a notes file is still being read
+        job.setPhase(Phase.INDEXING);
+        assertThat(jobs.completeIfDone(job.getId())).isFalse();
+        job.setType(IngestionJob.Type.NOTES);
+        job.setPhase(Phase.PARSING);
+        assertThat(jobs.completeIfDone(job.getId())).isFalse();
+        assertThat(job.getStatus()).isEqualTo(Status.RUNNING);
+    }
 }

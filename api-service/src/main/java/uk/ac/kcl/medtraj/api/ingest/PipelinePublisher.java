@@ -30,17 +30,22 @@ public class PipelinePublisher {
      * @return number of events that could not be published
      */
     public int publish(String jobId, String projectId, int scopeVersion, List<Queued> docs) {
+        return publishFailures(jobId, projectId, scopeVersion, docs).size();
+    }
+
+    /** As {@link #publish}, returning the ids of the documents that could not be queued. */
+    public List<String> publishFailures(String jobId, String projectId, int scopeVersion, List<Queued> docs) {
         List<CompletableFuture<SendResult<String, String>>> futures = new ArrayList<>();
         for (Queued d : docs) {
             String payload = toJson(new DocumentIngestedEvent(jobId, projectId, d.docId(), scopeVersion));
             futures.add(kafka.send(Topics.DOCUMENTS_INGESTED, d.patientId(), payload));
         }
-        int failed = 0;
-        for (CompletableFuture<SendResult<String, String>> f : futures) {
+        List<String> failed = new ArrayList<>();
+        for (int i = 0; i < futures.size(); i++) {
             try {
-                f.join();
+                futures.get(i).join();
             } catch (Exception e) {
-                failed++;
+                failed.add(docs.get(i).docId());
             }
         }
         return failed;
