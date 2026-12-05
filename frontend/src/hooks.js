@@ -32,6 +32,26 @@ export function useInterval(fn, ms, active) {
   }, [ms, active])
 }
 
+/**
+ * Calls the async fn every `ms` while `active` is true, waiting for each call to finish before scheduling the next,
+ * so a slow server is never sent overlapping requests (whose replies would supersede each other).
+ */
+export function usePolling(fn, ms, active) {
+  const saved = useRef(fn)
+  useEffect(() => { saved.current = fn }, [fn])
+  useEffect(() => {
+    if (!active) return
+    let stopped = false
+    let timer
+    const tick = async () => {
+      try { await saved.current() } catch { /* errors are shown by the caller's state */ }
+      if (!stopped) timer = setTimeout(tick, ms)
+    }
+    timer = setTimeout(tick, ms)
+    return () => { stopped = true; clearTimeout(timer) }
+  }, [ms, active])
+}
+
 /** Width of an element, kept up to date with ResizeObserver. */
 export function useWidth() {
   const ref = useRef(null)

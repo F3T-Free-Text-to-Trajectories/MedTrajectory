@@ -29,7 +29,7 @@ public class IngestionJob {
 
     public enum Type { NOTES, MEDICATIONS, REPROCESS }
 
-    public enum Status { QUEUED, RUNNING, COMPLETED, COMPLETED_WITH_ERRORS, FAILED }
+    public enum Status { QUEUED, RUNNING, PAUSED, COMPLETED, COMPLETED_WITH_ERRORS, FAILED, CANCELLED }
 
     public enum Phase { UPLOADED, PARSING, INDEXING, EXTRACTING, DONE }
 
@@ -59,6 +59,11 @@ public class IngestionJob {
     private int totalRecords;
 
     /** Records successfully processed (notes extracted / medication records indexed). */
+    /** Records handed to the pipeline so far (the total is only known once the whole file has been read). */
+    @Column(nullable = false)
+    @org.hibernate.annotations.ColumnDefault("0")
+    private int submitted;
+
     private int processed;
 
     /** Records that failed during processing. */
@@ -81,6 +86,7 @@ public class IngestionJob {
     private Instant completedAt;
 
     public boolean isFinished() {
-        return status == Status.COMPLETED || status == Status.COMPLETED_WITH_ERRORS || status == Status.FAILED;
+        return status == Status.COMPLETED || status == Status.COMPLETED_WITH_ERRORS || status == Status.FAILED
+                || status == Status.CANCELLED;
     }
 }

@@ -9,6 +9,7 @@ public record JobDto(String id,
                      IngestionJob.Phase phase,
                      String fileName,
                      int totalRecords,
+                     int submitted,
                      int processed,
                      int failed,
                      int rejectedRows,
@@ -20,7 +21,7 @@ public record JobDto(String id,
 
     public static JobDto of(IngestionJob j) {
         return new JobDto(j.getId(), j.getProjectId(), j.getType(), j.getStatus(), j.getPhase(), j.getFileName(),
-                j.getTotalRecords(), j.getProcessed(), j.getFailed(), j.getRejectedRows(), j.getUnmappedRecords(),
+                j.getTotalRecords(), j.getSubmitted(), j.getProcessed(), j.getFailed(), j.getRejectedRows(), j.getUnmappedRecords(),
                 j.getMessage(), j.getCreatedBy(), j.getCreatedAt(), j.getCompletedAt());
     }
 }

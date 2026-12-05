@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Write-side operations on the clinical data indices shared by both services. */
 @Component
@@ -70,12 +71,54 @@ public class DocumentStore {
         client.post("/" + indices.notes() + "/_update/" + docId + "?retry_on_conflict=3", body);
     }
 
-    /** Marks every note in a project as pending re-extraction. */
-    public void markAllPending(String projectId) {
+    /**
+     * Marks every note in a project as pending re-extraction by the given job. The notes take that job's id, so
+     * messages still queued from earlier jobs are recognised as stale and skipped.
+     */
+    public void markAllPending(String projectId, String jobId) {
         ObjectNode body = client.object();
         body.set("query", Queries.project(projectId).build());
-        body.putObject("script").put("lang", "painless").put("source", "ctx._source.extractionStatus = 'PENDING'");
+        ObjectNode script = body.putObject("script").put("lang", "painless")
+                .put("source", "ctx._source.extractionStatus = 'PENDING'; ctx._source.jobId = params.job");
+        script.putObject("params").put("job", jobId);
         client.post("/" + indices.notes() + "/_update_by_query?conflicts=proceed&refresh=true", body);
+    }
+
+    /** Changes the status of a job's notes from one status to another; returns how many were changed. */
+    public long setJobNoteStatus(String projectId, String jobId, String from, String to) {
+        ObjectNode body = client.object();
+        body.set("query", Queries.project(projectId).term("jobId", jobId).term("extractionStatus", from).build());
+        ObjectNode script = body.putObject("script").put("lang", "painless")
+                .put("source", "ctx._source.extractionStatus = params.to");
+        script.putObject("params").put("to", to);
+        JsonNode res = client.post("/" + indices.notes() + "/_update_by_query?conflicts=proceed&refresh=true", body);
+        return res.path("updated").asLong();
+    }
+
+    /**
+     * How many of a job's notes are in each extraction status. The extraction service marks notes without waiting
+     * for a refresh, so the index is refreshed first: otherwise the note behind the last progress event can still
+     * look pending and the job would never complete. Only called at the end of a job.
+     */
+    public Map<String, Long> jobNoteStatusCounts(String projectId, String jobId) {
+        client.post("/" + indices.notes() + "/_refresh", client.object());
+        ObjectNode body = client.object();
+        body.put("size", 0);
+        body.set("query", Queries.project(projectId).term("jobId", jobId).build());
+        body.putObject("aggs").putObject("status").putObject("terms").put("field", "extractionStatus").put("size", 10);
+        JsonNode res = client.post("/" + indices.notes() + "/_search", body);
+        Map<String, Long> out = new java.util.TreeMap<>();
+        for (JsonNode b : res.path("aggregations").path("status").path("buckets")) {
+            out.put(b.path("key").asText(), b.path("doc_count").asLong());
+        }
+        return out;
+    }
+
+    /** Calls the consumer with (docId, patientId) for each of a job's notes in the given status. */
+    public void scanJobNotes(String projectId, String jobId, String status, java.util.function.BiConsumer<String, String> each) {
+        client.scan(indices.notes(), Queries.project(projectId).term("jobId", jobId).term("extractionStatus", status).build(),
+                List.of("docId"), List.of("docId", "patientId"), 1000,
+                hit -> each.accept(hit.path("_source").path("docId").asText(), hit.path("_source").path("patientId").asText()));
     }
 
     /**

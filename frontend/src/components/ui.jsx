@@ -54,13 +54,13 @@ export function Swatch({ color, shape = 'square' }) {
 }
 
 /** Button that asks for confirmation inline before running a destructive or expensive action. */
-export function ConfirmButton({ onConfirm, children, confirmText = 'Confirm', className = 'btn' }) {
+export function ConfirmButton({ onConfirm, children, confirmText = 'Confirm', className = 'btn', keepText = 'Cancel' }) {
   const [asking, setAsking] = useState(false)
   if (!asking) return <button className={className} onClick={() => setAsking(true)}>{children}</button>
   return (
     <span className="confirm">
       <button className="btn btn-danger" onClick={() => { setAsking(false); onConfirm() }}>{confirmText}</button>
-      <button className="btn btn-ghost" onClick={() => setAsking(false)}>Cancel</button>
+      <button className="btn btn-ghost" onClick={() => setAsking(false)}>{keepText}</button>
     </span>
   )
 }

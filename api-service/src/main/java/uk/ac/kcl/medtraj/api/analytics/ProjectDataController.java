@@ -76,6 +76,30 @@ public class ProjectDataController {
         return jobs.list(projectId);
     }
 
+    @PostMapping("/jobs/{jobId}/pause")
+    public JobDto pauseJob(@PathVariable Long projectId, @PathVariable String jobId) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        JobDto j = ingest.pause(projectId, jobId, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "JOB_PAUSED", "job " + jobId);
+        return j;
+    }
+
+    @PostMapping("/jobs/{jobId}/resume")
+    public JobDto resumeJob(@PathVariable Long projectId, @PathVariable String jobId) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        JobDto j = ingest.resume(projectId, jobId, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "JOB_RESUMED", "job " + jobId);
+        return j;
+    }
+
+    @PostMapping("/jobs/{jobId}/cancel")
+    public JobDto cancelJob(@PathVariable Long projectId, @PathVariable String jobId) {
+        ProjectAccess a = access.require(projectId, ProjectRole.ANALYST);
+        JobDto j = ingest.cancel(projectId, jobId, a.user().getUsername());
+        audit.record(a.user().getUsername(), projectId, "JOB_CANCELLED", "job " + jobId);
+        return j;
+    }
+
     @GetMapping("/jobs/{jobId}")
     public JobDto job(@PathVariable Long projectId, @PathVariable String jobId) {
         access.require(projectId, ProjectRole.ANALYST);

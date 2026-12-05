@@ -8,6 +8,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import uk.ac.kcl.medtraj.api.config.ApiProperties;
 import uk.ac.kcl.medtraj.common.CommonConfiguration;
 
+@org.springframework.scheduling.annotation.EnableScheduling
 @SpringBootApplication
 @Import(CommonConfiguration.class)
 @EnableAsync

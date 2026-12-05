@@ -1,14 +1,24 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { api, download } from '../api'
-import { useApi, useInterval } from '../hooks'
+import { useApi, usePolling } from '../hooks'
 import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
 import { fmtDateTime } from '../format'
 import { can } from './ProjectShell'
 import DatabaseImport from '../components/DatabaseImport'
 import { ImportButton, ImportModeChoice } from '../components/ImportMode'
 
-const STATUS_TONE = { COMPLETED: 'green', COMPLETED_WITH_ERRORS: 'amber', FAILED: 'red', RUNNING: 'blue', QUEUED: 'neutral' }
+// One label per job: while it runs, what it is doing; otherwise how it ended.
+const RUNNING_LABEL = { UPLOADED: 'starting', PARSING: 'reading file', INDEXING: 'indexing', EXTRACTING: 'extracting' }
+function statusLabel(j) {
+  if (j.status === 'RUNNING') return RUNNING_LABEL[j.phase] || 'running'
+  return j.status === 'COMPLETED_WITH_ERRORS' ? 'completed with errors' : j.status.toLowerCase()
+}
+
+const STATUS_TONE = {
+  COMPLETED: 'green', COMPLETED_WITH_ERRORS: 'amber', FAILED: 'red', RUNNING: 'blue', QUEUED: 'neutral',
+  PAUSED: 'amber', CANCELLED: 'neutral',
+}
 
 export default function DataPage() {
   const { project } = useOutletContext()
@@ -16,7 +26,34 @@ export default function DataPage() {
   const jobs = useApi(`${base}/jobs`)
   const stats = useApi(`${base}/stats`)
   const running = jobs.data?.some(j => j.status === 'RUNNING' || j.status === 'QUEUED')
-  useInterval(() => { jobs.reload(true); stats.reload(true) }, 2000, running)
+  const analyst = can(project, 'ANALYST')
+  const [acting, setActing] = useState(null)
+  const [actionError, setActionError] = useState(null)
+  async function act(job, action) {
+    setActing(job.id); setActionError(null)
+    try {
+      await api(`${base}/jobs/${job.id}/${action}`, { method: 'POST' })
+      jobs.reload(true); stats.reload(true)
+    } catch (e) {
+      setActionError(e)
+    } finally {
+      setActing(null)
+    }
+  }
+  const pending = (stats.data?.pendingNotes || 0) > 0
+  // Jobs refresh every 2 s; the project counts (several OpenSearch queries) every 3rd time. Each refresh waits for
+  // the previous one, so a busy server during a big import slows the updates down instead of freezing them.
+  const tick = useRef(0)
+  usePolling(async () => {
+    tick.current += 1
+    await Promise.all([jobs.reload(true), tick.current % 3 === 0 ? stats.reload(true) : null])
+  }, 2000, running || pending)
+  // one last refresh when the work finishes, so the final counts are shown
+  const wasActive = useRef(false)
+  useEffect(() => {
+    if (wasActive.current && !running && !pending) { jobs.reload(true); stats.reload(true) }
+    wasActive.current = running || pending
+  }, [running, pending])
   const [error, setError] = useState(null)
 
   const reprocess = async () => {
@@ -42,6 +79,9 @@ export default function DataPage() {
           <span><b>{stats.data.mentions.toLocaleString('en-GB')}</b> extracted mentions</span>
           {stats.data.pendingNotes > 0 && <span><Badge tone="amber">{stats.data.pendingNotes} pending</Badge></span>}
           {stats.data.failedNotes > 0 && <span><Badge tone="red">{stats.data.failedNotes} failed</Badge></span>}
+          {stats.data.pausedNotes > 0 && <span><Badge tone="amber">{stats.data.pausedNotes} paused</Badge></span>}
+          {stats.data.cancelledNotes > 0 && <span title="Cancelled before extraction; re-run extraction to process them">
+            <Badge tone="neutral">{stats.data.cancelledNotes} not extracted (cancelled)</Badge></span>}
         </div>
       )}
       <div className="grid-2">
@@ -63,29 +103,46 @@ export default function DataPage() {
                 Re-run extraction
               </ConfirmButton>)}>
         {jobs.error && <ErrorBox error={jobs.error} />}
+        {actionError && <ErrorBox error={actionError} />}
         {!jobs.data ? <Spinner /> : jobs.data.length === 0 ? <p className="muted">No uploads yet.</p> : (
           <div className="table-scroll">
             <table className="table">
-              <thead><tr><th>Started</th><th>Type</th><th>File</th><th>Status</th><th>Progress</th><th>Details</th></tr></thead>
+              <thead><tr><th>Started</th><th>Type</th><th>File</th><th>Status</th><th>Progress</th><th>Details</th>{analyst && <th />}</tr></thead>
               <tbody>
                 {jobs.data.map(j => {
-                  const done = j.processed + j.failed
-                  const pctDone = j.totalRecords ? Math.min(100, Math.round((100 * done) / j.totalRecords)) : (j.status === 'COMPLETED' ? 100 : 0)
+                  const of = j.totalRecords || j.submitted || 0
+                  // a note delivered twice can be counted twice: never show more done than there is
+                  const done = of ? Math.min(of, j.processed + j.failed) : j.processed + j.failed
+                  // until the whole file has been read the total is not known: show what has been queued so far
+                  const reading = !j.totalRecords && j.status === 'RUNNING' && (j.phase === 'PARSING' || j.phase === 'UPLOADED')
+                  const pctDone = j.status === 'COMPLETED' ? 100 : of ? Math.min(100, Math.round((100 * done) / of)) : 0
                   return (
                     <tr key={j.id}>
                       <td className="nowrap">{fmtDateTime(j.createdAt)}<div className="muted small">{j.createdBy}</div></td>
                       <td>{j.type.toLowerCase()}</td>
                       <td className="small">{j.fileName || '–'}</td>
-                      <td><Badge tone={STATUS_TONE[j.status]}>{j.status.replaceAll('_', ' ').toLowerCase()}</Badge>
-                        <div className="muted small">{j.phase.toLowerCase()}</div></td>
+                      <td className="nowrap"><Badge tone={STATUS_TONE[j.status]}>{statusLabel(j)}</Badge></td>
                       <td style={{ minWidth: 160 }}>
                         <div className="progress" role="progressbar" aria-valuenow={pctDone} aria-valuemin="0" aria-valuemax="100">
                           <span style={{ width: `${pctDone}%` }} />
                         </div>
-                        <div className="muted small">{done.toLocaleString('en-GB')} / {j.totalRecords.toLocaleString('en-GB')}
-                          {j.failed > 0 && <> · {j.failed} failed</>}{j.rejectedRows > 0 && <> · {j.rejectedRows} rejected</>}</div>
+                        <div className="muted small">{done.toLocaleString('en-GB')} / {of.toLocaleString('en-GB')}
+                          {reading && <> queued so far · still reading</>}
+                          {j.failed > 0 && <> · {j.failed.toLocaleString('en-GB')} failed</>}
+                          {j.rejectedRows > 0 && <> · {j.rejectedRows.toLocaleString('en-GB')} rejected</>}</div>
                       </td>
                       <td className="small">{j.message}</td>
+                      {analyst && <td className="nowrap">
+                        {(j.status === 'RUNNING' || j.status === 'QUEUED') &&
+                          <button className="btn btn-ghost btn-sm" disabled={acting === j.id} onClick={() => act(j, 'pause')}
+                                  title="Stop reading and hold back the notes not yet extracted">Pause</button>}
+                        {j.status === 'PAUSED' &&
+                          <button className="btn btn-sm" disabled={acting === j.id} onClick={() => act(j, 'resume')}
+                                  title="Carry on reading and put the held-back notes back in the queue">Resume</button>}
+                        {(j.status === 'RUNNING' || j.status === 'QUEUED' || j.status === 'PAUSED') &&
+                          <ConfirmButton className="btn btn-ghost btn-sm" confirmText="Cancel job" keepText="Keep"
+                                         onConfirm={() => act(j, 'cancel')}>Cancel</ConfirmButton>}
+                      </td>}
                     </tr>
                   )
                 })}

@@ -96,6 +96,15 @@ public class ExtractionService {
             report(event, PipelineEvent.Status.FAILED, 0, "Note not found");
             return;
         }
+        // Only a note still waiting for this job is extracted. Anything else is a duplicate delivery (already done),
+        // a message from an earlier job (the note was re-imported or re-queued since), or a note whose job was
+        // paused or cancelled. Skipping these without an event keeps the job's progress counts right.
+        if (!NoteDocument.PENDING.equals(note.extractionStatus())
+                || (note.jobId() != null && event.jobId() != null && !note.jobId().equals(event.jobId()))) {
+            log.debug("Skipping {}: status {}, job {} (message for job {})", event.docId(), note.extractionStatus(),
+                    note.jobId(), event.jobId());
+            return;
+        }
         ScopeCache.ProjectScope scope = scopes.get(event.projectId(), event.scopeVersion());
         MedicationExtractor extractor = extractors.forChoice(scope.extraction());
         List<MedicationMention> mentions = extractor.extract(note.toClinicalNote(), scope.matcher());

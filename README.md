@@ -127,6 +127,20 @@ JDBC driver added to `api-service/pom.xml`.
 3. **Track.** The API consumes the pipeline events and updates the job's progress, which the UI polls.
    Scale out with `EXTRACTION_REPLICAS`. Owners can **re-run extraction** after changing the scope.
 
+Each note carries the id of the job that last queued it, and the extraction service only works on a note that is
+still `PENDING` and belongs to the message's job. Duplicate deliveries, and messages left over from an earlier
+import of the same notes, are therefore skipped. A job completes only when its counters cover every record and
+none of its notes is still waiting; a sweep every 30 s re-checks jobs at that point.
+
+**Pause, resume and cancel** (analysts, from the job table):
+- **Pause** stops reading the file after the current batch and marks the job's waiting notes `PAUSED`. The
+  extraction service skips them as it reaches them. **Resume** carries on reading and puts the paused notes back in
+  the queue.
+- **Cancel** stops reading and marks the job's notes not yet extracted as `CANCELLED`. They show as not extracted
+  until you re-run extraction. Notes already extracted keep their results. A cancelled `REPLACE` import keeps the
+  existing notes, because the old notes are only removed at the end of a complete import.
+- A paused job still blocks new imports into the project; cancel it first.
+
 ### Medication ontology and project scope
 The bundled ontology covers 54 UK psychotropics and related medicines across six classes:
 antipsychotics, antidepressants, mood stabilisers, anxiolytics/hypnotics, anticholinergics and others.
@@ -336,7 +350,7 @@ All endpoints are under `/api` and require a bearer token except `POST /api/auth
 | `GET /projects`, `GET /projects/{id}` | member |
 | `POST /projects`, `DELETE /projects/{id}` | admin |
 | `GET/PUT /projects/{id}/scope`, `PUT /projects/{id}/settings`, `PUT/DELETE /projects/{id}/members` | owner |
-| `POST /projects/{id}/uploads/notes?mode=REPLACE\|APPEND`, `POST /projects/{id}/uploads/medications?mode=…`, `GET /projects/{id}/jobs` | analyst |
+| `POST /projects/{id}/uploads/notes?mode=REPLACE\|APPEND`, `POST /projects/{id}/uploads/medications?mode=…`, `GET /projects/{id}/jobs`, `POST /projects/{id}/jobs/{jobId}/pause\|resume\|cancel` | analyst |
 | `POST /projects/{id}/reprocess` | owner |
 | `GET /projects/{id}/analytics/cohort`, `GET /projects/{id}/analytics/cohort-timelines`, `GET /projects/{id}/stats` | viewer |
 | `GET /projects/{id}/analytics/patient-timelines?filter=&sort=&page=&size=` | analyst (audited) |

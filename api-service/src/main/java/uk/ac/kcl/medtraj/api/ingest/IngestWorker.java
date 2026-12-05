@@ -125,11 +125,21 @@ public class IngestWorker {
                 v.reject(rows.rowNumber(), e.getMessage());
             }
             if (batch.size() >= props.getIngest().getBatchSize()) {
+                if (stopRequested(jobId)) {
+                    cancelledNotes(jobId, projectId, submitted, mode);
+                    return;
+                }
                 submitted += submitNotes(jobId, projectKey, scopeVersion, batch);
+                holdIfPaused(jobId, projectId, IngestionJob.Type.NOTES);
                 batch.clear();
             }
         }
+        if (stopRequested(jobId)) {
+            cancelledNotes(jobId, projectId, submitted, mode);
+            return;
+        }
         submitted += submitNotes(jobId, projectKey, scopeVersion, batch);
+        holdIfPaused(jobId, projectId, IngestionJob.Type.NOTES);
         String replaced = "";
         if (mode == ImportMode.REPLACE) {
             replaced = submitted == 0 ? " No valid rows, so the existing notes were kept."
@@ -152,6 +162,7 @@ public class IngestWorker {
         int indexFailures = failedIds.size();
         // Failures count towards the job total so that it can still complete.
         jobs.addFailed(jobId, indexFailures + publishFailures);
+        jobs.addSubmitted(jobId, batch.size());
         return batch.size();
     }
 
@@ -212,9 +223,19 @@ public class IngestWorker {
                 v.reject(rows.rowNumber(), e.getMessage());
             }
             if (batch.size() >= props.getIngest().getBatchSize()) {
+                if (stopRequested(jobId)) {
+                    jobs.note(jobId, accepted + " record(s) were imported before the cancel; the rest was not read"
+                            + (mode == ImportMode.REPLACE ? " and the existing records were kept." : "."));
+                    return;
+                }
                 accepted += indexMedications(jobId, batch);
                 batch.clear();
             }
+        }
+        if (stopRequested(jobId)) {
+            jobs.note(jobId, accepted + " record(s) were imported before the cancel; the rest was not read"
+                    + (mode == ImportMode.REPLACE ? " and the existing records were kept." : "."));
+            return;
         }
         accepted += indexMedications(jobId, batch);
         String msg = accepted + " record(s) from " + rows.describe() + " indexed"
@@ -232,7 +253,63 @@ public class IngestWorker {
         int failed = store.indexMedications(batch).size();
         jobs.addProcessed(jobId, batch.size() - failed);
         jobs.addFailed(jobId, failed);
+        jobs.addSubmitted(jobId, batch.size());
         return batch.size();
+    }
+
+    // ------------------------------------------------------------------ pause, resume, cancel
+
+    private static final class JobCancelled extends RuntimeException {
+        JobCancelled() {
+            super(null, null, false, false);
+        }
+    }
+
+    /** Waits while the job is paused (reading stops after the current batch); true if it has been cancelled. */
+    private boolean stopRequested(String jobId) throws InterruptedException {
+        while (true) {
+            IngestionJob.Status s = jobs.status(jobId);
+            if (s == IngestionJob.Status.CANCELLED) return true;
+            if (s != IngestionJob.Status.PAUSED) return false;
+            Thread.sleep(2000);
+        }
+    }
+
+    /** Notes queued just as the job was paused or cancelled get the same treatment as the rest. */
+    private void holdIfPaused(String jobId, Long projectId, IngestionJob.Type type) {
+        IngestionJob.Status s = jobs.status(jobId);
+        if (s == IngestionJob.Status.PAUSED) jobs.holdNotes(type, projectId, jobId);
+        else if (s == IngestionJob.Status.CANCELLED) jobs.cancelNotes(type, projectId, jobId);
+    }
+
+    private void cancelledNotes(String jobId, Long projectId, int submitted, ImportMode mode) {
+        long n = jobs.cancelNotes(IngestionJob.Type.NOTES, projectId, jobId);
+        jobs.note(jobId, submitted + " note(s) were queued before the cancel, " + n + " of them not extracted; the rest of the"
+                + " source was not read" + (mode == ImportMode.REPLACE ? " and the existing notes were kept." : "."));
+    }
+
+    /** After a resume: puts the job's paused notes back in the queue. */
+    @Async
+    public void requeuePaused(String jobId, Long projectId, int scopeVersion) {
+        String projectKey = String.valueOf(projectId);
+        try {
+            store.setJobNoteStatus(projectKey, jobId, NoteDocument.PAUSED, NoteDocument.PENDING);
+            List<Queued> batch = new ArrayList<>();
+            int[] failed = {0};
+            store.scanJobNotes(projectKey, jobId, NoteDocument.PENDING, (docId, patientId) -> {
+                batch.add(new Queued(docId, patientId));
+                if (batch.size() >= 1000) {
+                    failed[0] += publisher.publish(jobId, projectKey, scopeVersion, batch);
+                    batch.clear();
+                }
+            });
+            failed[0] += publisher.publish(jobId, projectKey, scopeVersion, batch);
+            jobs.addFailed(jobId, failed[0]);
+            jobs.completeIfDone(jobId);
+        } catch (Exception e) {
+            log.error("Resuming job {} failed", jobId, e);
+            jobs.note(jobId, "Resuming failed: " + e.getMessage());
+        }
     }
 
     /** Re-queues every note in the project, e.g. after the medication scope changed. */
@@ -241,7 +318,7 @@ public class IngestWorker {
         String projectKey = String.valueOf(projectId);
         try {
             jobs.startPhase(jobId, Phase.INDEXING);
-            store.markAllPending(projectKey);
+            store.markAllPending(projectKey, jobId);
             List<Queued> batch = new ArrayList<>();
             int[] total = {0};
             client.scan(indices.notes(), Queries.project(projectKey).build(), List.of("docId"),
@@ -251,13 +328,22 @@ public class IngestWorker {
                         batch.add(new Queued(h.docId, h.patientId));
                         total[0]++;
                         if (batch.size() >= 1000) {
+                            // a paused re-run keeps queueing (its notes are held as paused); a cancel stops it
+                            if (jobs.status(jobId) == IngestionJob.Status.CANCELLED) throw new JobCancelled();
                             jobs.addFailed(jobId, publisher.publish(jobId, projectKey, scopeVersion, batch));
+                            jobs.addSubmitted(jobId, batch.size());
+                            holdIfPaused(jobId, projectId, IngestionJob.Type.REPROCESS);
                             batch.clear();
                         }
                     });
             jobs.addFailed(jobId, publisher.publish(jobId, projectKey, scopeVersion, batch));
+            jobs.addSubmitted(jobId, batch.size());
+            holdIfPaused(jobId, projectId, IngestionJob.Type.REPROCESS);
             jobs.finishSubmission(jobId, total[0], 0, 0, total[0] + " note(s) re-queued for extraction.", Phase.EXTRACTING);
             jobs.completeIfDone(jobId);
+        } catch (JobCancelled c) {
+            long n = jobs.cancelNotes(IngestionJob.Type.REPROCESS, projectId, jobId);
+            jobs.note(jobId, n + " note(s) not re-extracted.");
         } catch (Exception e) {
             log.error("Reprocessing {} failed", jobId, e);
             jobs.fail(jobId, "Reprocessing failed: " + e.getMessage());

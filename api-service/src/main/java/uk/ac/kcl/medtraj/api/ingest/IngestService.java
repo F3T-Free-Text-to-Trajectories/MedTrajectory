@@ -81,13 +81,14 @@ public class IngestService {
         List<IngestionJob.Type> conflicting = type == IngestionJob.Type.NOTES
                 ? List.of(IngestionJob.Type.NOTES, IngestionJob.Type.REPROCESS) : List.of(type);
         List<IngestionJob> running = jobRepository.findByProjectIdAndTypeInAndStatusInAndCreatedAtAfter(projectId,
-                conflicting, List.of(IngestionJob.Status.QUEUED, IngestionJob.Status.RUNNING),
+                conflicting, List.of(IngestionJob.Status.QUEUED, IngestionJob.Status.RUNNING, IngestionJob.Status.PAUSED),
                 Instant.now().minus(STALE_AFTER));
         if (!running.isEmpty()) {
             IngestionJob j = running.get(0);
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Another " + j.getType().name().toLowerCase()
                     + " job (" + (j.getFileName() == null ? j.getId() : j.getFileName())
-                    + ") is still running in this project. Wait for it to finish, then import again.");
+                    + ") is still " + (j.getStatus() == IngestionJob.Status.PAUSED ? "paused" : "running")
+                    + " in this project. Wait for it to finish, or cancel it, then import again.");
         }
     }
 
@@ -107,6 +108,29 @@ public class IngestService {
         IngestionJob job = jobs.create(projectId, IngestionJob.Type.MEDICATIONS, label, user);
         worker.importMedications(job.getId(), dataSourceId, query, projectId, mode);
         return JobDto.of(job);
+    }
+
+    /** Pauses a job: reading stops after the current batch and its waiting notes are held back. */
+    public JobDto pause(Long projectId, String jobId, String user) {
+        JobDto j = jobs.pause(projectId, jobId, user);
+        long held = jobs.holdNotes(j.type(), projectId, jobId);
+        if (held > 0) jobs.note(jobId, held + " note(s) held back.");
+        return jobs.get(projectId, jobId);
+    }
+
+    /** Resumes a paused job: reading carries on and its held-back notes go back in the queue. */
+    public JobDto resume(Long projectId, String jobId, String user) {
+        JobDto j = jobs.resume(projectId, jobId, user);
+        if (j.type() != IngestionJob.Type.MEDICATIONS) worker.requeuePaused(jobId, projectId, projects.scopeVersion(projectId));
+        return j;
+    }
+
+    /** Cancels a job: reading stops and its notes not yet extracted are marked cancelled. */
+    public JobDto cancel(Long projectId, String jobId, String user) {
+        JobDto j = jobs.cancel(projectId, jobId, user);
+        long n = jobs.cancelNotes(j.type(), projectId, jobId);
+        if (n > 0) jobs.note(jobId, n + " note(s) not extracted; re-run extraction to process them.");
+        return jobs.get(projectId, jobId);
     }
 
     public JobDto reprocess(Long projectId, String user) {

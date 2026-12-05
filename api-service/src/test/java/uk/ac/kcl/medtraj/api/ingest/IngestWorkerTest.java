@@ -111,4 +111,25 @@ class IngestWorkerTest {
         verify(store).deleteMedicationsNotFromJob("7", "job");
         verify(store, never()).deleteNotesNotFromJob(anyString(), anyString());
     }
+
+    @Test
+    void cancellingStopsReadingKeepsExistingNotesAndCancelsTheQueuedOnes() throws Exception {
+        ApiProperties props = new ApiProperties();
+        props.getIngest().setBatchSize(1);
+        IngestWorker small = new IngestWorker(jobs, store, publisher, ontology, mock(OpenSearchClient.class), mock(Indices.class),
+                props, mock(DataSourceService.class), projects);
+        // the cancel arrives while the first batch is being queued
+        when(jobs.status("job")).thenReturn(IngestionJob.Status.RUNNING, IngestionJob.Status.CANCELLED);
+        small.processNotes("job", csv("""
+                note_id,patient_id,date,text
+                A1,P1,2021-03-04,One
+                A2,P1,2021-03-05,Two
+                A3,P1,2021-03-06,Three
+                """), 7L, 1, ImportMode.REPLACE);
+
+        verify(store, org.mockito.Mockito.times(1)).indexNotes(anyList());
+        verify(jobs, org.mockito.Mockito.atLeastOnce()).cancelNotes(IngestionJob.Type.NOTES, 7L, "job");
+        verify(store, never()).deleteNotesNotFromJob(anyString(), anyString());
+        verify(jobs, never()).finishSubmission(anyString(), anyInt(), anyInt(), anyInt(), anyString(), any());
+    }
 }

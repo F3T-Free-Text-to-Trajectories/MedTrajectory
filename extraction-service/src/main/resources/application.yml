@@ -13,11 +13,11 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
       auto-offset-reset: earliest
-      # Small batches: a worker may wait (with back-off) for the API or OpenSearch to become reachable
-      max-poll-records: 10
+      # One note per poll: with a slow model a note can take minutes, and Kafka re-delivers (and the note is
+      # extracted twice) whenever a poll's notes take longer than max.poll.interval.ms
+      max-poll-records: 1
       properties:
-        # LLM calls and start-up retries can be slow; allow plenty of time between polls
-        max.poll.interval.ms: 1800000
+        max.poll.interval.ms: 3600000
     producer:
       acks: all
 

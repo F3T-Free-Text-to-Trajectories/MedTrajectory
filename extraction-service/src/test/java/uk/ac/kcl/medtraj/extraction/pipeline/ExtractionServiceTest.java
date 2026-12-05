@@ -95,4 +95,17 @@ class ExtractionServiceTest {
         assertThat(ExtractionService.isTransient(new IllegalArgumentException("bad note"))).isFalse();
         verifyNoInteractions(kafka);
     }
+
+    @Test
+    void skipsPausedCancelledAndAlreadyExtractedNotesAndMessagesFromEarlierJobs() {
+        for (String[] c : new String[][]{{NoteDocument.PAUSED, "job"}, {NoteDocument.CANCELLED, "job"},
+                {NoteDocument.DONE, "job"}, {NoteDocument.PENDING, "a-later-job"}}) {
+            when(store.getNote("doc")).thenReturn(new NoteDocument("1", "doc", "doc", "p1", LocalDate.of(2021, 1, 1), "Note",
+                    "Started olanzapine 10mg nocte.", c[1], c[0], null, null, null, null, null));
+            service.process(EVENT);
+        }
+        verify(store, never()).replaceMentions(any(), any());
+        verify(store, never()).markNote(anyString(), anyString(), any(), any(), any());
+        verify(kafka, never()).send(anyString(), anyString(), anyString());
+    }
 }

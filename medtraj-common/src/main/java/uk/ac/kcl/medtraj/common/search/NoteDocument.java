@@ -26,6 +26,10 @@ public record NoteDocument(String projectId,
     public static final String PENDING = "PENDING";
     public static final String DONE = "DONE";
     public static final String FAILED = "FAILED";
+    /** Not extracted because its job was paused; resuming the job puts it back in the queue. */
+    public static final String PAUSED = "PAUSED";
+    /** Not extracted because its job was cancelled; re-run extraction to process it. */
+    public static final String CANCELLED = "CANCELLED";
 
     /** Storage key for a source identifier within a project. */
     public static String key(String projectId, String sourceId) {

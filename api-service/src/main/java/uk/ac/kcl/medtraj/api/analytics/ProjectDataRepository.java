@@ -32,7 +32,7 @@ public class ProjectDataRepository {
     private final Indices indices;
 
     public record ProjectStats(long notes, long patients, long medicationRecords, long unmappedMedicationRecords,
-                               long mentions, long pendingNotes, long failedNotes) {
+                               long mentions, long pendingNotes, long failedNotes, long pausedNotes, long cancelledNotes) {
     }
 
     public record PatientSummary(String patientId, long notes, long medicationRecords, LocalDate firstDate,
@@ -52,14 +52,23 @@ public class ProjectDataRepository {
     // ------------------------------------------------------------------ stats
 
     public ProjectStats stats(String projectKey) {
-        long notes = client.count(indices.notes(), Queries.project(projectKey).build());
+        // notes and their extraction statuses in one request
+        ObjectNode byStatus = client.object();
+        byStatus.put("size", 0);
+        byStatus.put("track_total_hits", true);
+        byStatus.set("query", Queries.project(projectKey).build());
+        byStatus.putObject("aggs").putObject("status").putObject("terms").put("field", "extractionStatus").put("size", 10);
+        JsonNode sr = client.post("/" + indices.notes() + "/_search", byStatus);
+        long notes = sr.path("hits").path("total").path("value").asLong();
+        Map<String, Long> status = new TreeMap<>();
+        for (JsonNode b : sr.path("aggregations").path("status").path("buckets")) {
+            status.put(b.path("key").asText(), b.path("doc_count").asLong());
+        }
         long meds = client.count(indices.medications(), Queries.project(projectKey).build());
         ObjectNode unmappedQuery = Queries.project(projectKey).build();
         ((ObjectNode) unmappedQuery.get("bool")).putArray("must_not").addObject().putObject("exists").put("field", "conceptId");
         long unmapped = client.count(indices.medications(), unmappedQuery);
         long mentions = client.count(indices.mentions(), Queries.project(projectKey).build());
-        long pending = client.count(indices.notes(), Queries.project(projectKey).term("extractionStatus", "PENDING").build());
-        long failed = client.count(indices.notes(), Queries.project(projectKey).term("extractionStatus", "FAILED").build());
 
         ObjectNode body = client.object();
         body.put("size", 0);
@@ -68,7 +77,8 @@ public class ProjectDataRepository {
                 .put("field", "patientId").put("precision_threshold", 40000);
         JsonNode res = client.post("/" + indices.notes() + "," + indices.medications() + "/_search", body);
         long patients = res.path("aggregations").path("patients").path("value").asLong();
-        return new ProjectStats(notes, patients, meds, unmapped, mentions, pending, failed);
+        return new ProjectStats(notes, patients, meds, unmapped, mentions, status.getOrDefault("PENDING", 0L),
+                status.getOrDefault("FAILED", 0L), status.getOrDefault("PAUSED", 0L), status.getOrDefault("CANCELLED", 0L));
     }
 
     // ------------------------------------------------------------------ patients
