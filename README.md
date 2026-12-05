@@ -153,8 +153,8 @@ Every result keeps character offsets and the evidence sentence, so it can be che
 | `RULES` (default) | Transparent, deterministic extractor. The lexicons are in `ClinicalLexicons.java` so clinicians and lived-experience advisors can review exactly what is matched. Handles coordinated lists, switch "from/to" phrasing, causal "due to …" links, NegEx-style negation and outcomes reported in the following sentence. |
 | `LLM` | Open-weight model via any OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp). The model returns strict JSON, and every item is grounded back in the text: the drug is normalised to the project scope and the evidence and offsets are located in the note. Items that cannot be grounded are dropped. Falls back to rules on error. |
 | `HYBRID` | Rules for spans and doses; the LLM's reading of context (certainty, action, response, side effects) where they agree on a mention. |
-| `MEDSPACY` | [medSpaCy](https://github.com/medspacy/medspacy) decides which mentions count and their certainty (ConText: negated, hypothetical, historical, family; Sectionizer: past-medication and family-history sections). The rules add dose, action, response, adherence and side effects for the same mention. Mentions about a family member are dropped. No GPU or model needed. |
-| `HYBRID` + `EXTRACTION_HYBRID_BASE=MEDSPACY` | All three: medSpaCy and the rules as the base (as in `MEDSPACY`), with the LLM's reading laid over it as in `HYBRID`. A non-current certainty from the LLM wins; otherwise medSpaCy's stands. If the LLM fails the note keeps the medSpaCy result (`(llm-fallback)`); if medSpaCy fails it keeps rules plus LLM (`(medspacy-fallback)`). |
+| `MEDSPACY` | [medSpaCy](https://github.com/medspacy/medspacy) finds the medication mentions and their certainty, and the side effects and treatment-response phrases with theirs (ConText: negated, historical, hypothetical or conditional, uncertain, someone else's; Sectionizer: past-medication and family-history sections; PyRuSH sentences). Each side effect or response is linked to the medication it is about, in its sentence or the one before. The rules add dose, frequency, route, action and adherence. No GPU or model needed. |
+| `HYBRID` + `EXTRACTION_HYBRID_BASE=MEDSPACY` | Hybrid with medSpaCy as the base instead of the rules: medSpaCy's reading (as in `MEDSPACY`) with the LLM's laid over it as in `HYBRID`. A non-current certainty from the LLM wins; otherwise medSpaCy's stands. If the LLM fails the note keeps the medSpaCy result (`(llm-fallback)`); if medSpaCy fails it falls back to the rules (`(medspacy-fallback)`). |
 
 To use the LLM modes with the bundled Ollama:
 
@@ -194,6 +194,18 @@ If the model's chat template rejects system messages (some Gemma templates do), 
 
 `medspacy-service/` is a small Python service. It turns the project's medication scope (names, brands, synonyms) into medSpaCy target rules, then runs ConText and the Sectionizer over each note. The scope is sent once per project and cached.
 
+What medSpaCy decides:
+* **Medications:** which mentions count, and whether each is current, historical, hypothetical, negated or someone else's.
+* **Side effects:** "denies weight gain" is a documented absence; "?akathisia" and "wondered whether it caused…" are left out as uncertain; "mother had sedation" is left out.
+* **Treatment response:** "has not improved" means no response; "if no response…" is conditional and left out.
+
+Side effects and response phrases come from the same lists the rules use (`ClinicalLexicons.java`), sent to the service with each project's scope, so every mode uses the same terms. Each one is linked to a medication:
+* by direction: "sedation **on** olanzapine", "response **to** lithium" point forward; otherwise the medication before it in the same clause;
+* after "due to" / "because of", to the medication being stopped or switched from ("switched from quetiapine to aripiprazole due to lack of response");
+* if its sentence names no medication, to the single medication of the sentence before ("Started olanzapine. Has since gained weight.").
+
+The same applies to Hybrid with a medSpaCy base, where MedGemma's side effects and response are added on top.
+
 * **Compose:** set `EXTRACTION_MODE=MEDSPACY` in `.env`, then `docker compose --profile medspacy up -d --build medspacy-service extraction-service`.
 * **Swarm:** in `deploy/stack.env` set `EXTRACTION_MODE=MEDSPACY` (or `EXTRACTION_MODE=HYBRID` with `EXTRACTION_HYBRID_BASE=MEDSPACY` to add the LLM) and `MEDSPACY_REPLICAS=1`, then `./deploy/swarm-deploy.sh`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
 * **Check it is being used.** Each note's page shows `medspacy+rules`. A label ending in `(medspacy-fallback)` means the service could not be reached and rules were used for that note.
@@ -202,8 +214,8 @@ If the model's chat template rejects system messages (some Gemma templates do), 
 #### Project-level extraction settings
 
 Each project can choose its own extraction type under *Settings & members → Extraction* (project owners):
-- **Extraction type:** Rules, LLM only, Hybrid or medSpaCy + rules.
-- **Hybrid base:** for Hybrid, what the model's reading is combined with: the rules alone, or medSpaCy + rules.
+- **Extraction type:** Rules, LLM only, Hybrid or medSpaCy.
+- **Hybrid base:** for Hybrid, what the model's reading is combined with: Rules or medSpaCy.
 
 Anything left blank uses the deployment defaults (`EXTRACTION_MODE`, `EXTRACTION_HYBRID_BASE`). The model and its server (`LLM_*`) are set once for the deployment, and every project with an LLM or hybrid type uses it.
 

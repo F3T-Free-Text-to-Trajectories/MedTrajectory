@@ -14,7 +14,11 @@ import java.util.regex.Pattern;
  */
 public final class Lexicon<T> {
 
-    private record Cue<T>(T value, Pattern pattern, int priority) {
+    private record Cue<T>(T value, String regex, Pattern pattern, int priority) {
+    }
+
+    /** One value and one of its patterns, as written (without the word-boundary wrapper). */
+    public record Entry<T>(T value, String regex) {
     }
 
     private final List<Cue<T>> cues = new ArrayList<>();
@@ -23,7 +27,7 @@ public final class Lexicon<T> {
         for (String regex : regexes) {
             Pattern p = Pattern.compile("(?<![\\p{L}\\p{N}])(?:" + regex + ")(?![\\p{L}\\p{N}])",
                     Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-            cues.add(new Cue<>(value, p, cues.size()));
+            cues.add(new Cue<>(value, regex, p, cues.size()));
         }
         return this;
     }
@@ -57,6 +61,11 @@ public final class Lexicon<T> {
         }
         accepted.sort(Comparator.comparingInt(Hit::start));
         return accepted;
+    }
+
+    /** The cues in declaration order, e.g. to share the vocabulary with another matcher. */
+    public List<Entry<T>> entries() {
+        return cues.stream().map(c -> new Entry<>(c.value(), c.regex())).toList();
     }
 
     public boolean matchesAny(String text) {

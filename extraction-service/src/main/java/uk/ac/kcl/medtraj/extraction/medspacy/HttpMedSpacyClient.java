@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import uk.ac.kcl.medtraj.core.model.OntologyConcept;
+import uk.ac.kcl.medtraj.core.nlp.ClinicalLexicons;
 import uk.ac.kcl.medtraj.extraction.ExtractionProperties;
 
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -43,9 +45,22 @@ public class HttpMedSpacyClient implements MedSpacyClient {
         this.http = builder.clone().baseUrl(props.getMedspacy().getBaseUrl()).requestFactory(factory).build();
     }
 
+    /** MedTrajectory's side-effect and response vocabulary, sent with each scope so medSpaCy matches the same terms. */
+    private static final Map<String, List<Map<String, String>>> VOCAB = Map.of(
+            "side_effects", ClinicalLexicons.SIDE_EFFECTS.entries().stream()
+                    .map(e -> Map.of("value", e.value(), "regex", e.regex())).toList(),
+            "responses", ClinicalLexicons.RESPONSES.entries().stream()
+                    .map(e -> Map.of("value", e.value().name(), "regex", e.regex())).toList());
+    private static final String VOCAB_HASH = sha256(VOCAB.get("side_effects").toString() + VOCAB.get("responses")).substring(0, 12);
+
     @Override
     public List<MedSpacyHit> extract(String text, Collection<OntologyConcept> scope) {
-        String key = scopeKey(scope);
+        return analyse(text, scope).hits();
+    }
+
+    @Override
+    public MedSpacyResult analyse(String text, Collection<OntologyConcept> scope) {
+        String key = scopeKey(scope) + ":" + VOCAB_HASH;
         boolean withScope = !sentScopes.contains(key);
         String response;
         try {
@@ -55,7 +70,7 @@ public class HttpMedSpacyClient implements MedSpacyClient {
             response = post(text, scope, key, true);
         }
         sentScopes.add(key);
-        return parse(response, text);
+        return parseResult(response, text);
     }
 
     private String post(String text, Collection<OntologyConcept> scope, String key, boolean withScope) {
@@ -69,14 +84,35 @@ public class HttpMedSpacyClient implements MedSpacyClient {
                 ArrayNode syn = n.putArray("synonyms");
                 c.synonyms().forEach(syn::add);
             }
+            body.set("vocab", mapper.valueToTree(VOCAB));
         }
         return http.post().uri("/extract").contentType(MediaType.APPLICATION_JSON).body(body.toString())
                 .retrieve().body(String.class);
     }
 
-    private List<MedSpacyHit> parse(String response, String text) {
+    private MedSpacyResult parseResult(String response, String text) {
         try {
             JsonNode root = mapper.readTree(response);
+            List<MedSpacyFinding> findings = null;
+            if (root.has("findings") && root.get("findings").isArray()) {
+                findings = new ArrayList<>();
+                for (JsonNode f : root.get("findings")) {
+                    findings.add(new MedSpacyFinding(f.path("kind").asText(), f.path("value").asText(),
+                            utf16(text, f.path("start").asInt()), utf16(text, f.path("end").asInt()), f.path("text").asText(),
+                            utf16(text, f.path("sentence_start").asInt()), utf16(text, f.path("sentence_end").asInt()),
+                            f.path("section").isNull() ? null : f.path("section").asText(null),
+                            f.path("negated").asBoolean(), f.path("hypothetical").asBoolean(), f.path("historical").asBoolean(),
+                            f.path("family").asBoolean(), f.path("uncertain").asBoolean()));
+                }
+            }
+            return new MedSpacyResult(parseHits(root, text), findings);
+        } catch (Exception e) {
+            throw new IllegalStateException("Unexpected medspacy-service response", e);
+        }
+    }
+
+    private List<MedSpacyHit> parseHits(JsonNode root, String text) {
+        try {
             List<MedSpacyHit> out = new ArrayList<>();
             for (JsonNode m : root.path("mentions")) {
                 out.add(new MedSpacyHit(m.path("concept_id").asText(),
@@ -101,6 +137,14 @@ public class HttpMedSpacyClient implements MedSpacyClient {
     }
 
     /** Same hash as {@code scope_key()} in medspacy-service/app.py. */
+    private static String sha256(String s) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     static String scopeKey(Collection<OntologyConcept> scope) {
         try {
             MessageDigest h = MessageDigest.getInstance("SHA-256");

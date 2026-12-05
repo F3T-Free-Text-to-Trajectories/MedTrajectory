@@ -68,15 +68,15 @@ function AnalyticSettings({ project, editable, onSaved }) {
 const MODE_LABELS = {
   RULES: 'Rules',
   LLM: 'LLM only',
-  HYBRID: 'Hybrid (rules + LLM)',
-  MEDSPACY: 'medSpaCy + rules'
+  HYBRID: 'Hybrid',
+  MEDSPACY: 'medSpaCy'
 }
-const BASE_LABELS = { RULES: 'Rules', MEDSPACY: 'medSpaCy + rules' }
+const BASE_LABELS = { RULES: 'Rules', MEDSPACY: 'medSpaCy' }
 const MODE_HELP = {
-  RULES: 'Transparent rules only. No model needed.',
+  RULES: 'Transparent rule-based extraction. No model needed.',
   LLM: 'The model reads every note on its own; rules are used only if a call fails.',
-  HYBRID: 'Rules (or medSpaCy) find the mentions and doses; the model adds its reading of context, response and side effects.',
-  MEDSPACY: 'medSpaCy decides which mentions count and their certainty; rules add doses and details. Needs the medSpaCy service.'
+  HYBRID: 'Rules or medSpaCy (the hybrid base) find the mentions; the model adds its reading of context, response and side effects.',
+  MEDSPACY: 'medSpaCy (ConText and sections) finds the mentions and their certainty. No model needed; needs the medSpaCy service.'
 }
 
 function ExtractionSettings({ project, editable, onSaved }) {
@@ -116,7 +116,7 @@ function ExtractionSettings({ project, editable, onSaved }) {
                 <option value="">Deployment default ({BASE_LABELS[o.defaultHybridBase] || o.defaultHybridBase})</option>
                 {o.hybridBases.map(b => <option key={b} value={b}>{BASE_LABELS[b] || b}</option>)}
               </select>
-              <span className="muted small">What the model's reading is combined with. medSpaCy needs the medSpaCy service running.</span>
+              <span className="muted small">What the model's reading is combined with: Rules or medSpaCy. medSpaCy needs the medSpaCy service running.</span>
             </label>
           )}
           {usesModel && (

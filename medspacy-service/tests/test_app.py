@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 
@@ -129,3 +130,34 @@ def test_past_time_frames_make_the_clause_historical():
     assert hist_flags("Started olanzapine 2 weeks ago, tolerating it well.") == [("olanzapine", set())]
     assert hist_flags("She is currently on sertraline 100mg, which was started last year.") == [("sertraline", set())]
     assert hist_flags("Last year she stopped her clozapine but she is now on olanzapine.") == [("clozapine", {"historical"}), ("olanzapine", set())]
+
+
+VOCAB = json.load(open(os.path.join(os.path.dirname(__file__), "vocab.json")))
+FX = [{"id": x.lower(), "name": x, "synonyms": []} for x in ["Olanzapine", "Clozapine", "Risperidone", "Aripiprazole", "Haloperidol", "Lithium"]]
+
+
+def fx(text):
+    r = client.post("/extract", json={"scope_key": "findings", "text": text, "concepts": FX, "vocab": VOCAB}).json()
+    drugs = [(m["text"], {k for k in ("negated", "hypothetical", "historical", "family") if m[k]}) for m in r["mentions"]]
+    finds = [(f["kind"], f["value"], {k for k in ("negated", "hypothetical", "historical", "family", "uncertain") if f[k]})
+             for f in r["findings"]]
+    return drugs, finds
+
+
+def test_side_effects_and_response_with_context():
+    assert fx("She denies weight gain on olanzapine.") == ([("olanzapine", set())], [("side_effect", "Weight gain", {"negated"})])
+    assert fx("Has not improved on risperidone.") == ([("risperidone", set())], [("response", "NONE", set())])
+    assert fx("If no response consider clozapine.")[1] == [("response", "NONE", {"hypothetical"})]
+    assert fx("Mother had sedation on olanzapine.")[1] == [("side_effect", "Sedation", {"family"})]
+    assert fx("?akathisia since starting aripiprazole.")[1] == [("side_effect", "Akathisia", {"hypothetical"})]
+    assert fx("Previously had tardive dyskinesia on haloperidol.")[1] == [("side_effect", "Tardive dyskinesia", {"historical"})]
+
+
+def test_a_side_effect_naming_a_drug_does_not_hide_the_drug():
+    drugs, finds = fx("Lithium toxicity in 2019.")
+    assert drugs == [("Lithium", {"historical"})] and finds == [("side_effect", "Lithium toxicity", {"historical"})]
+
+
+def test_without_a_vocabulary_there_are_no_findings():
+    r = client.post("/extract", json={"scope_key": "no-vocab", "text": "Sedation on olanzapine.", "concepts": FX}).json()
+    assert r.get("findings") is None and len(r["mentions"]) == 1

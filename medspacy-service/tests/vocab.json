@@ -1,0 +1,374 @@
+{
+ "side_effects": [
+  {
+   "regex": "weight gain",
+   "value": "Weight gain"
+  },
+  {
+   "regex": "gain(?:ed|ing)? (?:\\d+ ?kgs? (?:in )?)?weight",
+   "value": "Weight gain"
+  },
+  {
+   "regex": "gained \\d+ ?kgs?",
+   "value": "Weight gain"
+  },
+  {
+   "regex": "weight (?:has )?increased",
+   "value": "Weight gain"
+  },
+  {
+   "regex": "increase in weight",
+   "value": "Weight gain"
+  },
+  {
+   "regex": "raised bmi",
+   "value": "Weight gain"
+  },
+  {
+   "regex": "obesity",
+   "value": "Weight gain"
+  },
+  {
+   "regex": "sedation",
+   "value": "Sedation"
+  },
+  {
+   "regex": "sedated",
+   "value": "Sedation"
+  },
+  {
+   "regex": "over-?sedat\\w*",
+   "value": "Sedation"
+  },
+  {
+   "regex": "drows(?:y|iness)",
+   "value": "Sedation"
+  },
+  {
+   "regex": "somnolence",
+   "value": "Sedation"
+  },
+  {
+   "regex": "excessive sleepiness",
+   "value": "Sedation"
+  },
+  {
+   "regex": "tiredness",
+   "value": "Sedation"
+  },
+  {
+   "regex": "lethargy",
+   "value": "Sedation"
+  },
+  {
+   "regex": "lethargic",
+   "value": "Sedation"
+  },
+  {
+   "regex": "fatigue",
+   "value": "Sedation"
+  },
+  {
+   "regex": "sleeping excessively",
+   "value": "Sedation"
+  },
+  {
+   "regex": "akathisia",
+   "value": "Akathisia"
+  },
+  {
+   "regex": "inner restlessness",
+   "value": "Akathisia"
+  },
+  {
+   "regex": "restlessness",
+   "value": "Akathisia"
+  },
+  {
+   "regex": "restless legs",
+   "value": "Akathisia"
+  },
+  {
+   "regex": "extrapyramidal (?:side effects|symptoms)",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "epses?",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "parkinsonism",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "parkinsonian",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "rigidity",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "stiffness",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "cogwheel(?:ing)?",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "bradykinesia",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "shuffling gait",
+   "value": "Extrapyramidal symptoms"
+  },
+  {
+   "regex": "tremors?",
+   "value": "Tremor"
+  },
+  {
+   "regex": "shak(?:y|iness|ing hands)",
+   "value": "Tremor"
+  },
+  {
+   "regex": "tardive dyskinesia",
+   "value": "Tardive dyskinesia"
+  },
+  {
+   "regex": "dyskinesia",
+   "value": "Tardive dyskinesia"
+  },
+  {
+   "regex": "orofacial movements",
+   "value": "Tardive dyskinesia"
+  },
+  {
+   "regex": "involuntary movements",
+   "value": "Tardive dyskinesia"
+  },
+  {
+   "regex": "neutropenia",
+   "value": "Neutropenia"
+  },
+  {
+   "regex": "agranulocytosis",
+   "value": "Neutropenia"
+  },
+  {
+   "regex": "low neutrophils?",
+   "value": "Neutropenia"
+  },
+  {
+   "regex": "low white (?:cell|blood cell) count",
+   "value": "Neutropenia"
+  },
+  {
+   "regex": "lithium toxicity",
+   "value": "Lithium toxicity"
+  },
+  {
+   "regex": "toxic lithium level",
+   "value": "Lithium toxicity"
+  }
+ ],
+ "responses": [
+  {
+   "regex": "no (?:clear |significant |meaningful |real )?(?:response|improvement|benefit|effect)",
+   "value": "NONE"
+  },
+  {
+   "regex": "not (?:responded|improved|settled|effective|helpful|helped)",
+   "value": "NONE"
+  },
+  {
+   "regex": "has not (?:responded|improved|helped)",
+   "value": "NONE"
+  },
+  {
+   "regex": "did not (?:respond|improve|help)",
+   "value": "NONE"
+  },
+  {
+   "regex": "ineffective",
+   "value": "NONE"
+  },
+  {
+   "regex": "lack of (?:response|efficacy|effect|improvement)",
+   "value": "NONE"
+  },
+  {
+   "regex": "inadequate (?:response|effect)",
+   "value": "NONE"
+  },
+  {
+   "regex": "poor (?:response|effect)",
+   "value": "NONE"
+  },
+  {
+   "regex": "failed to respond",
+   "value": "NONE"
+  },
+  {
+   "regex": "unresponsive",
+   "value": "NONE"
+  },
+  {
+   "regex": "treatment[- ]resistan(?:t|ce)",
+   "value": "NONE"
+  },
+  {
+   "regex": "refractory",
+   "value": "NONE"
+  },
+  {
+   "regex": "persistent (?:psychotic |positive |auditory )?(?:symptoms|hallucinations|delusions)",
+   "value": "NONE"
+  },
+  {
+   "regex": "ongoing (?:psychotic |positive )?(?:symptoms|hallucinations|delusions)",
+   "value": "NONE"
+  },
+  {
+   "regex": "minimal (?:response|improvement|benefit)",
+   "value": "NONE"
+  },
+  {
+   "regex": "relaps(?:e|ed|ing)",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "deteriorat\\w*",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "worsen(?:ing|ed)",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "acutely unwell",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "re-?admitted",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "readmission",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "exacerbation",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "decompensat\\w*",
+   "value": "WORSENING"
+  },
+  {
+   "regex": "partial (?:response|benefit|improvement|remission)",
+   "value": "PARTIAL"
+  },
+  {
+   "regex": "partially (?:responded|effective|improved)",
+   "value": "PARTIAL"
+  },
+  {
+   "regex": "some (?:improvement|response|benefit)",
+   "value": "PARTIAL"
+  },
+  {
+   "regex": "modest (?:improvement|response|benefit)",
+   "value": "PARTIAL"
+  },
+  {
+   "regex": "slight (?:improvement|response)",
+   "value": "PARTIAL"
+  },
+  {
+   "regex": "limited (?:response|improvement|benefit)",
+   "value": "PARTIAL"
+  },
+  {
+   "regex": "residual (?:psychotic )?symptoms",
+   "value": "PARTIAL"
+  },
+  {
+   "regex": "good (?:response|effect|benefit)",
+   "value": "GOOD"
+  },
+  {
+   "regex": "responded (?:well|positively)",
+   "value": "GOOD"
+  },
+  {
+   "regex": "responding well",
+   "value": "GOOD"
+  },
+  {
+   "regex": "significant(?:ly)? improve(?:ment|d)",
+   "value": "GOOD"
+  },
+  {
+   "regex": "much improved",
+   "value": "GOOD"
+  },
+  {
+   "regex": "marked(?:ly)? improve(?:ment|d)",
+   "value": "GOOD"
+  },
+  {
+   "regex": "improved",
+   "value": "GOOD"
+  },
+  {
+   "regex": "improvement",
+   "value": "GOOD"
+  },
+  {
+   "regex": "settled",
+   "value": "GOOD"
+  },
+  {
+   "regex": "remission",
+   "value": "GOOD"
+  },
+  {
+   "regex": "remitted",
+   "value": "GOOD"
+  },
+  {
+   "regex": "symptoms (?:have )?resolved",
+   "value": "GOOD"
+  },
+  {
+   "regex": "stable",
+   "value": "GOOD"
+  },
+  {
+   "regex": "stabilised",
+   "value": "GOOD"
+  },
+  {
+   "regex": "well on",
+   "value": "GOOD"
+  },
+  {
+   "regex": "effective",
+   "value": "GOOD"
+  },
+  {
+   "regex": "beneficial",
+   "value": "GOOD"
+  },
+  {
+   "regex": "helpful",
+   "value": "GOOD"
+  },
+  {
+   "regex": "helped",
+   "value": "GOOD"
+  }
+ ]
+}

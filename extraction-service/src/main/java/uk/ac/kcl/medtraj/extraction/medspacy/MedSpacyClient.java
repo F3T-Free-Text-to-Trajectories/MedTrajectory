@@ -9,4 +9,9 @@ import java.util.List;
 public interface MedSpacyClient {
 
     List<MedSpacyHit> extract(String text, Collection<OntologyConcept> scope);
+
+    /** Drug mentions plus side-effect and response findings; clients without findings support return null for them. */
+    default MedSpacyResult analyse(String text, Collection<OntologyConcept> scope) {
+        return new MedSpacyResult(extract(text, scope), null);
+    }
 }
