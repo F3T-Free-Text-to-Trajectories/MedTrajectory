@@ -42,7 +42,8 @@ public class ProjectService {
 
     private ProjectDto toDto(Project p, ProjectRole role) {
         return new ProjectDto(p.getId(), p.getName(), p.getDescription(), p.getCreatedAt(), p.getCreatedBy(), role,
-                projects.countScope(p.getId()), p.getScopeVersion(), SettingsDto.of(p.getSettings()));
+                projects.countScope(p.getId()), p.getScopeVersion(), SettingsDto.of(p.getSettings()),
+                ProjectDtos.ExtractionDto.of(p.getExtraction()));
     }
 
     private Project load(Long id) {
@@ -166,6 +167,25 @@ public class ProjectService {
     @Transactional(readOnly = true)
     public List<OntologyConcept> scopeConcepts(Long projectId) {
         return projects.findScope(projectId).stream().map(MedicationConcept::toCore).toList();
+    }
+
+    /**
+     * Sets the project's extraction type (already validated). The scope version is bumped so the extraction
+     * service picks it up with the next note it processes.
+     */
+    @Transactional
+    public ProjectDtos.ExtractionDto updateExtraction(Long projectId, String mode, String hybridBase) {
+        Project p = load(projectId);
+        ExtractionSettings e = p.getExtraction();
+        e.setMode(mode);
+        e.setHybridBase(hybridBase);
+        p.setScopeVersion(p.getScopeVersion() + 1);
+        return ProjectDtos.ExtractionDto.of(e);
+    }
+
+    @Transactional(readOnly = true)
+    public uk.ac.kcl.medtraj.common.pipeline.ExtractionChoice extractionChoice(Long projectId) {
+        return load(projectId).getExtraction().toChoice();
     }
 
     @Transactional(readOnly = true)

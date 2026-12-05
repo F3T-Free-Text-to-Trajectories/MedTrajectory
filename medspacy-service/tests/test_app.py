@@ -96,3 +96,36 @@ def test_relative_speaking_or_present_is_not_family_history():
     assert flags("Seen with his mother, who is worried about sulpiride.")[0][1] == set()
     assert "family" in flags("His brother takes sulpiride.")[0][1]
     assert "family" in flags("Mother's sulpiride was stopped.")[0][1]
+
+
+HISTORY = [{"id": x.lower(), "name": x, "synonyms": []} for x in
+           ["Citalopram", "Olanzapine", "Aripiprazole", "Clozapine", "Sertraline", "Haloperidol", "Lithium"]]
+
+
+def hist_flags(text):
+    r = client.post("/extract", json={"scope_key": "hist", "text": text, "concepts": HISTORY})
+    return [(m["text"], {k for k in ("negated", "hypothetical", "historical") if m[k]}) for m in r.json()["mentions"]]
+
+
+def test_treatment_history_list_and_one_current_mention():
+    text = ("According to her notes she has been treated with Citalopram, Olanzapine and Aripiprazole only over the years.  "
+            "She is currently on 2.5 mg Aripiprazole mane and was previously on 5 mg but felt that dose made her more unwell.  "
+            "She had previously been on Olanzapine up to 22.5 mg daily, however, she said this at that dose had caused excess sedation.")
+    assert [f for _, f in hist_flags(text)] == [{"historical"}, {"historical"}, {"historical"}, set(), {"historical"}]
+
+
+def test_present_tense_cues_keep_only_their_own_medication_current():
+    assert hist_flags("Previously on olanzapine, currently on clozapine.") == [("olanzapine", {"historical"}), ("clozapine", set())]
+    assert hist_flags("He was previously on olanzapine but is now on clozapine.") == [("olanzapine", {"historical"}), ("clozapine", set())]
+    assert hist_flags("Has been on clozapine for 3 years.") == [("clozapine", set())]
+    assert hist_flags("She remains on lithium, which she has taken over the years.") == [("lithium", set())]
+    assert hist_flags("He is on the ward and previously took olanzapine.") == [("olanzapine", {"historical"})]
+    assert hist_flags("Not currently on clozapine.") == [("clozapine", {"negated"})]
+
+
+def test_past_time_frames_make_the_clause_historical():
+    assert hist_flags("She stated that at the end of last year she tried to reduce her Citalopram.") == [("Citalopram", {"historical"})]
+    assert hist_flags("In 2019 he was switched from olanzapine to aripiprazole.") == [("olanzapine", {"historical"}), ("aripiprazole", {"historical"})]
+    assert hist_flags("Started olanzapine 2 weeks ago, tolerating it well.") == [("olanzapine", set())]
+    assert hist_flags("She is currently on sertraline 100mg, which was started last year.") == [("sertraline", set())]
+    assert hist_flags("Last year she stopped her clozapine but she is now on olanzapine.") == [("clozapine", {"historical"}), ("olanzapine", set())]

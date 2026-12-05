@@ -41,6 +41,7 @@ public class ProjectController {
     private final CurrentUserService currentUser;
     private final AuditService audit;
     private final AuditEventRepository auditEvents;
+    private final uk.ac.kcl.medtraj.api.extraction.ExtractionOptions extractionOptions;
 
     @GetMapping
     public List<ProjectDto> list() {
@@ -123,6 +124,20 @@ public class ProjectController {
         SettingsDto s = projects.updateSettings(id, request);
         audit.record(currentUser.username(), id, "SETTINGS_CHANGED", s.toString());
         return s;
+    }
+
+    @PutMapping("/{id}/extraction")
+    public ProjectDtos.ExtractionDto updateExtraction(@PathVariable Long id, @Valid @RequestBody ProjectDtos.ExtractionDto request) {
+        access.require(id, ProjectRole.OWNER);
+        String[] v = extractionOptions.validate(request.mode(), request.hybridBase());
+        ProjectDtos.ExtractionDto e = projects.updateExtraction(id, v[0], v[1]);
+        audit.record(currentUser.username(), id, "EXTRACTION_CHANGED",
+                "mode=" + orDefault(e.mode()) + ", hybrid base=" + orDefault(e.hybridBase()));
+        return e;
+    }
+
+    private static String orDefault(String v) {
+        return v == null ? "default" : v;
     }
 
     @GetMapping("/{id}/audit")

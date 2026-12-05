@@ -36,6 +36,6 @@ public class InternalController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
         return new ScopeSnapshot(String.valueOf(projectId), projects.scopeVersion(projectId),
-                projects.scopeConcepts(projectId));
+                projects.scopeConcepts(projectId), projects.extractionChoice(projectId));
     }
 }

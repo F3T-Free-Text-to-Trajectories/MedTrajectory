@@ -19,8 +19,15 @@ public class ExtractorConfig {
     @Bean
     MedicationExtractor medicationExtractor(ExtractionProperties props, LlmClient llmClient,
                                             MedSpacyClient medSpacyClient) {
+        MedicationExtractor extractor = build(props, llmClient, medSpacyClient);
+        log.info("Medication extraction mode: {} ({})", props.getMode(), extractor.name());
+        return extractor;
+    }
+
+    /** The extractor for a configuration; shared by the service and the evaluation runner. */
+    public static MedicationExtractor build(ExtractionProperties props, LlmClient llmClient, MedSpacyClient medSpacyClient) {
         RuleBasedMedicationExtractor rules = new RuleBasedMedicationExtractor();
-        MedicationExtractor extractor = switch (props.getMode()) {
+        return switch (props.getMode()) {
             case RULES -> rules;
             case LLM -> new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars());
             case HYBRID -> new HybridMedicationExtractor(
@@ -29,7 +36,5 @@ public class ExtractorConfig {
                     new LlmMedicationExtractor(llmClient, rules, props.getLlm().getMaxChars()));
             case MEDSPACY -> new MedSpacyMedicationExtractor(rules, medSpacyClient);
         };
-        log.info("Medication extraction mode: {} ({})", props.getMode(), extractor.name());
-        return extractor;
     }
 }

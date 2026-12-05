@@ -74,7 +74,8 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
             }
             List<MedicationMention.Builder> builders = processSentence(text, sentence, hits);
             all.addAll(builders);
-            boolean single = builders.size() == 1 && builders.get(0).certainty == Certainty.CURRENT;
+            boolean single = builders.size() == 1 && (builders.get(0).certainty == Certainty.CURRENT
+                    || builders.get(0).certainty == Certainty.HISTORICAL);
             carry = single ? builders.get(0) : null;
             carryEnd = sentence.end();
         }
@@ -112,15 +113,15 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
         }
 
         // Dose, frequency, route: nearest single mention, preferring the one to the left.
-        for (Hit<String> d : DOSES.findAll(text, s.start(), s.end())) {
+        // In a change "from 60 mg to 40 mg" the dose is the new one.
+        List<Hit<String>> doses = DOSES.findAll(text, s.start(), s.end());
+        for (int k = 0; k < doses.size(); k++) {
+            Hit<String> d = doses.get(k);
+            if (k + 1 < doses.size() && isChangeFrom(text, s, d, doses.get(k + 1))) continue;
             MedicationMention.Builder b = ctx.attributeTarget(d.span());
             if (b != null && b.dose == null) {
-                b.dose = d.text().trim();
-                Matcher m = DOSE_PARTS.matcher(b.dose);
-                if (m.find()) {
-                    b.doseValue = Double.parseDouble(m.group(1));
-                    b.doseUnit = m.group(2).toLowerCase();
-                }
+                setDose(b, d.text());
+                if (k > 0 && isChangeFrom(text, s, doses.get(k - 1), d)) directionOfChange(b, doses.get(k - 1).text(), d.text());
             }
         }
         for (Hit<String> f : FREQUENCIES.findAll(text, s.start(), s.end())) {
@@ -142,6 +143,14 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
             }
         }
 
+        // A past time frame covers every medication in its clause
+        for (Hit<Certainty> c : PAST_TIME_FRAME.findAll(text, s.start(), s.end())) {
+            for (int i : ctx.indexesIn(ctx.segmentOf(c.span()))) {
+                MedicationMention.Builder b = ctx.builders.get(i);
+                if (rank(c.value()) > rank(b.certainty)) b.certainty = c.value();
+            }
+        }
+
         // Directional hypothetical cues: the next medication in the clause, or the one just before
         for (Hit<Certainty> c : HYPOTHETICAL_BEFORE_DRUG.findAll(text, s.start(), s.end())) {
             ctx.raiseGroup(ctx.nextInClause(c.span()), c.value());
@@ -152,6 +161,21 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
         // "?sulpiride" / "? sulpiride": a queried medication
         for (int i = 0; i < hits.size(); i++) {
             if (isQueried(text, s, hits.get(i))) ctx.raiseGroup(i, Certainty.HYPOTHETICAL);
+        }
+
+        // "currently on 2.5mg aripiprazole and was previously on 5mg": an explicit present-tense cue right before
+        // the medication keeps it current, unless a history cue sits between the two
+        List<Hit<Certainty>> historyCues = new ArrayList<>(CERTAINTY.findAll(text, s.start(), s.end()).stream()
+                .filter(c -> c.value() == Certainty.HISTORICAL).toList());
+        historyCues.addAll(PAST_TIME_FRAME.findAll(text, s.start(), s.end()));
+        for (Hit<Certainty> c : CURRENT_BEFORE_DRUG.findAll(text, s.start(), s.end())) {
+            int i = ctx.nextInClause(c.span());
+            if (i < 0) continue;
+            int drugStart = hits.get(i).start();
+            boolean historyBetween = historyCues.stream()
+                    .anyMatch(h -> h.span().start() >= c.span().end() && h.span().end() <= drugStart);
+            MedicationMention.Builder b = ctx.builders.get(i);
+            if (!historyBetween && b.certainty == Certainty.HISTORICAL) b.certainty = Certainty.CURRENT;
         }
 
         // A concept mentioned twice in one sentence shares a negated/hypothetical status
@@ -271,8 +295,52 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
         }
     }
 
+    private static final Pattern DOSE_FROM_BEFORE = Pattern.compile("(?i)\\bfrom\\s*$");
+    private static final Pattern TO_BETWEEN = Pattern.compile("(?i)^\\s*(?:to|down to|up to|->|→)\\s*$");
+    private static final Pattern DOSE_REFERENCE = Pattern.compile("(?i)\\b(?:the|her|his|their|this|that|its) (?:dose|dosage)\\b|\\bdose (?:was|is|has been)\\b");
+
+    /** "from 60 mg to 40 mg": {@code first} is the old dose of a change to {@code second}. */
+    private static boolean isChangeFrom(String text, Span s, Hit<String> first, Hit<String> second) {
+        String before = text.substring(Math.max(s.start(), first.start() - 12), first.start());
+        String between = text.substring(first.end(), second.start());
+        return DOSE_FROM_BEFORE.matcher(before).find() && TO_BETWEEN.matcher(between).matches();
+    }
+
+    private static void setDose(MedicationMention.Builder b, String dose) {
+        b.dose = dose.trim();
+        Matcher m = DOSE_PARTS.matcher(b.dose);
+        if (m.find()) {
+            b.doseValue = Double.parseDouble(m.group(1));
+            b.doseUnit = m.group(2).toLowerCase();
+        }
+    }
+
+    /** A dose change with no explicit verb still says whether the dose went up or down. */
+    private static void directionOfChange(MedicationMention.Builder b, String from, String to) {
+        if (b.action != null && b.action != MedicationAction.MENTION && b.action != MedicationAction.CONTINUE) return;
+        Matcher f = DOSE_PARTS.matcher(from), t = DOSE_PARTS.matcher(to);
+        if (!f.find() || !t.find() || !f.group(2).equalsIgnoreCase(t.group(2))) return;
+        int cmp = Double.compare(Double.parseDouble(t.group(1)), Double.parseDouble(f.group(1)));
+        if (cmp != 0) b.action = cmp > 0 ? MedicationAction.INCREASE : MedicationAction.DECREASE;
+    }
+
     private static void attachCarriedOutcomes(String text, Span s, MedicationMention.Builder carry) {
         boolean used = false;
+        // "...reduce her citalopram. She reduced the dose from 60 mg to 40 mg.": the dose of the drug just mentioned
+        if (carry.dose == null && DOSE_REFERENCE.matcher(text.substring(s.start(), s.end())).find()) {
+            List<Hit<String>> doses = DOSES.findAll(text, s.start(), s.end());
+            Hit<String> pick = null;
+            for (int k = 0; k < doses.size(); k++) {
+                if (k + 1 < doses.size() && isChangeFrom(text, s, doses.get(k), doses.get(k + 1))) continue;
+                pick = doses.get(k);
+                if (k > 0 && isChangeFrom(text, s, doses.get(k - 1), pick)) directionOfChange(carry, doses.get(k - 1).text(), pick.text());
+                break;
+            }
+            if (pick != null) {
+                setDose(carry, pick.text());
+                used = true;
+            }
+        }
         for (Hit<String> se : SIDE_EFFECTS.findAll(text, s.start(), s.end())) {
             if (NegationDetector.isNegated(text, s, se.span())) continue;
             carry.sideEffects.add(new SideEffectFinding(se.value(), se.text(), se.start(), se.end(), false));

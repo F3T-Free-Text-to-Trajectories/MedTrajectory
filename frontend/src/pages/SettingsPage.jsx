@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useApi } from '../hooks'
@@ -24,8 +24,9 @@ export default function SettingsPage() {
     <div className="stack">
       <div className="grid-2">
         <AnalyticSettings project={project} editable={owner} onSaved={reloadProject} />
-        <Members project={project} editable={owner} />
+        <ExtractionSettings project={project} editable={owner} onSaved={reloadProject} />
       </div>
+      <Members project={project} editable={owner} />
       {owner && <ProjectDetails project={project} onSaved={reloadProject} />}
       {owner && <Audit project={project} />}
     </div>
@@ -60,6 +61,80 @@ function AnalyticSettings({ project, editable, onSaved }) {
         {msg && <div className="alert alert-info">{msg}</div>}
         {editable && <div className="row-actions"><button className="btn btn-primary">Save assumptions</button></div>}
       </form>
+    </Card>
+  )
+}
+
+const MODE_LABELS = {
+  RULES: 'Rules',
+  LLM: 'LLM only',
+  HYBRID: 'Hybrid (rules + LLM)',
+  MEDSPACY: 'medSpaCy + rules'
+}
+const BASE_LABELS = { RULES: 'Rules', MEDSPACY: 'medSpaCy + rules' }
+const MODE_HELP = {
+  RULES: 'Transparent rules only. No model needed.',
+  LLM: 'The model reads every note on its own; rules are used only if a call fails.',
+  HYBRID: 'Rules (or medSpaCy) find the mentions and doses; the model adds its reading of context, response and side effects.',
+  MEDSPACY: 'medSpaCy decides which mentions count and their certainty; rules add doses and details. Needs the medSpaCy service.'
+}
+
+function ExtractionSettings({ project, editable, onSaved }) {
+  const options = useApi('/extraction/options')
+  const fromProject = p => ({ mode: (p.extraction || {}).mode || '', hybridBase: (p.extraction || {}).hybridBase || '' })
+  const [values, setValues] = useState(fromProject(project))
+  const [msg, setMsg] = useState(null)
+  const [error, setError] = useState(null)
+  useEffect(() => setValues(fromProject(project)), [project.extraction])
+  const o = options.data
+  const effectiveMode = values.mode || (o && o.defaultMode)
+  const usesModel = effectiveMode === 'LLM' || effectiveMode === 'HYBRID'
+  const save = async e => {
+    e.preventDefault()
+    setError(null); setMsg(null)
+    try {
+      await api(`/projects/${project.id}/extraction`, { method: 'PUT', body: values })
+      setMsg('saved')
+      onSaved()
+    } catch (err) { setError(err) }
+  }
+  return (
+    <Card title="Extraction" subtitle="How this project's notes are read. Blank choices use the deployment's defaults.">
+      <ErrorBox error={options.error} />
+      {!o ? <Spinner /> : (
+        <form className="form" onSubmit={save}>
+          <label>Extraction type
+            <select value={values.mode} disabled={!editable} onChange={e => setValues({ ...values, mode: e.target.value })}>
+              <option value="">Deployment default ({MODE_LABELS[o.defaultMode] || o.defaultMode})</option>
+              {o.modes.map(m => <option key={m} value={m}>{MODE_LABELS[m] || m}</option>)}
+            </select>
+            <span className="muted small">{MODE_HELP[effectiveMode]}</span>
+          </label>
+          {effectiveMode === 'HYBRID' && (
+            <label>Hybrid base
+              <select value={values.hybridBase} disabled={!editable} onChange={e => setValues({ ...values, hybridBase: e.target.value })}>
+                <option value="">Deployment default ({BASE_LABELS[o.defaultHybridBase] || o.defaultHybridBase})</option>
+                {o.hybridBases.map(b => <option key={b} value={b}>{BASE_LABELS[b] || b}</option>)}
+              </select>
+              <span className="muted small">What the model's reading is combined with. medSpaCy needs the medSpaCy service running.</span>
+            </label>
+          )}
+          {usesModel && (
+            <p className="muted small">
+              Model: {o.model || 'as configured for the deployment'}. The model and its server are set for the whole
+              deployment (LLM_* settings), and are the same for every project.
+            </p>
+          )}
+          <ErrorBox error={error} />
+          {msg && (
+            <div className="alert alert-info">
+              Saved. Newly imported notes use this extraction type. To apply it to notes already processed, re-run
+              extraction on <Link to={`/projects/${project.id}/data`}>Data &amp; pipeline</Link>.
+            </div>
+          )}
+          {editable && <div className="row-actions"><button className="btn btn-primary">Save extraction type</button></div>}
+        </form>
+      )}
     </Card>
   )
 }

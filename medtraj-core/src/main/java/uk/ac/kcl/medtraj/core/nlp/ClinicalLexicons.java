@@ -85,7 +85,7 @@ public final class ClinicalLexicons {
     // ---------------------------------------------------------------- certainty / temporality
     public static final Lexicon<Certainty> CERTAINTY = new Lexicon<Certainty>()
             .add(Certainty.NEGATED,
-                    "never (?:been on|taken|tried|prescribed)", "not on (?:any )?", "no history of",
+                    "never (?:been on|taken|tried|prescribed)", "not (?:currently |presently |now |still )?on(?: any)?", "no history of",
                     "declined", "refused", "allerg(?:y|ic) to", "contraindicated")
             .add(Certainty.HYPOTHETICAL,
                     "consider(?:ing|ed)?", "may (?:benefit|need|consider|require)", "could (?:try|consider|start)",
@@ -96,7 +96,21 @@ public final class ClinicalLexicons {
             .add(Certainty.HISTORICAL,
                     "previously", "in the past", "history of", "historically", "prior (?:trial|treatment)",
                     "previous (?:trial|treatment|episode)", "had been on", "has been on in the past", "was on",
-                    "\\d+ years ago", "past trials? of");
+                    "\\d+ years ago", "past trials? of", "over (?:the|many|several|a number of) years",
+                    "(?:has|have|had) (?:previously |also )?(?:tried|trialled|had (?:a )?trials? of)",
+                    "(?:treatment|medication|drug) history");
+
+    /**
+     * A time frame a month or more in the past ("at the end of last year she reduced her citalopram", "in 2019 he
+     * was switched from risperidone to aripiprazole"): every medication in that clause is a historical mention,
+     * unless a present-tense cue ("currently on") applies to it. More recent frames ("2 weeks ago") stay current.
+     */
+    public static final Lexicon<Certainty> PAST_TIME_FRAME = new Lexicon<Certainty>()
+            .add(Certainty.HISTORICAL,
+                    "(?:at the (?:start|beginning|end) of |in |during |over |since )?last (?:year|summer|winter|spring|autumn|month)",
+                    "(?:\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|a few|few|many) (?:months?|years?) ago",
+                    "earlier (?:this|last) year", "the (?:previous|preceding) year", "back in", "in (?:19|20)\\d\\d",
+                    "(?:a|one|two|several|a few|some) years? (?:back|before)");
 
     /**
      * Hypothetical cues that apply only to the medication that follows them in the same clause
@@ -112,9 +126,19 @@ public final class ClinicalLexicons {
                     "(?:keen|wants?|wanted|wish(?:es|ed)?|would like|willing|hoping|hopes?|prefers?|preferred|eager) "
                             + "(?:to (?:try|trial|start|restart|re-start|go back (?:on|to)|switch (?:to|back to)|change to|be (?:started|put) on))",
                     "interested in(?: trying| starting| switching to)?", "open to(?: trying)?",
-                    "(?:not sure|unsure|uncertain) (?:whether|if|about)", "whether (?:to|or not to|he|she|they) ",
+                    "(?:not sure|unsure|uncertain) (?:whether|if|about)", "whether (?:to|or not to|he|she|they)",
                     "(?:could|might|may|should|would) (?:try|trial|switch to|change to|go back (?:on|to)|restart|re-start)",
                     "thinking (?:about|of)", "think(?:s)? about", "possibility of", "query");
+
+    /**
+     * Cues that the medication that follows is taken now ("currently on 2.5mg aripiprazole"). They keep that mention
+     * current when a history cue elsewhere in the sentence is about something else ("... and was previously on 5mg").
+     */
+    public static final Lexicon<Certainty> CURRENT_BEFORE_DRUG = new Lexicon<Certainty>()
+            .add(Certainty.CURRENT,
+                    "(?:is |are )?(?:currently|presently|now) (?:on|taking|prescribed|receiving|maintained on|having)",
+                    "(?:is|are) (?:still |now )?(?:on|taking)", "remains? on", "continues? (?:on|to take)",
+                    "maintained on", "current (?:medication|treatment|dose)s? (?:is|are|of|includes?)");
 
     /** Hypothetical cues that apply to the medication just before them ("sulpiride could be an option"). */
     public static final Lexicon<Certainty> HYPOTHETICAL_AFTER_DRUG = new Lexicon<Certainty>()

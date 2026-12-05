@@ -27,11 +27,12 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
     private final RestClient http;
     private final ExtractionProperties.Llm cfg;
     private final ObjectMapper mapper;
-    private final LlmCallStats stats = new LlmCallStats(60_000);
+    private final LlmCallStats stats;
 
     public OpenAiCompatibleLlmClient(RestClient.Builder builder, ExtractionProperties props, ObjectMapper mapper) {
         this.cfg = props.getLlm();
         this.mapper = mapper;
+        this.stats = new LlmCallStats(60_000, cfg.getModel());
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(10));
         factory.setReadTimeout(cfg.getTimeout());
@@ -88,6 +89,11 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
         } catch (Exception e) {
             throw new IllegalStateException("Unexpected LLM response", e);
         }
+    }
+
+    /** Calls and tokens since start: ok, failed, prompt tokens, completion tokens. */
+    public long[] totals() {
+        return stats.totals();
     }
 
     private static long ms(long t0) {

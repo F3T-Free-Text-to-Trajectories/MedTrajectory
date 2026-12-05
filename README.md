@@ -199,6 +199,37 @@ If the model's chat template rejects system messages (some Gemma templates do), 
 * **Check it is being used.** Each note's page shows `medspacy+rules`. A label ending in `(medspacy-fallback)` means the service could not be reached and rules were used for that note.
 * **Tune the context rules** in `medspacy-service/rules.json`: extra ConText phrases (e.g. "to be considered", "previously tried") and section headings (e.g. "Drug history:"), added to medSpaCy's defaults. Edit and rebuild, or mount your own copy and point `MEDSPACY_RULES` at it.
 
+#### Project-level extraction settings
+
+Each project can choose its own extraction type under *Settings & members → Extraction* (project owners):
+- **Extraction type:** Rules, LLM only, Hybrid or medSpaCy + rules.
+- **Hybrid base:** for Hybrid, what the model's reading is combined with: the rules alone, or medSpaCy + rules.
+
+Anything left blank uses the deployment defaults (`EXTRACTION_MODE`, `EXTRACTION_HYBRID_BASE`). The model and its server (`LLM_*`) are set once for the deployment, and every project with an LLM or hybrid type uses it.
+
+Saving applies to notes extracted from then on. To apply it to notes already processed, re-run extraction on *Data & pipeline*. Each note records the extractor that produced it, e.g. `hybrid(medspacy+rules-v1+llm:google/medgemma-27b-text-it)`. medSpaCy types need the medSpaCy service running (`MEDSPACY_REPLICAS=1`).
+
+#### Comparing extraction set-ups (evaluation runner)
+
+The extraction-service image includes a batch runner that sends the same notes through several configurations ("arms": mode, model endpoint, hybrid base), using exactly the extractors the service uses. Projects are not touched.
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/eval:/eval" --entrypoint java \
+  <namespace>/medtraj-extraction-service:<version> \
+  -cp /app/app.jar -Dloader.main=uk.ac.kcl.medtraj.extraction.eval.EvalRunner \
+  org.springframework.boot.loader.launch.PropertiesLauncher /eval/arms.json [arm-name ...]
+```
+
+`/eval` holds `notes.jsonl` (`note_id`, `patient_id`, `date`, `note_type`, `text` per line), `scope.json` (concepts as in the ontology API) and `arms.json`:
+
+```json
+{"notes": "notes.jsonl", "scope": "scope.json", "out": "runs", "arms": [
+  {"name": "4b-hybrid", "mode": "HYBRID", "hybrid_base": "RULES", "concurrency": 2,
+   "llm": {"base_url": "http://t4-host:8000/v1", "model": "google/medgemma-1.5-4b-it", "timeout_seconds": 300, "max_chars": 6000}}]}
+```
+
+Each arm writes `runs/<arm>/mentions.jsonl` (one line per note, with its latency and extractor labels) and `runs/<arm>/summary.json` (fallbacks, latency percentiles, token use). An interrupted arm resumes where it stopped.
+
 ### Derived patterns (`medtraj-core/.../analytics`)
 * **Episodes.** Dated observations of the same medication, from notes and prescription records, are merged
   when they are ≤ `maxGapDays` apart. An explicit stop or switch closes an episode. An episode near the end

@@ -15,7 +15,8 @@ public final class ProjectDtos {
     }
 
     public record ProjectDto(Long id, String name, String description, Instant createdAt, String createdBy,
-                             ProjectRole myRole, long scopeSize, int scopeVersion, SettingsDto settings) {
+                             ProjectRole myRole, long scopeSize, int scopeVersion, SettingsDto settings,
+                             ExtractionDto extraction) {
     }
 
     public record CreateProjectRequest(@NotBlank @Size(max = 200) String name, @Size(max = 2000) String description) {
@@ -62,6 +63,13 @@ public final class ProjectDtos {
             s.setSwitchWindowDays(switchWindowDays);
             s.setMinTrialsForTrs(minTrialsForTrs);
             s.setSuppressionThreshold(suppressionThreshold);
+        }
+    }
+
+    /** A project's extraction type; null or blank fields use the deployment's defaults. */
+    public record ExtractionDto(@Size(max = 20) String mode, @Size(max = 20) String hybridBase) {
+        static ExtractionDto of(ExtractionSettings s) {
+            return new ExtractionDto(s.getMode(), s.getHybridBase());
         }
     }
 }

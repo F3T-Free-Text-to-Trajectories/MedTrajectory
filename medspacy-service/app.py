@@ -11,6 +11,7 @@ ConText marks each mention as negated / hypothetical / historical / family / unc
 rules plus UK psychiatric phrasings and section headings from rules.json (editable, no code change needed).
 """
 import hashlib
+import re
 import json
 import logging
 import os
@@ -47,6 +48,22 @@ FAMILY_SECTIONS = set(RULES.get("family_sections", []))
 FAMILY_SPEAKING = set(w.lower() for w in RULES.get("family_speaking_verbs", []))
 FAMILY_ACCOMPANYING = set(w.lower() for w in RULES.get("family_accompanying_words", []))
 SKIP = {"has", "had", "was", "is", "also", "his", "her", "their", "the", "'s", "’s"}
+CURRENT_ANCHOR = re.compile(RULES["current_anchor"], re.I) if RULES.get("current_anchor") else None
+HISTORY_BETWEEN = re.compile(RULES["history_between"], re.I) if RULES.get("history_between") else None
+
+
+def has_current_anchor(ent):
+    """'currently on 2.5 mg aripiprazole': a present-tense phrase shortly before the drug, in the same clause."""
+    if CURRENT_ANCHOR is None:
+        return False
+    before = ent.doc.text[max(ent.sent.start_char, ent.start_char - 60):ent.start_char]
+    last = None
+    for m in CURRENT_ANCHOR.finditer(before):
+        last = m
+    if last is None:
+        return False
+    gap = before[last.end():]
+    return len(gap) <= 40 and not re.search(r"[,;:]", gap) and not (HISTORY_BETWEEN and HISTORY_BETWEEN.search(gap))
 
 
 def _next_word(doc, i, step):
@@ -172,7 +189,7 @@ def extract(req: ExtractRequest):
             concept_id=e._.concept_id, start=e.start_char, end=e.end_char, text=e.text,
             sentence_start=sent.start_char, sentence_end=sent.end_char, section=section,
             negated=bool(e._.is_negated), hypothetical=bool(e._.is_hypothetical),
-            historical=bool(e._.is_historical) or section in HISTORICAL_SECTIONS,
+            historical=(bool(e._.is_historical) or section in HISTORICAL_SECTIONS) and not has_current_anchor(e),
             family=(bool(e._.is_family) and is_about_family(e)) or section in FAMILY_SECTIONS, uncertain=bool(e._.is_uncertain)))
     return ExtractResponse(mentions=out)
 

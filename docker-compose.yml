@@ -78,6 +78,9 @@ services:
       dockerfile: docker/java-service.Dockerfile
       args: { MODULE: api-service }
     environment:
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
+      EXTRACTION_HYBRID_BASE: ${EXTRACTION_HYBRID_BASE:-RULES}
+      LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
       DB_URL: jdbc:postgresql://postgres:5432/medtraj
       DB_USERNAME: medtraj
       DB_PASSWORD: ${POSTGRES_PASSWORD}

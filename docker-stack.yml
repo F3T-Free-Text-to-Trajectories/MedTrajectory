@@ -120,6 +120,10 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MEDTRAJ_ADMIN_USERNAME: ${MEDTRAJ_ADMIN_USERNAME:-admin}
       MEDTRAJ_DEMO_ENABLED: ${MEDTRAJ_DEMO_ENABLED:-false}
+      # The extraction defaults and model, shown to project owners choosing an extraction type
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
+      EXTRACTION_HYBRID_BASE: ${EXTRACTION_HYBRID_BASE:-RULES}
+      LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
       JAVA_OPTS: -XX:MaxRAMPercentage=75
     # Passwords and tokens are read from /run/secrets/<NAME> (Spring configtree import).
     secrets:

@@ -3,6 +3,7 @@ package uk.ac.kcl.medtraj.extraction.pipeline;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import uk.ac.kcl.medtraj.common.pipeline.ExtractionChoice;
 import uk.ac.kcl.medtraj.common.pipeline.ScopeSnapshot;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher;
 import uk.ac.kcl.medtraj.extraction.ExtractionProperties;
@@ -19,7 +20,11 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class ScopeCache {
 
-    private record Entry(int version, ConceptMatcher matcher, Instant fetchedAt) {
+    /** A project's in-scope medications and its extraction set-up. */
+    public record ProjectScope(ConceptMatcher matcher, ExtractionChoice extraction) {
+    }
+
+    private record Entry(int version, ProjectScope scope, Instant fetchedAt) {
     }
 
     private final RestClient http;
@@ -31,11 +36,17 @@ public class ScopeCache {
         this.http = builder.clone().baseUrl(props.getApiBaseUrl()).build();
     }
 
-    public ConceptMatcher get(String projectId, int minVersion) {
+    /** The cached set-up for a project, if any (for labelling failures without another request). */
+    public ExtractionChoice cachedExtraction(String projectId) {
+        Entry e = cache.get(projectId);
+        return e == null ? null : e.scope().extraction();
+    }
+
+    public ProjectScope get(String projectId, int minVersion) {
         Entry e = cache.get(projectId);
         Instant now = Instant.now();
         if (e != null && e.version() >= minVersion && e.fetchedAt().plus(props.getScopeTtl()).isAfter(now)) {
-            return e.matcher();
+            return e.scope();
         }
         ScopeSnapshot snapshot = http.get()
                 .uri("/internal/projects/{id}/scope", projectId)
@@ -43,10 +54,11 @@ public class ScopeCache {
                 .retrieve()
                 .body(ScopeSnapshot.class);
         if (snapshot == null) throw new IllegalStateException("Empty scope response for project " + projectId);
-        ConceptMatcher matcher = new ConceptMatcher(snapshot.concepts());
-        cache.put(projectId, new Entry(snapshot.scopeVersion(), matcher, now));
-        log.info("Loaded scope v{} for project {} ({} concepts)", snapshot.scopeVersion(), projectId,
-                snapshot.concepts().size());
-        return matcher;
+        ProjectScope scope = new ProjectScope(new ConceptMatcher(snapshot.concepts()),
+                snapshot.extraction() == null ? ExtractionChoice.DEFAULT : snapshot.extraction());
+        cache.put(projectId, new Entry(snapshot.scopeVersion(), scope, now));
+        log.info("Loaded scope v{} for project {} ({} concepts, extraction {})", snapshot.scopeVersion(), projectId,
+                snapshot.concepts().size(), scope.extraction().usesDeploymentDefaults() ? "default" : scope.extraction());
+        return scope;
     }
 }

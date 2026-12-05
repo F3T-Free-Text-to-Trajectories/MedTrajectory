@@ -64,7 +64,15 @@ public class LlmMedicationExtractor implements MedicationExtractor {
             - action: what the note says happened to this medication on this occasion. SWITCH_FROM is the
               medication being replaced and SWITCH_TO the replacement. MENTION when no change is described.
             - certainty: HISTORICAL for past use, HYPOTHETICAL for plans, options or discussions not yet acted on,
-              NEGATED when the patient is not taking it or declined it.
+              NEGATED when the patient is not taking it or declined it. Judge each mention on its own sentence:
+              a list of past treatments ("has been treated with X, Y and Z over the years") is HISTORICAL, even for a
+              drug that is current elsewhere in the note; "currently on 2.5mg X, previously on 5mg" is CURRENT, because
+              the earlier dose does not make the current mention historical. A mention describing an event the note
+              places a month or more in the past ("at the end of last year she reduced her citalopram", "in 2019 he was
+              switched to aripiprazole") is HISTORICAL, unless the same sentence says the patient is currently on it.
+              Report each mention separately.
+            - side_effects belong to the mention they are attributed to: an effect of a past medication goes on that
+              HISTORICAL mention, not on a current one.
             - response: the documented treatment response attributed to this medication (NONE includes
               persistent symptoms despite treatment; WORSENING includes relapse).
             - discontinuation_reason: only when the action is STOP or SWITCH_FROM.

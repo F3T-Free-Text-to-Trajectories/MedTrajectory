@@ -38,12 +38,14 @@ class ExtractionServiceTest {
     private ExtractionService service;
 
     private static final DocumentIngestedEvent EVENT = new DocumentIngestedEvent("job", "1", "doc", 1);
-    private static final ConceptMatcher SCOPE = new ConceptMatcher(List.of(
-            new OntologyConcept("olanzapine", "Olanzapine", DrugClasses.ANTIPSYCHOTIC, null, null, List.of())));
+    private static final ScopeCache.ProjectScope SCOPE = new ScopeCache.ProjectScope(new ConceptMatcher(List.of(
+            new OntologyConcept("olanzapine", "Olanzapine", DrugClasses.ANTIPSYCHOTIC, null, null, List.of()))),
+            uk.ac.kcl.medtraj.common.pipeline.ExtractionChoice.DEFAULT);
 
     @BeforeEach
     void setUp() {
-        service = new ExtractionService(store, scopes, new RuleBasedMedicationExtractor(), kafka, mapper);
+        service = new ExtractionService(store, scopes, new uk.ac.kcl.medtraj.extraction.ExtractorRegistry(
+                new uk.ac.kcl.medtraj.extraction.ExtractionProperties(), null, null, new RuleBasedMedicationExtractor()), kafka, mapper);
         service.sleeper = sleeps::add;
         when(store.getNote("doc")).thenReturn(new NoteDocument("1", "doc", "doc", "p1", LocalDate.of(2021, 1, 1), "Note",
                 "Started olanzapine 10mg nocte.", "job", NoteDocument.PENDING, null, null, null, null, null));

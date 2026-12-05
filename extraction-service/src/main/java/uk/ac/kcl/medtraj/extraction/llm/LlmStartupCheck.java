@@ -30,10 +30,16 @@ public class LlmStartupCheck {
         this.mapper = mapper;
     }
 
+    /**
+     * Checks that the model endpoint answers and serves the configured model. Problems are warnings when the default
+     * extraction type uses the model; otherwise only projects set to an LLM or hybrid type would be affected, so
+     * they are logged for information.
+     */
     @EventListener(ApplicationReadyEvent.class)
     public void check() {
-        if (props.getMode() != ExtractionProperties.Mode.LLM && props.getMode() != ExtractionProperties.Mode.HYBRID) return;
+        boolean defaultUses = props.getMode() == ExtractionProperties.Mode.LLM || props.getMode() == ExtractionProperties.Mode.HYBRID;
         ExtractionProperties.Llm cfg = props.getLlm();
+        String impact = defaultUses ? "Notes will fall back until it is." : "Projects set to an LLM or hybrid type will fall back until it is.";
         try {
             SimpleClientHttpRequestFactory f = new SimpleClientHttpRequestFactory();
             f.setConnectTimeout(Duration.ofSeconds(5));
@@ -46,14 +52,17 @@ public class LlmStartupCheck {
             if (served.contains(cfg.getModel())) {
                 log.info("LLM endpoint OK: {} is serving '{}'", cfg.getBaseUrl(), cfg.getModel());
             } else {
-                log.warn("LLM endpoint {} answers but does not serve '{}' (LLM_MODEL). It serves: {}. "
-                        + "Every model call will fail and fall back until LLM_MODEL matches one of these.",
+                warnOrInfo(defaultUses, "LLM endpoint {} answers but does not serve '{}' (LLM_MODEL). It serves: {}. " + impact,
                         cfg.getBaseUrl(), cfg.getModel(), served);
             }
         } catch (Exception e) {
-            log.warn("LLM endpoint {} is not reachable from this container ({}). Notes will fall back until it is. "
-                    + "Check LLM_BASE_URL (not localhost) and that port is open to the Swarm nodes.",
-                    cfg.getBaseUrl(), e.getMessage());
+            warnOrInfo(defaultUses, "LLM endpoint {} is not reachable from this container ({}). " + impact
+                    + " Check LLM_BASE_URL (not localhost) and that the port is open to the Swarm nodes.", cfg.getBaseUrl(), e.getMessage());
         }
+    }
+
+    private static void warnOrInfo(boolean warn, String msg, Object... args) {
+        if (warn) log.warn(msg, args);
+        else log.info(msg, args);
     }
 }

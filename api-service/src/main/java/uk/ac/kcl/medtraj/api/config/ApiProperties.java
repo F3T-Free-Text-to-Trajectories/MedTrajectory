@@ -13,6 +13,16 @@ public class ApiProperties {
     private Bootstrap bootstrap = new Bootstrap();
     private Ingest ingest = new Ingest();
     private DatabaseImport databaseImport = new DatabaseImport();
+    private Extraction extraction = new Extraction();
+
+    /** The extraction service's defaults, shown to project owners choosing an extraction type. */
+    @Data
+    public static class Extraction {
+        private String defaultMode = "RULES";
+        private String defaultHybridBase = "RULES";
+        /** LLM_MODEL: the deployment's model, shown for information. */
+        private String model = "";
+    }
 
     @Data
     public static class Security {

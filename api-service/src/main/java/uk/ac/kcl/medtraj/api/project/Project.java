@@ -60,6 +60,15 @@ public class Project {
     @Embedded
     private AnalyticsSettings settings = new AnalyticsSettings();
 
+    @Embedded
+    private ExtractionSettings extraction = new ExtractionSettings();
+
+    /** Hibernate leaves an embedded value null when all its columns are null (every field at the default). */
+    public ExtractionSettings getExtraction() {
+        if (extraction == null) extraction = new ExtractionSettings();
+        return extraction;
+    }
+
     public String key() {
         return String.valueOf(id);
     }

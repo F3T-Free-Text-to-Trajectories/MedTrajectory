@@ -1,5 +1,5 @@
 {
- "_comment": "Added to medSpaCy's default ConText and section rules, using the same cues as the rule-based extractor (ClinicalLexicons.java). Categories: NEGATED_EXISTENCE, HYPOTHETICAL, HISTORICAL, FAMILY, POSSIBLE_EXISTENCE. Directions: FORWARD (modifies what follows), BACKWARD, BIDIRECTIONAL, TERMINATE (ends other cues' scope), PSEUDO (matches but modifies nothing: stops a longer phrase such as 'no improvement on X' being read as negation). max_scope limits how many tokens a cue reaches. Mount your own copy with MEDSPACY_RULES=/path/rules.json. A family cue does not mark a mention as family when the relative is speaking or present (followed by a word in family_speaking_verbs, or preceded by one in family_accompanying_words).",
+ "_comment": "Added to medSpaCy's default ConText and section rules, using the same cues as the rule-based extractor (ClinicalLexicons.java). Categories: NEGATED_EXISTENCE, HYPOTHETICAL, HISTORICAL, FAMILY, POSSIBLE_EXISTENCE. Directions: FORWARD (modifies what follows), BACKWARD, BIDIRECTIONAL, TERMINATE (ends other cues' scope), PSEUDO (matches but modifies nothing: stops a longer phrase such as 'no improvement on X' being read as negation). max_scope limits how many tokens a cue reaches. Mount your own copy with MEDSPACY_RULES=/path/rules.json. A family cue does not mark a mention as family when the relative is speaking or present (followed by a word in family_speaking_verbs, or preceded by one in family_accompanying_words). current_anchor: a present-tense phrase up to 40 characters before a medication, in the same clause, keeps it current (not historical) unless a history_between word sits between them. Time frames a month or more in the past (last year, N months/years ago, in 2019) make every medication in the sentence historical, up to a terminating word such as 'but'; more recent ones (2 weeks ago) do not.",
  "context": [
   {
    "literal": "lack of response",
@@ -817,6 +817,243 @@
     }
    ],
    "max_scope": 6
+  },
+  {
+   "literal": "over the years",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL"
+  },
+  {
+   "literal": "over many years",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL"
+  },
+  {
+   "literal": "has been treated with",
+   "category": "HISTORICAL",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "has",
+       "have",
+       "had"
+      ]
+     }
+    },
+    {
+     "LOWER": "been"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "treated",
+       "tried"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "with",
+       "on"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "literal": "trials of",
+   "category": "HISTORICAL",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "trial",
+       "trials"
+      ]
+     }
+    },
+    {
+     "LOWER": "of"
+    }
+   ]
+  },
+  {
+   "literal": "currently on",
+   "category": "CURRENT_ANCHOR",
+   "direction": "TERMINATE",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "currently",
+       "presently",
+       "now"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "on",
+       "taking",
+       "prescribed",
+       "receiving"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "literal": "remains on",
+   "category": "CURRENT_ANCHOR",
+   "direction": "TERMINATE",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "remains",
+       "remain",
+       "continues",
+       "continue",
+       "maintained"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "on",
+       "to"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "literal": "not currently on",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "FORWARD",
+   "pattern": [
+    {
+     "LOWER": "not"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "currently",
+       "presently",
+       "now",
+       "still"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "on",
+       "taking",
+       "prescribed"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "literal": "last year",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL",
+   "pattern": [
+    {
+     "LOWER": "last"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "year",
+       "summer",
+       "winter",
+       "spring",
+       "autumn",
+       "month"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "literal": "N months/years ago",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL",
+   "pattern": [
+    {
+     "LOWER": {
+      "REGEX": "^(\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|few|many)$"
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "month",
+       "months",
+       "year",
+       "years"
+      ]
+     }
+    },
+    {
+     "LOWER": "ago"
+    }
+   ]
+  },
+  {
+   "literal": "in 2019",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL",
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "in",
+       "since",
+       "during"
+      ]
+     }
+    },
+    {
+     "TEXT": {
+      "REGEX": "^(19|20)\\d\\d$"
+     }
+    }
+   ]
+  },
+  {
+   "literal": "earlier this year",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL",
+   "pattern": [
+    {
+     "LOWER": "earlier"
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "this",
+       "last"
+      ]
+     }
+    },
+    {
+     "LOWER": "year"
+    }
+   ]
+  },
+  {
+   "literal": "back in",
+   "category": "HISTORICAL",
+   "direction": "BIDIRECTIONAL"
   }
  ],
  "sections": [
@@ -970,5 +1207,7 @@
   "to",
   "from",
   "and"
- ]
+ ],
+ "current_anchor": "\\b(?:(?:is |are )?(?:currently|presently|now) (?:on|taking|prescribed|receiving|maintained on)|(?:is|are) (?:still |now )?(?:on|taking)|remains? on|continues? (?:on|to take)|maintained on)\\b",
+ "history_between": "\\b(?:previously|previous|past|history|historically|was on|had been|used to|tried)\\b"
 }

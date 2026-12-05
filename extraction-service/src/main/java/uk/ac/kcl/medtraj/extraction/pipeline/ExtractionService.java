@@ -1,5 +1,7 @@
 package uk.ac.kcl.medtraj.extraction.pipeline;
 
+import uk.ac.kcl.medtraj.extraction.ExtractorRegistry;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +46,7 @@ public class ExtractionService {
 
     private final DocumentStore store;
     private final ScopeCache scopes;
-    private final MedicationExtractor extractor;
+    private final ExtractorRegistry extractors;
     private final KafkaTemplate<String, String> kafka;
     private final ObjectMapper mapper;
 
@@ -94,8 +96,9 @@ public class ExtractionService {
             report(event, PipelineEvent.Status.FAILED, 0, "Note not found");
             return;
         }
-        ConceptMatcher scope = scopes.get(event.projectId(), event.scopeVersion());
-        List<MedicationMention> mentions = extractor.extract(note.toClinicalNote(), scope);
+        ScopeCache.ProjectScope scope = scopes.get(event.projectId(), event.scopeVersion());
+        MedicationExtractor extractor = extractors.forChoice(scope.extraction());
+        List<MedicationMention> mentions = extractor.extract(note.toClinicalNote(), scope.matcher());
         store.replaceMentions(note, mentions);
         String extractorName = mentions.isEmpty() ? extractor.name() : mentions.get(0).extractor();
         store.markNote(note.docId(), NoteDocument.DONE, extractorName, mentions.size(), null);
@@ -105,7 +108,8 @@ public class ExtractionService {
     private void fail(DocumentIngestedEvent event, Exception e) {
         log.warn("Extraction failed for {}: {}", event.docId(), rootMessage(e));
         try {
-            store.markNote(event.docId(), NoteDocument.FAILED, extractor.name(), null, e.toString());
+            store.markNote(event.docId(), NoteDocument.FAILED,
+                    extractors.forChoice(scopes.cachedExtraction(event.projectId())).name(), null, e.toString());
         } catch (Exception ignored) {
             // the note may not exist or the store may be down; the pipeline event still records the failure
         }
@@ -132,7 +136,7 @@ public class ExtractionService {
 
     private void report(DocumentIngestedEvent event, PipelineEvent.Status status, int mentions, String error) {
         PipelineEvent pe = new PipelineEvent(event.jobId(), event.projectId(), event.docId(), status, mentions,
-                extractor.name(), error, Instant.now());
+                extractors.forChoice(scopes.cachedExtraction(event.projectId())).name(), error, Instant.now());
         try {
             kafka.send(Topics.PIPELINE_EVENTS, event.jobId(), mapper.writeValueAsString(pe));
         } catch (JsonProcessingException e) {

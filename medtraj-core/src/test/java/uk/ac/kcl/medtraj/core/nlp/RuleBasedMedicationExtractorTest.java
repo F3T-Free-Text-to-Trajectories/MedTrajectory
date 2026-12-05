@@ -141,6 +141,54 @@ class RuleBasedMedicationExtractorTest {
     }
 
     @Test
+    void treatmentHistoryListIsHistoricalAndOnlyTheCurrentMentionIsCurrent() {
+        List<MedicationMention> ms = run("According to her notes she has been treated with Sertraline, Olanzapine and "
+                + "Aripiprazole only over the years.  She is currently on 2.5 mg Aripiprazole mane and was previously on 5 mg "
+                + "but felt that dose made her more unwell.  She described 2.5 mg as a wonder drug.  She had previously been "
+                + "on Olanzapine up to 22.5 mg daily, however, she said this at that dose had caused excess sedation.");
+        assertEquals(List.of(Certainty.HISTORICAL, Certainty.HISTORICAL, Certainty.HISTORICAL, Certainty.CURRENT, Certainty.HISTORICAL),
+                ms.stream().map(MedicationMention::certainty).toList());
+        MedicationMention current = ms.get(3);
+        assertEquals("aripiprazole", current.conceptId());
+        assertEquals(2.5, current.doseValue());
+        assertEquals(List.of("Sedation"), ms.get(4).sideEffects().stream().map(SideEffectFinding::name).toList());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource(delimiter = '|', value = {
+            "He was previously on olanzapine but is now on clozapine.|HISTORICAL,CURRENT",
+            "He is on the ward and previously took olanzapine.|HISTORICAL",
+            "Has been on clozapine for 3 years.|CURRENT",
+            "Over the years she has tried sertraline and haloperidol.|HISTORICAL,HISTORICAL",
+            "She remains on clozapine, which she has taken over the years.|CURRENT",
+            "Not currently on clozapine.|NEGATED", "He is not on olanzapine.|NEGATED",
+            "In 2019 he was switched from risperidone to aripiprazole.|HISTORICAL,HISTORICAL",
+            "Started olanzapine 2 weeks ago, tolerating it well.|CURRENT",
+            "She is currently on sertraline 100mg, which was started last year.|CURRENT",
+            "Last year she stopped her clozapine but she is now on olanzapine.|HISTORICAL,CURRENT",
+            "Three months ago clozapine was increased.|HISTORICAL",
+            "Unsure whether to restart clozapine.|HYPOTHETICAL"})
+    void presentTenseCuesKeepOnlyTheirOwnMedicationCurrent(String text, String expected) {
+        assertEquals(List.of(expected.split(",")), run(text).stream().map(m -> m.certainty().name()).toList(), text);
+    }
+
+    @Test
+    void doseChangeTakesTheNewDoseIncludingFromTheNextSentence() {
+        MedicationMention m = only("She stated that at the end of last year she tried to reduce her Sertraline because she "
+                + "wondered whether it related to the abdominal pain she was suffering from.  She reduced the dose from 60 mg to 40 mg.");
+        assertEquals(Certainty.HISTORICAL, m.certainty());     // an event placed at the end of last year
+        assertEquals(MedicationAction.DECREASE, m.action());
+        assertEquals(40.0, m.doseValue());
+        assertTrue(m.evidence().endsWith("from 60 mg to 40 mg."), m.evidence());
+
+        assertEquals(40.0, only("She reduced her Sertraline from 60 mg to 40 mg.").doseValue());
+        MedicationMention up = only("Olanzapine from 10mg to 15mg nocte.");
+        assertEquals(15.0, up.doseValue());
+        assertEquals(MedicationAction.INCREASE, up.action());
+        assertEquals(10.0, only("Olanzapine 10mg nocte. Mood improved, the dose was well tolerated.").doseValue());
+    }
+
+    @Test
     void hypotheticalMentionsAreFlagged() {
         MedicationMention m = only("Discussed starting clozapine with the team.");
         assertEquals(Certainty.HYPOTHETICAL, m.certainty());
