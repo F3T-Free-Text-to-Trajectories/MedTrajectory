@@ -256,6 +256,32 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/eval:/eval" --entrypoint jav
 
 Each arm writes `runs/<arm>/mentions.jsonl` (one line per note, with its latency and extractor labels) and `runs/<arm>/summary.json` (fallbacks, latency percentiles, token use). An interrupted arm resumes where it stopped.
 
+### Copied text: older notes and letters pasted into a note
+Clinicians often paste older notes, letters or email threads into a new note (for example a bundle of
+correspondence, so the scanned originals never have to be reopened). Read as the new note's own text, their
+medications and side effects would look current at the new note's date. MedTrajectory recognises such text by
+content, whatever the note type:
+
+* **Copied from an earlier uploaded note.** Each note is stored with fingerprints of its text (overlapping
+  8-word sequences, thinned by winnowing). Before a note is extracted, the patient's earlier notes sharing
+  fingerprints with it are aligned with it, and every shared stretch of at least `COPIES_MIN_WORDS` words (30)
+  is found. A mention in such a stretch belongs to the original note, which has it already on its own date: it
+  is kept (and shown) but left out of trajectories and episodes. Notes are not extracted in date order, so a
+  note also re-checks the later notes that copy it.
+* **Copy-forward.** Text copied from a note at most `COPIES_FORWARD_DAYS` days older (30) is treated as
+  reaffirmed (yesterday's note edited and saved again), and its mentions count as fresh.
+* **An older document whose original was never uploaded.** A stretch introduced by an email header
+  ("-----Original Message-----", a From / Sent block) or a letter's "Dictated:", "Typed:", "Date of letter:"
+  or "… dated <date>" line, dated more than `COPIES_FORWARD_DAYS` before the note, is placed on the timeline at
+  its own date. Fields of the note itself, such as "Date of admission", are not treated as other documents.
+
+The note viewer shades copied stretches (grey, with the original note in the tooltip) and pasted older
+documents (amber), and the mention table says where each mention comes from. The mentions export has two
+extra columns, `copied_from_note` and `source_date`. `COPIES_ENABLED=false` switches the detection off.
+
+Notes uploaded before this feature have no fingerprints: **Re-run extraction** adds them first, then
+re-extracts, so existing projects benefit without a new upload.
+
 ### Derived patterns (`medtraj-core/.../analytics`)
 * **Episodes.** Dated observations of the same medication, from notes and prescription records, are merged
   when they are ≤ `maxGapDays` apart. An explicit stop or switch closes an episode. An episode near the end
@@ -309,7 +335,8 @@ used consistently in the exports.
 
 ### Research-ready exports (CSV)
 `episodes`, `patterns`, `polypharmacy`, `patients` (per-patient metrics) and `mentions`.
-The mentions export contains attributes and offsets but no note text.
+The mentions export contains attributes and offsets but no note text; `copied_from_note` and `source_date`
+say when a mention comes from copied text (see *Copied text* above).
 
 ## Development
 
@@ -328,7 +355,10 @@ mvn -pl extraction-service spring-boot:run
 cd frontend && npm install && npm run dev       # http://localhost:5173, proxies /api to :8080
 ```
 
-Regenerate the synthetic dataset with `python3 tools/generate_synthetic_data.py --patients 80 --seed 42`.
+Regenerate the synthetic dataset with `python3 tools/generate_synthetic_data.py --patients 80 --seed 42`. About a
+quarter of its patients have correspondence that copies older text: a clinic letter, an amended copy a few days
+later, and a bundle that pastes the letter in with a forwarded email from an earlier date, one example of each case
+in *Copied text* above.
 
 ### Repository layout
 ```

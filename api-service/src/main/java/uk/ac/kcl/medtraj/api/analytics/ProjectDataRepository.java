@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+import uk.ac.kcl.medtraj.common.search.DocumentStore;
 import uk.ac.kcl.medtraj.common.search.Indices;
 import uk.ac.kcl.medtraj.common.search.MedicationDocument;
 import uk.ac.kcl.medtraj.common.search.MentionDocument;
@@ -30,6 +31,7 @@ public class ProjectDataRepository {
 
     private final OpenSearchClient client;
     private final Indices indices;
+    private final uk.ac.kcl.medtraj.common.copies.CopyDetector copies;
 
     public record ProjectStats(long notes, long patients, long medicationRecords, long unmappedMedicationRecords,
                                long mentions, long pendingNotes, long failedNotes, long pausedNotes, long cancelledNotes) {
@@ -46,7 +48,15 @@ public class ProjectDataRepository {
     public record PageDto<T>(List<T> items, long total, int page, int size) {
     }
 
-    public record DocumentDetail(NoteSummary note, String text, List<MentionDocument> mentions) {
+    /**
+     * A stretch of a note that is not its own: COPIED from an earlier uploaded note ({@code sourceDocId}), or an
+     * EMBEDDED older document (dated {@code sourceDate}) pasted in.
+     */
+    public record CopiedText(int start, int end, String kind, String sourceDocId, String sourceNoteId,
+                             LocalDate sourceDate) {
+    }
+
+    public record DocumentDetail(NoteSummary note, String text, List<MentionDocument> mentions, List<CopiedText> copies) {
     }
 
     // ------------------------------------------------------------------ stats
@@ -140,7 +150,7 @@ public class ProjectDataRepository {
         if (patientId != null && !patientId.isBlank()) sort.addObject().put("date", "asc");
         else sort.addObject().put("date", "desc");
         sort.addObject().put("docId", "asc");
-        body.putObject("_source").putArray("excludes").add("text");
+        body.putObject("_source").putArray("excludes").add("text").add(DocumentStore.FINGERPRINTS);
         if (text != null && !text.isBlank()) {
             ObjectNode hl = body.putObject("highlight");
             hl.putObject("fields").putObject("text").put("fragment_size", 160).put("number_of_fragments", 1);
@@ -163,7 +173,7 @@ public class ProjectDataRepository {
     }
 
     public DocumentDetail document(String projectKey, String docId) {
-        JsonNode res = client.getOrNull("/" + indices.notes() + "/_doc/" + docId);
+        JsonNode res = client.getOrNull("/" + indices.notes() + "/_doc/" + docId + "?_source_excludes=" + DocumentStore.FINGERPRINTS);
         if (res == null || !res.path("found").asBoolean(false)) return null;
         JsonNode src = res.path("_source");
         if (!projectKey.equals(src.path("projectId").asText())) return null; // never cross project boundaries
@@ -171,7 +181,31 @@ public class ProjectDataRepository {
         client.scan(indices.mentions(), Queries.project(projectKey).term("docId", docId).build(),
                 List.of("mentionId"), null, PAGE, hit -> mentions.add(client.convert(hit.path("_source"), MentionDocument.class)));
         mentions.sort((a, b) -> Integer.compare(a.start(), b.start()));
-        return new DocumentDetail(toSummary(src, null), src.path("text").asText(""), mentions);
+        String text = src.path("text").asText("");
+        return new DocumentDetail(toSummary(src, null), text, mentions,
+                copiedText(projectKey, src.path("patientId").asText(null), docId, parseDate(src.path("date").asText(null)), text));
+    }
+
+    /** The stretches of a note copied from older notes or pasted in as older documents, for the note viewer. */
+    private List<CopiedText> copiedText(String projectKey, String patientId, String docId, LocalDate date, String text) {
+        List<CopiedText> out = new ArrayList<>();
+        try {
+            var a = copies.analyse(projectKey, patientId, docId, date, text);
+            for (var c : a.olderCopies()) {
+                out.add(new CopiedText(c.start(), c.end(), "COPIED", c.sourceDocId(),
+                        c.sourceDocId() != null && c.sourceDocId().startsWith(projectKey + ":")
+                                ? c.sourceDocId().substring(projectKey.length() + 1) : c.sourceDocId(), c.sourceDate()));
+            }
+            for (var s : a.embedded()) {
+                if (date != null && java.time.temporal.ChronoUnit.DAYS.between(s.date(), date) > a.forwardDays()) {
+                    out.add(new CopiedText(s.start(), s.end(), "EMBEDDED", null, null, s.date()));
+                }
+            }
+        } catch (Exception e) {
+            // the note is still shown, just without the copied stretches marked
+        }
+        out.sort(java.util.Comparator.comparingInt(CopiedText::start));
+        return out;
     }
 
     // ------------------------------------------------------------------ observations for analytics
@@ -185,8 +219,11 @@ public class ProjectDataRepository {
         scope.forEach(c -> byId.put(c.id(), c));
         List<String> ids = List.copyOf(byId.keySet());
 
-        forEachMention(projectKey, ids, patientId, m -> out.add(
-                MedicationObservation.fromMention(m.patientId(), m.date(), m.docId(), m.toMention())));
+        // a mention copied from an older note is that note's (counted there); one in an older document pasted
+        // into the note is placed at that document's date
+        forEachMention(projectKey, ids, patientId, m -> {
+            if (!m.copied()) out.add(MedicationObservation.fromMention(m.patientId(), m.effectiveDate(), m.docId(), m.toMention()));
+        });
         client.scan(indices.medications(), Queries.project(projectKey).terms("conceptId", ids)
                         .term("patientId", patientId).build(), List.of("recordId"), null, PAGE, hit -> {
             MedicationDocument d = client.convert(hit.path("_source"), MedicationDocument.class);

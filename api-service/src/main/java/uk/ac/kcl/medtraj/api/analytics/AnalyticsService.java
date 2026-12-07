@@ -308,7 +308,7 @@ public class AnalyticsService {
                     csv.printRecord("patient_id", "note_id", "note_date", "note_type", "concept_id", "medication",
                             "drug_class", "matched_text", "start", "end", "dose", "frequency", "route", "action",
                             "certainty", "response", "adherence", "discontinuation_reason", "side_effects",
-                            "negated_side_effects", "confidence", "extractor");
+                            "negated_side_effects", "confidence", "extractor", "copied_from_note", "source_date");
                     List<String> ids = scope.stream().map(OntologyConcept::id).toList();
                     if (!ids.isEmpty()) {
                         data.forEachMention(String.valueOf(projectId), ids, null, m -> {
@@ -320,7 +320,9 @@ public class AnalyticsService {
                                         String.join("|", m.assertedSideEffects()),
                                         String.join("|", m.sideEffects().stream().filter(SideEffectFinding::negated)
                                                 .map(SideEffectFinding::name).toList()),
-                                        m.confidence(), m.extractor());
+                                        m.confidence(), m.extractor(),
+                                        m.copiedFrom() == null ? "" : sourceIdOf(projectId, m.copiedFrom()),
+                                        m.sourceDate() == null ? "" : m.sourceDate());
                             } catch (IOException e) {
                                 throw new java.io.UncheckedIOException(e);
                             }

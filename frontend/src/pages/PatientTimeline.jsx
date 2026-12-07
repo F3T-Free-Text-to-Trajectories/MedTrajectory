@@ -143,7 +143,7 @@ function DocumentPanel({ projectId, docId, focusStart, onSelectMention, onClose 
           className="doc-panel">
       <ErrorBox error={error} />
       {!data ? <Spinner /> : (
-        <LinkedNote key={docId} text={data.text} mentions={data.mentions} focusStart={focusStart}
+        <LinkedNote key={docId} text={data.text} mentions={data.mentions} copies={data.copies} focusStart={focusStart}
                     onSelectMention={onSelectMention} />
       )}
     </Card>

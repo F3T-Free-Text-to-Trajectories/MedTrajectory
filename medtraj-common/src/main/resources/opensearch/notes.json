@@ -51,6 +51,9 @@
       "extractedAt": {
         "type": "date",
         "format": "strict_date||strict_date_optional_time||epoch_millis"
+      },
+      "fp": {
+        "type": "keyword"
       }
     }
   }

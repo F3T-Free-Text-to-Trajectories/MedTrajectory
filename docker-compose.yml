@@ -85,6 +85,9 @@ services:
       DB_USERNAME: medtraj
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       OPENSEARCH_URL: http://opensearch:9200
+      COPIES_ENABLED: ${COPIES_ENABLED:-true}               # copied-text detection (README: copied text)
+      COPIES_FORWARD_DAYS: ${COPIES_FORWARD_DAYS:-30}
+      COPIES_MIN_WORDS: ${COPIES_MIN_WORDS:-30}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MEDTRAJ_JWT_SECRET: ${MEDTRAJ_JWT_SECRET:?set MEDTRAJ_JWT_SECRET in .env}
       MEDTRAJ_SERVICE_TOKEN: ${MEDTRAJ_SERVICE_TOKEN:?set MEDTRAJ_SERVICE_TOKEN in .env}
@@ -112,6 +115,9 @@ services:
       args: { MODULE: extraction-service }
     environment:
       OPENSEARCH_URL: http://opensearch:9200
+      COPIES_ENABLED: ${COPIES_ENABLED:-true}               # copied-text detection (README: copied text)
+      COPIES_FORWARD_DAYS: ${COPIES_FORWARD_DAYS:-30}
+      COPIES_MIN_WORDS: ${COPIES_MIN_WORDS:-30}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       API_BASE_URL: http://api-service:8080
       MEDTRAJ_SERVICE_TOKEN: ${MEDTRAJ_SERVICE_TOKEN}

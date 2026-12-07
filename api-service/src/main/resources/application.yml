@@ -38,6 +38,10 @@ spring:
         max-size: 4
 
 medtraj:
+  copies:                                   # text copied from a patient's older notes (see README)
+    enabled: ${COPIES_ENABLED:true}
+    forward-days: ${COPIES_FORWARD_DAYS:30} # copied from a note at most this old: copy-forward, counts as fresh
+    min-words: ${COPIES_MIN_WORDS:30}       # shortest copied stretch, in words
   opensearch:
     url: ${OPENSEARCH_URL:http://localhost:9200}
     username: ${OPENSEARCH_USERNAME:}

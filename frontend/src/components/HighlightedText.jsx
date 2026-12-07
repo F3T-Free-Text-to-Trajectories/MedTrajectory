@@ -6,7 +6,7 @@ import { ACTION_LABELS, CERTAINTY_LABELS, RESPONSE, classColor } from '../format
  * table so that mention's row lines up with it, and clicking a row does the same for the highlight in the note.
  * On narrow screens the two stack and the page scrolls to the other one instead.
  */
-export function LinkedNote({ text, mentions, focusStart, onSelectMention }) {
+export function LinkedNote({ text, mentions, copies = [], focusStart, onSelectMention }) {
   const [active, setActive] = useState(null)
   const notePane = useRef(null)
   const tablePane = useRef(null)
@@ -35,7 +35,9 @@ export function LinkedNote({ text, mentions, focusStart, onSelectMention }) {
   return (
     <div className="doc-grid">
       <div className="doc-pane" ref={notePane}>
-        <HighlightedText text={text} mentions={mentions} activeIndex={active} onSelect={(i, el) => select(i, el, true)} />
+        <CopiedNotice copies={copies} />
+        <HighlightedText text={text} mentions={mentions} copies={copies} activeIndex={active}
+                         onSelect={(i, el) => select(i, el, true)} />
       </div>
       <div className="doc-pane" ref={tablePane}>
         <MentionTable mentions={mentions} activeIndex={active} onSelect={(i, el) => select(i, el, false)} />
@@ -68,7 +70,30 @@ function alignWith(target, pane, clicked, clickedPane, pending = false) {
  * Renders a note with extracted medication mentions and side effects highlighted, so every
  * structured output can be checked against its source text.
  */
-export default function HighlightedText({ text, mentions, activeIndex, onSelect }) {
+const fmtDate = d => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '?')
+
+/** One line above a note that contains text from older notes or documents. */
+export function CopiedNotice({ copies }) {
+  if (!copies?.length) return null
+  const copied = copies.filter(c => c.kind === 'COPIED'), pasted = copies.filter(c => c.kind === 'EMBEDDED')
+  return (
+    <p className="copied-notice small">
+      {copied.length > 0 && <>Shaded text is copied from older notes ({[...new Set(copied.map(c => fmtDate(c.sourceDate)))].join(', ')}):
+        its medications are counted on those notes, not again here. </>}
+      {pasted.length > 0 && <>Text in older documents pasted in ({[...new Set(pasted.map(c => fmtDate(c.sourceDate)))].join(', ')}) is
+        placed on the timeline at their dates.</>}
+    </p>
+  )
+}
+
+/** Where a mention's text comes from, if not the note itself. */
+export function originLabel(m) {
+  if (m.copiedFrom) return `copied from the note of ${fmtDate(m.sourceDate)}, not counted again`
+  if (m.sourceDate) return `dated ${fmtDate(m.sourceDate)} (pasted document)`
+  return null
+}
+
+export default function HighlightedText({ text, mentions, copies = [], activeIndex, onSelect }) {
   const marks = []
   mentions.forEach((m, i) => {
     marks.push({ start: m.start, end: m.end, kind: 'drug', i, color: classColor(m.drugClass) })
@@ -99,7 +124,45 @@ export default function HighlightedText({ text, mentions, activeIndex, onSelect 
     pos = mk.end
   }
   if (pos < text.length) parts.push(<span key="tail">{text.slice(pos)}</span>)
-  return <div className="note-text">{parts}</div>
+  return <div className="note-text">{copies.length ? shadeCopies(parts, text, copies) : parts}</div>
+}
+
+/** Wraps the rendered pieces of a note in shading for its copied stretches (pieces are cut at their edges). */
+function shadeCopies(parts, text, copies) {
+  // the start of each rendered piece, from the keys set above (t<pos>, m<start>-<kind>, tail)
+  const out = []
+  let group = null
+  const regionAt = pos => copies.find(c => c.start <= pos && pos < c.end)
+  let pos = 0
+  for (const p of parts) {
+    const start = p.key === 'tail' ? pos : Number(String(p.key).slice(1).split('-')[0])
+    const len = typeof p.props.children === 'string' ? p.props.children.length : 0
+    const pieces = []
+    if (p.type === 'span' && len) {           // plain text may cross a region edge: cut it there
+      let a = start
+      const edges = copies.flatMap(c => [c.start, c.end]).filter(e => e > start && e < start + len).sort((x, y) => x - y)
+      for (const e of [...edges, start + len]) {
+        pieces.push({ start: a, node: <span key={`t${a}`}>{text.slice(a, e)}</span> })
+        a = e
+      }
+    } else {
+      pieces.push({ start, node: p })
+    }
+    for (const piece of pieces) {
+      const r = regionAt(piece.start)
+      if (!group || group.r !== r) {
+        group = { r, nodes: [] }
+        out.push(group)
+      }
+      group.nodes.push(piece.node)
+    }
+    pos = start + len
+  }
+  return out.map((g, i) => g.r
+    ? <span key={`c${i}`} className={`copied copied-${g.r.kind.toLowerCase()}`}
+            title={g.r.kind === 'COPIED' ? `Copied from note ${g.r.sourceNoteId} of ${fmtDate(g.r.sourceDate)}`
+              : `Older document of ${fmtDate(g.r.sourceDate)} pasted in`}>{g.nodes}</span>
+    : <span key={`c${i}`}>{g.nodes}</span>)
 }
 
 /** Table of the structured attributes extracted for each mention. */
@@ -118,7 +181,8 @@ export function MentionTable({ mentions, activeIndex, onSelect }) {
               <div className="muted small">“{m.matchedText}”</div></td>
             <td>{ACTION_LABELS[m.action]}{m.discontinuationReason && m.discontinuationReason !== 'UNKNOWN'
               ? <div className="muted small">reason: {m.discontinuationReason.replace('_', ' ').toLowerCase()}</div> : null}</td>
-            <td>{CERTAINTY_LABELS[m.certainty]}{m.adherence && <div className="muted small">{m.adherence.replace('_', '-').toLowerCase()}</div>}</td>
+            <td>{CERTAINTY_LABELS[m.certainty]}{m.adherence && <div className="muted small">{m.adherence.replace('_', '-').toLowerCase()}</div>}
+              {originLabel(m) && <div className={`small ${m.copiedFrom ? 'copied-label' : 'pasted-label'}`}>{originLabel(m)}</div>}</td>
             <td>{[m.dose, m.frequency, m.route].filter(Boolean).join(' · ') || '–'}</td>
             <td>{m.response ? <span className="resp"><span className="resp-dot" style={{ background: RESPONSE[m.response].color }} />{RESPONSE[m.response].label}</span> : '–'}</td>
             <td>{(m.sideEffects || []).map((s, j) => (

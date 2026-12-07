@@ -42,16 +42,36 @@ public record MentionDocument(String projectId,
                               List<String> assertedSideEffects,
                               double confidence,
                               String extractor,
-                              Instant extractedAt) {
+                              Instant extractedAt,
+                              /* copied from this earlier note (its docId): left out of trajectories */
+                              String copiedFrom,
+                              /* the date of the document the text really comes from, when not the note's own */
+                              LocalDate sourceDate) {
 
     public static MentionDocument of(NoteDocument note, int index, MedicationMention m, Instant extractedAt) {
+        return of(note, index, m, extractedAt, null);
+    }
+
+    public static MentionDocument of(NoteDocument note, int index, MedicationMention m, Instant extractedAt,
+                                     uk.ac.kcl.medtraj.common.copies.CopyOrigin origin) {
         return new MentionDocument(note.projectId(), note.docId() + "-" + index, note.docId(), note.patientId(),
                 note.date(), note.noteType(), m.conceptId(), m.conceptName(), m.drugClass(), m.matchedText(),
                 m.start(), m.end(), m.evidence(), m.evidenceStart(), m.evidenceEnd(), m.dose(), m.doseValue(),
                 m.doseUnit(), m.frequency(), m.route(), m.action(), m.certainty(), m.response(), m.adherence(),
                 m.discontinuationReason(), m.sideEffects(),
                 m.assertedSideEffects().stream().map(SideEffectFinding::name).distinct().toList(),
-                m.confidence(), m.extractor(), extractedAt);
+                m.confidence(), m.extractor(), extractedAt,
+                origin == null ? null : origin.docId(), origin == null ? null : origin.date());
+    }
+
+    /** Copied from an earlier note that has the mention itself: not counted again. */
+    public boolean copied() {
+        return copiedFrom != null;
+    }
+
+    /** The date this mention belongs on the timeline: its source document's, if it is a pasted older document. */
+    public LocalDate effectiveDate() {
+        return sourceDate != null && copiedFrom == null ? sourceDate : date;
     }
 
     public MedicationMention toMention() {

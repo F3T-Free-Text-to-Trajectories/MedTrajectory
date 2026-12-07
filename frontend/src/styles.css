@@ -296,3 +296,10 @@ h1 .badge { margin-left: 6px; }
 .landscape svg { user-select: none; -webkit-user-select: none; }
 .landscape svg:focus:not(:focus-visible) { outline: none; }
 .chart .l3-label { paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round; }
+
+/* text copied from older notes, and older documents pasted in (copied-text detection) */
+.copied-copied { background: color-mix(in srgb, var(--text-3, #888) 14%, transparent); border-radius: 2px; }
+.copied-embedded { background: color-mix(in srgb, #d9a400 16%, transparent); border-radius: 2px; }
+.copied-notice { margin: 0 0 8px; padding: 6px 8px; border-left: 3px solid var(--border, #ccc); color: var(--text-2, #555); }
+.copied-label { color: var(--text-3, #777); }
+.pasted-label { color: #8a6d00; }

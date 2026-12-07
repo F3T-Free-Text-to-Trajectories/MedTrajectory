@@ -335,6 +335,10 @@ public class IngestWorker {
         String projectKey = String.valueOf(projectId);
         try {
             jobs.startPhase(jobId, Phase.QUEUEING);
+            // notes uploaded before copied-text detection have no fingerprints: add them first, so any note can be
+            // found as the source of a copy
+            long fp = store.backfillFingerprints(projectKey);
+            if (fp > 0) jobs.note(jobId, fp + " note(s) fingerprinted for copied-text detection.");
             store.markAllPending(projectKey, jobId);
             List<Queued> batch = new ArrayList<>();
             int[] total = {0};

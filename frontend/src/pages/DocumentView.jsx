@@ -26,7 +26,7 @@ export default function DocumentView() {
           <span><mark className="hl hl-se-neg">negated</mark></span>
         </div>
         <p className="muted small">Click a highlight or a row in the table to line the two up.</p>
-        <LinkedNote text={data.text} mentions={data.mentions} />
+        <LinkedNote text={data.text} mentions={data.mentions} copies={data.copies} />
       </Card>
     </div>
   )

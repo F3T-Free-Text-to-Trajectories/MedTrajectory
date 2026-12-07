@@ -45,7 +45,8 @@ class ExtractionServiceTest {
     @BeforeEach
     void setUp() {
         service = new ExtractionService(store, scopes, new uk.ac.kcl.medtraj.extraction.ExtractorRegistry(
-                new uk.ac.kcl.medtraj.extraction.ExtractionProperties(), null, null, new RuleBasedMedicationExtractor()), kafka, mapper);
+                new uk.ac.kcl.medtraj.extraction.ExtractionProperties(), null, null, new RuleBasedMedicationExtractor()), kafka, mapper,
+                new uk.ac.kcl.medtraj.common.copies.CopyDetector(store, new uk.ac.kcl.medtraj.common.copies.CopyDetectionProperties()));
         service.sleeper = sleeps::add;
         when(store.getNote("doc")).thenReturn(new NoteDocument("1", "doc", "doc", "p1", LocalDate.of(2021, 1, 1), "Note",
                 "Started olanzapine 10mg nocte.", "job", NoteDocument.PENDING, null, null, null, null, null));
@@ -60,7 +61,7 @@ class ExtractionServiceTest {
         service.process(EVENT);
 
         assertThat(sleeps).containsExactly(2_000L, 4_000L);
-        verify(store).replaceMentions(any(), argThat(m -> m.size() == 1));
+        verify(store).replaceMentions(any(), argThat(m -> m.size() == 1), any());
         verify(store).markNote(eq("doc"), eq(NoteDocument.DONE), anyString(), eq(1), isNull());
         verify(store, never()).markNote(anyString(), eq(NoteDocument.FAILED), anyString(), any(), anyString());
         verify(kafka).send(eq(Topics.PIPELINE_EVENTS), eq("job"), contains("\"EXTRACTED\""));
@@ -80,7 +81,7 @@ class ExtractionServiceTest {
     @Test
     void problemsWithTheNoteItselfFailImmediately() {
         when(scopes.get("1", 1)).thenReturn(SCOPE);
-        doThrow(new IllegalStateException("3 mentions failed to index")).when(store).replaceMentions(any(), any());
+        doThrow(new IllegalStateException("3 mentions failed to index")).when(store).replaceMentions(any(), any(), any());
 
         service.process(EVENT);
 
@@ -104,7 +105,7 @@ class ExtractionServiceTest {
                     "Started olanzapine 10mg nocte.", c[1], c[0], null, null, null, null, null));
             service.process(EVENT);
         }
-        verify(store, never()).replaceMentions(any(), any());
+        verify(store, never()).replaceMentions(any(), any(), any());
         verify(store, never()).markNote(anyString(), anyString(), any(), any(), any());
         verify(kafka, never()).send(anyString(), anyString(), anyString());
     }

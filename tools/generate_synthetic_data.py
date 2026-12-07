@@ -9,6 +9,12 @@ so the tool can be demonstrated, tested and reused without access to CRIS.
 
 Usage:
     python3 tools/generate_synthetic_data.py --patients 80 --seed 42 --out sample-data
+
+Some patients also get correspondence that copies older text, to show copied-text detection (README: Copied
+text): a clinic letter, an amended copy of it a few days later (copy-forward: counts as fresh), and a bundle
+months or years later that pastes the letter in (copied: counted on the letter, not again) together with a
+forwarded email from an earlier date that was never uploaded on its own (placed at the email's date). These
+are added after the other notes with their own random generator, so the rest of the dataset is unchanged.
 """
 import argparse
 import csv
@@ -285,6 +291,46 @@ def simulate(p: Patient):
         p.note(d, "Clozapine was offered; he declined clozapine at this stage.", "Outpatient letter")
 
 
+ALL_DRUGS = sorted(set(DOSES) | set(LAI), key=len, reverse=True)
+
+
+def drugs_in(text):
+    low = text.lower()
+    return [d for d in ALL_DRUGS if d in low]
+
+
+def correspondence(pid, notes, rng):
+    """Copied-text examples for one patient: (date, type, text) notes, or none if the history is too short."""
+    with_drug = [(d, t, x) for d, t, x in notes if drugs_in(x)]
+    if len(with_drug) < 3:
+        return []
+    first_d, _, first_x = with_drug[rng.randint(0, len(with_drug) // 3)]
+    later = [n for n in with_drug if (n[0] - first_d).days >= 240]
+    if not later:
+        return []
+    bundle_d, _, now_x = later[rng.randint(0, len(later) - 1)]
+    drug, now_drug = drugs_in(first_x)[0], drugs_in(now_x)[0]
+    dose = rng.choice(DOSES.get(drug, ["a stable dose"]))
+    effect = rng.choice(SIDE_EFFECTS.get(drug, ["drowsiness"]))
+    letter = (f"Dear Dr ZZZZZ, Thank you for asking me to see ZZZZZ in the outpatient clinic today. He is currently "
+              f"taking {drug} {dose} daily, which he takes regularly with support from his family. He reports some "
+              f"{effect}, which he finds manageable, and he says the voices are quieter than they were last month. "
+              f"There were no concerns about his risk to himself or to others. We agreed to continue {drug} at the "
+              f"same dose for now and to review him again in clinic in three months, with routine blood tests "
+              f"beforehand. Yours sincerely, ZZZZZ, Consultant Psychiatrist.")
+    amended = letter + " Addendum: blood test results were received today and are within the normal range."
+    old_email_d = first_d - dt.timedelta(days=rng.randint(200, 500))
+    old_drug = rng.choice([d for d in FIRST_LINE if d != drug])
+    email = (f"-----Original Message-----\nFrom: ZZZZZ\nSent: {old_email_d.day} {old_email_d.strftime('%B %Y')}\n"
+             f"Subject: medication query\nHe is taking {old_drug} {rng.choice(DOSES[old_drug])} at night and asked "
+             f"whether it could be changed because of side effects.")
+    bundle = (f"Correspondence bundle received from the GP practice and uploaded for reference. Today he remains on "
+              f"{now_drug} and was seen briefly when he collected his prescription.\n\n{letter}\n\n{email}")
+    return [(first_d, "Clinic letter", letter),
+            (first_d + dt.timedelta(days=rng.randint(2, 6)), "Clinic letter", amended),
+            (bundle_d + dt.timedelta(days=1), "Correspondence", bundle)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--patients", type=int, default=80)
@@ -302,6 +348,14 @@ def main():
             notes.append((p.id, d.isoformat(), t, text))
         for d, raw in sorted(p.records):
             meds.append((p.id, raw, d.isoformat()))
+    # correspondence copying older text, for about a quarter of the patients (own generator: nothing above changes)
+    crng, by_patient, extra = random.Random(a.seed + 1000), {}, []
+    for pid, d, t, text in notes:
+        by_patient.setdefault(pid, []).append((dt.date.fromisoformat(d), t, text))
+    for pid in sorted(by_patient):
+        if crng.random() < 0.25:
+            extra += [(pid, d.isoformat(), t, x) for d, t, x in correspondence(pid, by_patient[pid], crng)]
+    notes += extra
     with open(os.path.join(a.out, "notes.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["note_id", "patient_id", "date", "note_type", "text"])
@@ -310,7 +364,8 @@ def main():
         w = csv.writer(f)
         w.writerow(["record_id", "patient_id", "medication", "date"])
         w.writerows([f"SYN-M{i:06d}", *row] for i, row in enumerate(meds, 1))
-    print(f"{a.patients} synthetic patients, {len(notes)} notes, {len(meds)} medication records -> {a.out}/")
+    print(f"{a.patients} synthetic patients, {len(notes)} notes ({len(extra)} of them correspondence copying older "
+          f"text), {len(meds)} medication records -> {a.out}/")
 
 
 if __name__ == "__main__":

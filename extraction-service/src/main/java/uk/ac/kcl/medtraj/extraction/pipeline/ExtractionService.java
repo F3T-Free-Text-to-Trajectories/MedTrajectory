@@ -49,6 +49,7 @@ public class ExtractionService {
     private final ExtractorRegistry extractors;
     private final KafkaTemplate<String, String> kafka;
     private final ObjectMapper mapper;
+    private final uk.ac.kcl.medtraj.common.copies.CopyDetector copies;
 
     Sleeper sleeper = Thread::sleep;
 
@@ -108,10 +109,32 @@ public class ExtractionService {
         ScopeCache.ProjectScope scope = scopes.get(event.projectId(), event.scopeVersion());
         MedicationExtractor extractor = extractors.forChoice(scope.extraction());
         List<MedicationMention> mentions = extractor.extract(note.toClinicalNote(), scope.matcher());
-        store.replaceMentions(note, mentions);
+        // Text copied from the patient's older notes (or an older document pasted in) is not current at this date.
+        // Detection problems never fail the note: its mentions are then stored as its own.
+        uk.ac.kcl.medtraj.common.copies.CopyDetector.Analysis copied = analyseCopies(note);
+        store.replaceMentions(note, mentions, m -> copied.originOf(m.start(), m.end()));
         String extractorName = mentions.isEmpty() ? extractor.name() : mentions.get(0).extractor();
         store.markNote(note.docId(), NoteDocument.DONE, extractorName, mentions.size(), null);
+        recheckLaterCopies(note);
         report(event, PipelineEvent.Status.EXTRACTED, mentions.size(), null);
+    }
+
+    private uk.ac.kcl.medtraj.common.copies.CopyDetector.Analysis analyseCopies(NoteDocument note) {
+        try {
+            return copies.analyse(note);
+        } catch (Exception e) {
+            log.warn("Copied-text check failed for {}: {}", note.docId(), rootMessage(e));
+            return uk.ac.kcl.medtraj.common.copies.CopyDetector.Analysis.NONE;
+        }
+    }
+
+    /** Later notes extracted before this one was uploaded may copy it: their mentions are re-attributed. */
+    private void recheckLaterCopies(NoteDocument note) {
+        try {
+            copies.recheckLaterNotes(note);
+        } catch (Exception e) {
+            log.warn("Re-checking later copies of {} failed: {}", note.docId(), rootMessage(e));
+        }
     }
 
     private void fail(DocumentIngestedEvent event, Exception e) {

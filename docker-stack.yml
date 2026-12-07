@@ -117,6 +117,9 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/medtraj
       DB_USERNAME: medtraj
       OPENSEARCH_URL: http://opensearch:9200
+      COPIES_ENABLED: ${COPIES_ENABLED:-true}               # copied-text detection (README: copied text)
+      COPIES_FORWARD_DAYS: ${COPIES_FORWARD_DAYS:-30}
+      COPIES_MIN_WORDS: ${COPIES_MIN_WORDS:-30}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MEDTRAJ_ADMIN_USERNAME: ${MEDTRAJ_ADMIN_USERNAME:-admin}
       MEDTRAJ_DEMO_ENABLED: ${MEDTRAJ_DEMO_ENABLED:-false}
@@ -158,6 +161,9 @@ services:
     image: ${DOCKERHUB_NAMESPACE}/medtraj-extraction-service:${MEDTRAJ_VERSION:-latest}
     environment:
       OPENSEARCH_URL: http://opensearch:9200
+      COPIES_ENABLED: ${COPIES_ENABLED:-true}               # copied-text detection (README: copied text)
+      COPIES_FORWARD_DAYS: ${COPIES_FORWARD_DAYS:-30}
+      COPIES_MIN_WORDS: ${COPIES_MIN_WORDS:-30}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       API_BASE_URL: http://api-service:8080
       EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}

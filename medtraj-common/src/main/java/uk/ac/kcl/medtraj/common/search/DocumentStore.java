@@ -24,11 +24,130 @@ public class DocumentStore {
         return Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
 
-    /** Bulk-indexes notes; returns the ids of notes that failed to index. */
+    /** Fingerprints stored with each note, for finding text copied between a patient's notes. */
+    private int maxFingerprints = 600;
+
+    public void setMaxFingerprints(int max) {
+        this.maxFingerprints = max;
+    }
+
+    /** Bulk-indexes notes, each with its text fingerprints; returns the ids of notes that failed to index. */
     public List<String> indexNotes(List<NoteDocument> notes) {
         StringBuilder sb = new StringBuilder();
-        for (NoteDocument n : notes) sb.append(client.bulkIndexLine(indices.notes(), n.docId(), n));
+        for (NoteDocument n : notes) sb.append(client.bulkIndexLine(indices.notes(), n.docId(), withFingerprints(n)));
         return client.bulk(sb.toString(), true);
+    }
+
+    private com.fasterxml.jackson.databind.node.ObjectNode withFingerprints(NoteDocument n) {
+        com.fasterxml.jackson.databind.node.ObjectNode node = client.mapper().valueToTree(n);
+        com.fasterxml.jackson.databind.node.ArrayNode fp = node.putArray(FINGERPRINTS);
+        uk.ac.kcl.medtraj.common.copies.TextFingerprints.fingerprints(n.text(), maxFingerprints).forEach(fp::add);
+        return node;
+    }
+
+    /** The field holding a note's text fingerprints (not part of {@link NoteDocument}). */
+    public static final String FINGERPRINTS = "fp";
+
+    /** A note compared for copied text: id, date and text. */
+    public record NoteText(String docId, java.time.LocalDate date, String text, String extractionStatus) {
+    }
+
+    /**
+     * The patient's other notes sharing the most fingerprints with {@code text}, dated on or before {@code date}
+     * ({@code earlier}) or after it; at most {@code size}, the most similar first.
+     */
+    public List<NoteText> notesSharingText(String projectId, String patientId, String excludeDocId,
+                                           java.time.LocalDate date, String text, boolean earlier, int size) {
+        List<String> fps = uk.ac.kcl.medtraj.common.copies.TextFingerprints.fingerprints(text, 400);
+        if (fps.isEmpty() || patientId == null || date == null) return List.of();
+        com.fasterxml.jackson.databind.node.ObjectNode body = client.object();
+        body.put("size", size);
+        com.fasterxml.jackson.databind.node.ObjectNode bool = body.putObject("query").putObject("bool");
+        com.fasterxml.jackson.databind.node.ArrayNode filter = bool.putArray("filter");
+        filter.addObject().putObject("term").put("projectId", projectId);
+        filter.addObject().putObject("term").put("patientId", patientId);
+        filter.addObject().putObject("range").putObject("date").put(earlier ? "lte" : "gt", date.toString());
+        bool.putArray("must_not").addObject().putObject("term").put("docId", excludeDocId);
+        com.fasterxml.jackson.databind.node.ArrayNode should = bool.putArray("should");
+        for (String f : fps) should.addObject().putObject("term").put(FINGERPRINTS, f);
+        bool.put("minimum_should_match", 2);
+        com.fasterxml.jackson.databind.node.ArrayNode src = body.putArray("_source");
+        src.add("docId").add("date").add("text").add("extractionStatus");
+        List<NoteText> out = new ArrayList<>();
+        for (JsonNode hit : client.post("/" + indices.notes() + "/_search", body).path("hits").path("hits")) {
+            JsonNode s = hit.path("_source");
+            String d = s.path("date").asText(null);
+            out.add(new NoteText(s.path("docId").asText(), d == null ? null : java.time.LocalDate.parse(d.substring(0, 10)),
+                    s.path("text").asText(""), s.path("extractionStatus").asText(null)));
+        }
+        return out;
+    }
+
+    /** A stored mention's position and current origin, for re-checking it. */
+    public record MentionRef(String mentionId, int start, int end, String copiedFrom, java.time.LocalDate sourceDate) {
+    }
+
+    public List<MentionRef> mentionRefs(String projectId, String docId) {
+        List<MentionRef> out = new ArrayList<>();
+        client.scan(indices.mentions(), Queries.project(projectId).term("docId", docId).build(), List.of("mentionId"),
+                List.of("mentionId", "start", "end", "copiedFrom", "sourceDate"), 1000, hit -> {
+                    JsonNode s = hit.path("_source");
+                    String sd = s.path("sourceDate").asText(null);
+                    out.add(new MentionRef(s.path("mentionId").asText(), s.path("start").asInt(), s.path("end").asInt(),
+                            s.path("copiedFrom").asText(null), sd == null ? null : java.time.LocalDate.parse(sd)));
+                });
+        return out;
+    }
+
+    /** Sets the origin of stored mentions (null clears it). */
+    public void updateMentionOrigins(java.util.Map<String, uk.ac.kcl.medtraj.common.copies.CopyOrigin> origins) {
+        if (origins.isEmpty()) return;
+        StringBuilder sb = new StringBuilder();
+        for (var e : origins.entrySet()) {
+            com.fasterxml.jackson.databind.node.ObjectNode action = client.object();
+            action.putObject("update").put("_index", indices.mentions()).put("_id", e.getKey());
+            com.fasterxml.jackson.databind.node.ObjectNode doc = client.object();
+            com.fasterxml.jackson.databind.node.ObjectNode d = doc.putObject("doc");
+            if (e.getValue() == null) {
+                d.putNull("copiedFrom");
+                d.putNull("sourceDate");
+            } else {
+                d.put("copiedFrom", e.getValue().docId());
+                d.put("sourceDate", e.getValue().date() == null ? null : e.getValue().date().toString());
+            }
+            sb.append(client.toJson(action)).append('\n').append(client.toJson(doc)).append('\n');
+        }
+        client.bulk(sb.toString(), false);
+    }
+
+    /**
+     * Adds fingerprints to a project's notes indexed before copied-text detection existed. Returns how many were
+     * updated. Run before re-extraction, so every note can be found as the source of a copy.
+     */
+    public long backfillFingerprints(String projectId) {
+        long[] n = {0};
+        StringBuilder[] sb = {new StringBuilder()};
+        ObjectNode query = Queries.project(projectId).build();
+        ObjectNode missing = client.object();
+        com.fasterxml.jackson.databind.node.ObjectNode b = missing.putObject("bool");
+        b.putArray("filter").add(query);
+        b.putArray("must_not").addObject().putObject("exists").put("field", FINGERPRINTS);
+        client.scan(indices.notes(), missing, List.of("docId"), List.of("docId", "text"), 500, hit -> {
+            JsonNode s = hit.path("_source");
+            com.fasterxml.jackson.databind.node.ObjectNode action = client.object();
+            action.putObject("update").put("_index", indices.notes()).put("_id", s.path("docId").asText());
+            com.fasterxml.jackson.databind.node.ObjectNode doc = client.object();
+            com.fasterxml.jackson.databind.node.ArrayNode fp = doc.putObject("doc").putArray(FINGERPRINTS);
+            uk.ac.kcl.medtraj.common.copies.TextFingerprints.fingerprints(s.path("text").asText(""), maxFingerprints)
+                    .forEach(fp::add);
+            sb[0].append(client.toJson(action)).append('\n').append(client.toJson(doc)).append('\n');
+            if (++n[0] % 500 == 0) {
+                client.bulk(sb[0].toString(), false);
+                sb[0] = new StringBuilder();
+            }
+        });
+        client.bulk(sb[0].toString(), true);
+        return n[0];
     }
 
     /** Bulk-indexes structured medication records; returns the ids that failed to index. */
@@ -39,18 +158,24 @@ public class DocumentStore {
     }
 
     public NoteDocument getNote(String docId) {
-        JsonNode res = client.getOrNull("/" + indices.notes() + "/_doc/" + docId);
+        JsonNode res = client.getOrNull("/" + indices.notes() + "/_doc/" + docId + "?_source_excludes=" + FINGERPRINTS);
         if (res == null || !res.path("found").asBoolean(false)) return null;
         return client.convert(res.get("_source"), NoteDocument.class);
     }
 
     /** Replaces all mentions for a note (idempotent re-extraction). */
     public void replaceMentions(NoteDocument note, List<MedicationMention> mentions) {
+        replaceMentions(note, mentions, m -> null);
+    }
+
+    /** As above, recording where each mention's text comes from (null: the note itself). */
+    public void replaceMentions(NoteDocument note, List<MedicationMention> mentions,
+                                java.util.function.Function<MedicationMention, uk.ac.kcl.medtraj.common.copies.CopyOrigin> origin) {
         client.deleteByQuery(indices.mentions(), Queries.project(note.projectId()).term("docId", note.docId()).build());
         Instant ts = now();
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < mentions.size(); i++) {
-            MentionDocument d = MentionDocument.of(note, i, mentions.get(i), ts);
+            MentionDocument d = MentionDocument.of(note, i, mentions.get(i), ts, origin.apply(mentions.get(i)));
             sb.append(client.bulkIndexLine(indices.mentions(), d.mentionId(), d));
         }
         List<String> failed = client.bulk(sb.toString(), false);
