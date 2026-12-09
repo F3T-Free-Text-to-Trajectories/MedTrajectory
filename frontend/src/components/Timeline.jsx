@@ -15,6 +15,11 @@ const DAY = 86400000
 const ZOOMS = [1, 2, 4, 8]
 
 const t = d => new Date(d + 'T00:00:00Z').getTime()
+const POLY = {
+  ANTIPSYCHOTIC: { label: 'Antipsychotic', long: 'Antipsychotic polypharmacy', color: '#d03b3b', shade: 'rgba(208,59,59,0.08)' },
+  PSYCHOTROPIC: { label: 'Psychotropic', long: 'Psychotropic polypharmacy', color: '#c98500', shade: 'rgba(237,161,0,0.08)' }
+}
+const polyOf = type => POLY[type] || POLY.PSYCHOTROPIC
 
 /**
  * Responsive medication-trajectory timeline: one swim-lane per medication with exposure
@@ -48,7 +53,7 @@ export default function Timeline({ trajectory, onOpenDocument, selectedDocId, se
   return (
     <div className="timeline" ref={wrapRef}>
       <div className="timeline-toolbar">
-        <div className="legend small">
+        <div className="legend small timeline-legend">
           <span><svg width="22" height="10"><rect x="1" y="1" width="20" height="8" rx="3" fill="#2a78d6" /></svg>Exposure episode</span>
           <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="#2a78d6" strokeWidth="2" /></svg>Note mention</span>
           {Object.entries(RESPONSE).map(([k, r]) => (
@@ -57,6 +62,16 @@ export default function Timeline({ trajectory, onOpenDocument, selectedDocId, se
           <span><svg width="12" height="12"><path d="M6 1 L11 10 L1 10 Z" fill="#6250d6" /></svg>Side effect</span>
           <span><svg width="6" height="12"><line x1="3" y1="1" x2="3" y2="11" stroke="#52514e" strokeWidth="2" /></svg>Prescription record</span>
           <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#8a8984" strokeWidth="1.5" strokeDasharray="2 2" /></svg>Historical / planned / declined</span>
+          {model.patternTypes.length > 0 && <span className="legend-group">Treatment events:</span>}
+          {model.patternTypes.map(k => (
+            <span key={k}><svg width="12" height="12"><path d="M6 0.5 L11.5 6 L6 11.5 L0.5 6 Z" fill={PATTERN[k]?.color || '#52514e'} /></svg>
+              {PATTERN[k]?.label || k}</span>
+          ))}
+          {model.polyTypes.length > 0 && <span className="legend-group">Polypharmacy:</span>}
+          {model.polyTypes.map(k => (
+            <span key={k}><svg width="22" height="10"><rect x="1" y="1.5" width="20" height="7" rx="3" fill={POLY[k].color} /></svg>
+              {POLY[k].label}</span>
+          ))}
         </div>
         <div className="zoom" role="group" aria-label="Zoom">
           {ZOOMS.map(z => (
@@ -105,14 +120,14 @@ export default function Timeline({ trajectory, onOpenDocument, selectedDocId, se
             {trajectory.polypharmacy.map((p, i) => (
               <rect key={`shade-${i}`} x={x(t(p.start))} width={Math.max(2, x(t(p.end) + DAY) - x(t(p.start)))}
                     y={rowsTop} height={model.rows.length * ROW_H}
-                    fill={p.type === 'ANTIPSYCHOTIC' ? 'rgba(208,59,59,0.08)' : 'rgba(237,161,0,0.08)'} />
+                    fill={polyOf(p.type).shade} />
             ))}
 
             {/* Polypharmacy lane */}
             {trajectory.polypharmacy.map((p, i) => {
               const y = AXIS_H + PATTERN_H + (p.type === 'ANTIPSYCHOTIC' ? 5 : 15)
-              const color = p.type === 'ANTIPSYCHOTIC' ? '#d03b3b' : '#c98500'
-              const label = p.type === 'ANTIPSYCHOTIC' ? 'Antipsychotic polypharmacy' : 'Psychotropic polypharmacy'
+              const color = polyOf(p.type).color
+              const label = polyOf(p.type).long
               return (
                 <rect key={`poly-${i}`} x={x(t(p.start))} y={y} height={7} rx={3}
                       width={Math.max(4, x(t(p.end) + DAY) - x(t(p.start)))} fill={color}
@@ -271,7 +286,10 @@ function buildModel(tr) {
   let hi = Math.max(...dates)
   if (!isFinite(lo)) { lo = Date.now() - 365 * DAY; hi = Date.now() }
   const pad = Math.max(30 * DAY, (hi - lo) * 0.03)
-  return { rows: list, domain: [lo - pad, hi + pad] }
+  const patternTypes = Object.keys(PATTERN).filter(k => tr.patterns.some(p => p.type === k))
+    .concat([...new Set(tr.patterns.map(p => p.type))].filter(k => !PATTERN[k]))
+  const polyTypes = Object.keys(POLY).filter(k => tr.polypharmacy.some(p => polyOf(p.type) === POLY[k]))
+  return { rows: list, domain: [lo - pad, hi + pad], patternTypes, polyTypes }
 }
 
 function makeTicks(t0, t1, width) {

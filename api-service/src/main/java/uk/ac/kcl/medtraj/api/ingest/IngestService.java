@@ -28,6 +28,7 @@ public class IngestService {
     private final IngestWorker worker;
     private final ProjectService projects;
     private final DataSourceService dataSources;
+    private final uk.ac.kcl.medtraj.api.config.ApiProperties props;
     private final IngestionJobRepository jobRepository;
 
     /** Unfinished jobs older than this are treated as abandoned (e.g. interrupted by a restart). */
@@ -140,16 +141,33 @@ public class IngestService {
         return JobDto.of(job);
     }
 
-    private static Path stage(MultipartFile file) {
+    private Path stage(MultipartFile file) {
         if (file == null || file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Empty file");
+        Path tmp = null;
         try {
-            Path tmp = Files.createTempFile("medtraj-upload-", ".csv");
+            tmp = Files.createTempFile("medtraj-upload-", ".csv");
             try (InputStream in = file.getInputStream()) {
-                Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
+                UploadFiles.stage(in, tmp, props.getIngest().getMaxUnpackedMb() * 1024L * 1024L);
             }
             return tmp;
+        } catch (UploadFiles.BadUpload e) {
+            deleteQuietly(tmp);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (java.util.zip.ZipException | java.io.EOFException e) {
+            deleteQuietly(tmp);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The compressed file is damaged or incomplete: " + e.getMessage());
         } catch (IOException e) {
+            deleteQuietly(tmp);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store upload", e);
+        }
+    }
+
+    private static void deleteQuietly(Path p) {
+        if (p == null) return;
+        try {
+            Files.deleteIfExists(p);
+        } catch (IOException ignored) {
+            // a leftover temp file is harmless
         }
     }
 }

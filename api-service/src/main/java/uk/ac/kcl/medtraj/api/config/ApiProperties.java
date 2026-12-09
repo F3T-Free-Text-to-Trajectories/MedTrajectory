@@ -50,6 +50,8 @@ public class ApiProperties {
         private int batchSize = 500;
         /** Maximum invalid rows reported back in the job message. */
         private int maxReportedErrors = 20;
+        /** Largest CSV an upload may unpack to: a .zip or .csv.gz upload is unpacked on arrival. */
+        private long maxUnpackedMb = 8192;
     }
 
     @Data

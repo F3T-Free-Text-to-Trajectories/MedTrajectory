@@ -196,9 +196,9 @@ function Upload({ title, path, columns, help, onDone, noun, existing }) {
            onDragLeave={() => setDragging(false)}
            onDrop={e => { e.preventDefault(); setDragging(false); setFile(e.dataTransfer.files[0]) }}
            onClick={() => input.current?.click()}>
-        <input ref={input} type="file" accept=".csv,text/csv" hidden onChange={e => setFile(e.target.files[0])} />
+        <input ref={input} type="file" accept=".csv,text/csv,.zip,.gz,application/zip,application/gzip" hidden onChange={e => setFile(e.target.files[0])} />
         {file ? <><b>{file.name}</b><span className="muted small">{file.size < 1024 ? `${file.size} bytes` : `${(file.size / 1024).toFixed(0)} KB`}</span></>
-          : <><b>Drop a CSV file here</b><span className="muted small">or click to choose</span></>}
+          : <><b>Drop a CSV file here</b><span className="muted small">or click to choose; a large CSV can be zipped (.zip or .csv.gz)</span></>}
       </div>
       <p className="small muted">Columns: {columns.map(c => <code key={c}>{c}</code>).reduce((a, b) => [a, ', ', b])}</p>
       <ImportModeChoice mode={mode} onChange={setMode} existing={existing} noun={noun} name={`mode-${noun}`} />

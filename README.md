@@ -64,6 +64,8 @@ docker compose --profile llm up -d     # Ollama, for LLM or hybrid extraction (s
 ### Data upload
 CSV files with flexible header names and UTF-8 or BOM encoding. Dates may be `yyyy-mm-dd`, `dd/mm/yyyy`, ISO timestamps or `04 Mar 2021`.
 
+An upload may be at most 500 MB. A larger CSV can be uploaded compressed, as a `.csv.gz` or as a `.zip` holding one CSV: it is unpacked on arrival (up to `MAX_UNPACKED_UPLOAD_MB`, 8 GB by default). CSV text usually compresses 5–8 times.
+
 | File | Required columns | Optional |
 |---|---|---|
 | Clinical notes | `note_id`, `patient_id`, `date`, `text` | `note_type` |

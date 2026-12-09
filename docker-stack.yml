@@ -120,6 +120,7 @@ services:
       COPIES_ENABLED: ${COPIES_ENABLED:-true}               # copied-text detection (README: copied text)
       COPIES_FORWARD_DAYS: ${COPIES_FORWARD_DAYS:-30}
       COPIES_MIN_WORDS: ${COPIES_MIN_WORDS:-30}
+      MAX_UNPACKED_UPLOAD_MB: ${MAX_UNPACKED_UPLOAD_MB:-8192}  # .zip / .csv.gz uploads are unpacked up to this size
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MEDTRAJ_ADMIN_USERNAME: ${MEDTRAJ_ADMIN_USERNAME:-admin}
       MEDTRAJ_DEMO_ENABLED: ${MEDTRAJ_DEMO_ENABLED:-false}

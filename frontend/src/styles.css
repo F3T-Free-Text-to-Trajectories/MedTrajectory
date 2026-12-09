@@ -186,6 +186,7 @@ h1 .badge { margin-left: 6px; }
 .timeline { position: relative; }
 .timeline-toolbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .timeline-toolbar .legend { margin-bottom: 0; }
+.legend .legend-group { font-weight: 600; color: var(--text-primary, inherit); margin-left: 6px; }
 .zoom { display: flex; gap: 2px; }
 .timeline-body { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
 .timeline-labels { flex-shrink: 0; border-right: 1px solid var(--border); background: var(--surface-1); }

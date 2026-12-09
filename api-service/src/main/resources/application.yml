@@ -58,6 +58,8 @@ medtraj:
       default-mode: ${EXTRACTION_MODE:RULES}
       default-hybrid-base: ${EXTRACTION_HYBRID_BASE:RULES}
       model: ${LLM_MODEL:}
+    ingest:
+      max-unpacked-mb: ${MAX_UNPACKED_UPLOAD_MB:8192}   # a .zip or .csv.gz upload may unpack to at most this
     database-import:
       allow-h2: ${MEDTRAJ_IMPORT_ALLOW_H2:false}
       query-timeout-seconds: ${MEDTRAJ_IMPORT_TIMEOUT_SECONDS:1800}
