@@ -429,8 +429,33 @@ def medication_review(records, rng):
         if i == 1:
             lines.append("ADMISSION – admitted informally after a relapse; bloods and ECG on admission.")
         lines.append("")
+    allergy = allergy_entry(history, current, review_d)
+    if allergy:
+        lines += [allergy, ""]
     lines.append("Plan: continue current treatment and review in clinic in six weeks.")
     return review_d, "Medication review", "\n".join(lines)
+
+
+# reactions a review might record under allergies / adverse reactions, as clinicians write them
+REACTIONS = {"haloperidol": ["EPSE", "acute dystonia"], "olanzapine": ["weight gain"], "clozapine": ["hypersalivation"],
+             "quetiapine": ["sedation", "weight gain"], "risperidone": ["raised prolactin", "EPSE"],
+             "paliperidone": ["raised prolactin"], "amisulpride": ["raised prolactin"], "aripiprazole": ["akathisia"],
+             "lurasidone": ["akathisia"], "lithium": ["tremor"], "valproate": ["weight gain", "tremor"],
+             "sertraline": ["nausea"], "mirtazapine": ["sedation", "weight gain"]}
+
+
+def allergy_entry(history, current, review_d):
+    """An allergies / adverse-reaction entry naming an earlier drug (not a current one) and its reaction, or None.
+    Its own random stream, so the rest of the review is unchanged."""
+    arng = random.Random(f"allergy-{review_d.isoformat()}")
+    past = sorted({x for _, _, drugs in history for x in drugs if x in REACTIONS} - set(current[2]))
+    if not past:
+        return None
+    drug = arng.choice(past)
+    entry = f"{cap(NAMES.get(drug, drug))} – {arng.choice(REACTIONS[drug])}"
+    return arng.choice([f"b) Allergies and/or side effects\nDrug allergies: {entry}",
+                        f"Adverse drug reactions: {entry}",
+                        f"Allergies / sensitivities\nNo known food allergies. Drug allergies: {entry}"])
 
 
 def main():

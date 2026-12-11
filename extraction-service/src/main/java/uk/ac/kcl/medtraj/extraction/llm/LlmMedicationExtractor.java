@@ -64,7 +64,9 @@ public class LlmMedicationExtractor implements MedicationExtractor {
             - action: what the note says happened to this medication on this occasion. SWITCH_FROM is the
               medication being replaced and SWITCH_TO the replacement. MENTION when no change is described.
             - certainty: HISTORICAL for past use, HYPOTHETICAL for plans, options or discussions not yet acted on,
-              NEGATED when the patient is not taking it or declined it. Judge each mention on its own sentence:
+              NEGATED when the patient is not taking it or declined it. A drug listed under allergies or adverse
+              reactions ("Drug allergies: haloperidol - EPSE") was taken before: HISTORICAL, with the reaction as
+              a side effect. Judge each mention on its own sentence:
               a list of past treatments ("has been treated with X, Y and Z over the years") is HISTORICAL, even for a
               drug that is current elsewhere in the note; "currently on 2.5mg X, previously on 5mg" is CURRENT, because
               the earlier dose does not make the current mention historical. A mention describing an event the note

@@ -161,3 +161,10 @@ def test_a_side_effect_naming_a_drug_does_not_hide_the_drug():
 def test_without_a_vocabulary_there_are_no_findings():
     r = client.post("/extract", json={"scope_key": "no-vocab", "text": "Sedation on olanzapine.", "concepts": FX}).json()
     assert r.get("findings") is None and len(r["mentions"]) == 1
+
+
+def test_drugs_under_an_allergy_heading_are_historical():
+    for text, drug in (("b) Allergies and/or side effects\nDrug allergies: Olanzapine - EPSE", "Olanzapine"),
+                       ("Adverse drug reactions:\nOlanzapine - weight gain", "Olanzapine"),
+                       ("Drug allergies: Zyprexa", "Zyprexa")):
+        assert run(text) == [(drug, "olanzapine", {"historical"})], text

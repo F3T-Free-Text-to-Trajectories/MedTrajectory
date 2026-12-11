@@ -155,8 +155,14 @@ def base_pipeline():
         ConTextRule(r["literal"], r["category"], direction=r.get("direction", "FORWARD"),
                     pattern=r.get("pattern"), max_scope=r.get("max_scope"))
         for r in RULES.get("context", [])])
-    nlp.get_pipe("medspacy_sectionizer").add([SectionRule(r["literal"], r["category"], pattern=r.get("pattern"))
-                                              for r in RULES.get("sections", [])])
+    sectionizer = nlp.get_pipe("medspacy_sectionizer")
+    sectionizer.add([SectionRule(r["literal"], r["category"], pattern=r.get("pattern"))
+                     for r in RULES.get("sections", [])])
+    # medSpaCy marks drugs under an allergy heading hypothetical (made for problem lists). An allergy or
+    # adverse-reaction entry records a reaction to a drug the patient took before: historical, keeping the reaction.
+    mapping = dict(sectionizer.assertion_attributes_mapping or {})
+    mapping["allergy"] = {"is_historical": True}
+    sectionizer.assertion_attributes_mapping = mapping
     return nlp
 
 

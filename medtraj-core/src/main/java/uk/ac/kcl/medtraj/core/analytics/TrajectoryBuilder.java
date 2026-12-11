@@ -5,9 +5,12 @@ import uk.ac.kcl.medtraj.core.analytics.MedicationEpisode.EndReason;
 import uk.ac.kcl.medtraj.core.analytics.MedicationObservation.Source;
 import uk.ac.kcl.medtraj.core.analytics.TreatmentPattern.Type;
 import uk.ac.kcl.medtraj.core.model.Adherence;
+import uk.ac.kcl.medtraj.core.model.Certainty;
 import uk.ac.kcl.medtraj.core.model.DiscontinuationReason;
 import uk.ac.kcl.medtraj.core.model.DrugClasses;
 import uk.ac.kcl.medtraj.core.model.MedicationAction;
+import uk.ac.kcl.medtraj.core.nlp.AllergySections;
+import uk.ac.kcl.medtraj.core.nlp.MedicationHistory;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -47,7 +50,7 @@ public final class TrajectoryBuilder {
         LocalDate last = sorted.isEmpty() ? followUpEnd : sorted.get(sorted.size() - 1).date();
         if (followUpEnd == null || (last != null && last.isAfter(followUpEnd))) followUpEnd = last;
 
-        List<MedicationEpisode> episodes = buildEpisodes(patientId, sorted, followUpEnd);
+        List<MedicationEpisode> episodes = linkLaterOutcomes(buildEpisodes(patientId, sorted, followUpEnd), sorted);
         List<PolypharmacyPeriod> poly = new ArrayList<>();
         poly.addAll(polypharmacy(episodes.stream().filter(e -> isAntipsychotic(e.drugClass())).toList(),
                 PolypharmacyPeriod.Type.ANTIPSYCHOTIC, 2));
@@ -71,6 +74,126 @@ public final class TrajectoryBuilder {
     }
 
     // ------------------------------------------------------------------------- episodes
+
+    /** How long after an episode a historical mention may still describe its outcome. */
+    static final int LATER_OUTCOME_DAYS = 730;
+
+    /**
+     * Historical mentions add no exposure, but often record how an earlier course went ("olanzapine was stopped last
+     * year due to weight gain", "Drug allergies: haloperidol - EPSE"). Their response, side effects and stop reason
+     * are added to the latest episode of the same drug that began on or before the mention and ended at most
+     * {@link #LATER_OUTCOME_DAYS} before it (no limit for an allergy entry, which is carried forward for good). A mention in a dated history line ("July 2020 - Dec 2020 - haloperidol,
+     * partial response") is placed by its line's period rather than the note's date, so that it reaches the course it
+     * describes. A linked response is dated within that course. Without such an episode nothing is added: no course
+     * is invented.
+     */
+    private static List<MedicationEpisode> linkLaterOutcomes(List<MedicationEpisode> episodes,
+                                                             List<MedicationObservation> sorted) {
+        List<MedicationEpisode> out = new ArrayList<>(episodes);
+        for (MedicationObservation o : sorted) {
+            Use use = useOf(out, o);
+            if (use.kind() != UseKind.OUTCOME_ONLY) continue;
+            int best = out.indexOf(use.episode());
+            MedicationEpisode e = use.episode();
+            List<DatedResponse> responses = new ArrayList<>(e.responses());
+            if (use.addsResponse()) {
+                // dated within the course it describes, so that dates built on responses (TRS) stay with the course
+                LocalDate at = referenceDate(o);
+                LocalDate when = at.isBefore(e.start()) ? e.start() : at.isAfter(e.end()) ? e.end() : at;
+                responses.add(new DatedResponse(when, o.response()));
+                responses.sort(Comparator.comparing(DatedResponse::date));
+            }
+            Set<String> effects = new LinkedHashSet<>(e.sideEffects());
+            effects.addAll(o.sideEffects());
+            DiscontinuationReason reason = use.addsReason() ? o.discontinuationReason() : e.discontinuationReason();
+            out.set(best, new MedicationEpisode(e.patientId(), e.conceptId(), e.conceptName(), e.drugClass(), e.start(),
+                    e.end(), e.startExplicit(), e.endReason(), reason, e.structuredObservations(), e.noteObservations(),
+                    e.doses(), e.maxDoseValue(), e.doseUnit(), List.copyOf(responses), List.copyOf(effects),
+                    e.nonAdherenceMentions(), e.laterOutcomes() + 1));
+        }
+        return out;
+    }
+
+    /** How a note mention is used on a trajectory. */
+    public enum UseKind {
+        /** counts as exposure, in {@link Use#episode()} */
+        EXPOSURE,
+        /** adds no exposure, but its response, side effects or stop reason are added to {@link Use#episode()} */
+        OUTCOME_ONLY,
+        NOT_COUNTED_NEGATED,
+        NOT_COUNTED_HYPOTHETICAL,
+        /** historical with no response, side effect or stop reason to add */
+        NOT_COUNTED_HISTORICAL,
+        /** historical with an outcome, but no earlier course of the drug within the time allowed */
+        NOT_COUNTED_NO_MATCHING_COURSE,
+        /** historical, recalling only a relapse after a course stopped for non-adherence */
+        NOT_COUNTED_RELAPSE_AFTER_NON_ADHERENCE,
+        /** current, but on no episode (outside the patient's follow-up) */
+        NOT_COUNTED_NO_EPISODE
+    }
+
+    /** The use of a mention, the episode it belongs to (if any), and what an outcome-only mention adds. */
+    public record Use(UseKind kind, MedicationEpisode episode, boolean addsResponse, boolean addsReason) {
+        static Use of(UseKind kind) {
+            return new Use(kind, null, false, false);
+        }
+    }
+
+    /**
+     * How an observation from a note (not one copied from an earlier note: that one is counted there) is used on a
+     * trajectory with these episodes. The same rule builds the trajectory, so an export built on it agrees with it.
+     */
+    public static Use useOf(List<MedicationEpisode> episodes, MedicationObservation o) {
+        if (o.conceptId() == null) return Use.of(UseKind.NOT_COUNTED_NO_EPISODE);
+        switch (o.certainty()) {
+            case NEGATED:
+                return Use.of(UseKind.NOT_COUNTED_NEGATED);
+            case HYPOTHETICAL:
+                return Use.of(UseKind.NOT_COUNTED_HYPOTHETICAL);
+            case CURRENT: {
+                MedicationEpisode in = episodes.stream()
+                        .filter(e -> e.conceptId().equals(o.conceptId()))
+                        .filter(e -> !o.date().isBefore(e.start()) && !o.date().isAfter(e.end()))
+                        .findFirst().orElse(null);
+                return in == null ? Use.of(UseKind.NOT_COUNTED_NO_EPISODE) : new Use(UseKind.EXPOSURE, in, false, false);
+            }
+            default:
+                break;
+        }
+        boolean hasReason = o.discontinuationReason() != null && o.discontinuationReason() != DiscontinuationReason.UNKNOWN;
+        if (o.response() == null && o.sideEffects().isEmpty() && !hasReason) return Use.of(UseKind.NOT_COUNTED_HISTORICAL);
+        LocalDate at = referenceDate(o);
+        // an allergy list is carried forward for good, so its entry may describe a course of any age
+        boolean allergyEntry = o.evidence() != null && !AllergySections.find(o.evidence()).isEmpty();
+        MedicationEpisode best = null;
+        for (MedicationEpisode e : episodes) {
+            if (!e.conceptId().equals(o.conceptId()) || e.start().isAfter(at)) continue;
+            if (!allergyEntry && at.isAfter(e.end().plusDays(LATER_OUTCOME_DAYS))) continue;
+            if (best == null || e.start().isAfter(best.start())) best = e;
+        }
+        if (best == null) return Use.of(UseKind.NOT_COUNTED_NO_MATCHING_COURSE);
+        // a relapse recalled after a course stopped for non-adherence is not evidence that the drug failed
+        boolean relapseAfterNonAdherence = o.response() != null && o.response().isInadequate()
+                && best.discontinuationReason() == DiscontinuationReason.NON_ADHERENCE;
+        boolean addsResponse = o.response() != null && !relapseAfterNonAdherence;
+        DiscontinuationReason current = best.discontinuationReason();
+        boolean addsReason = hasReason && best.endReason() != EndReason.ONGOING
+                && (current == null || current == DiscontinuationReason.UNKNOWN);
+        boolean sameReason = hasReason && current == o.discontinuationReason();
+        if (!addsResponse && o.sideEffects().isEmpty() && !addsReason && !sameReason) {
+            return relapseAfterNonAdherence ? Use.of(UseKind.NOT_COUNTED_RELAPSE_AFTER_NON_ADHERENCE)
+                    : Use.of(UseKind.NOT_COUNTED_HISTORICAL);
+        }
+        return new Use(UseKind.OUTCOME_ONLY, best, addsResponse, addsReason);
+    }
+
+    /** The date a historical mention describes: its history line's period if it has one, else the note's date. */
+    private static LocalDate referenceDate(MedicationObservation o) {
+        // a period is dated to mid-month: allow for a course that began later in its first month
+        LocalDate ref = o.evidence() == null ? null : MedicationHistory.periodOf(o.evidence())
+                .filter(p -> p.isBefore(o.date())).map(p -> p.plusDays(31)).orElse(null);
+        return ref == null || ref.isAfter(o.date()) ? o.date() : ref;
+    }
 
     private static final class Acc {
         final MedicationObservation firstObs;
@@ -123,7 +246,7 @@ public final class TrajectoryBuilder {
             }
             return new MedicationEpisode(patientId, firstObs.conceptId(), firstObs.conceptName(), firstObs.drugClass(),
                     start, end.isBefore(start) ? start : end, startExplicit, endReason, finalReason, structured, notes,
-                    List.copyOf(doses), maxDose, unit, List.copyOf(responses), List.copyOf(sideEffects), nonAdherence);
+                    List.copyOf(doses), maxDose, unit, List.copyOf(responses), List.copyOf(sideEffects), nonAdherence, 0);
         }
     }
 

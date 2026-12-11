@@ -1136,6 +1136,50 @@
   {
    "literal": "Family history:",
    "category": "family_history"
+  },
+  {
+   "literal": "Allergies and/or side effects",
+   "category": "allergy"
+  },
+  {
+   "literal": "Allergies / side effects",
+   "category": "allergy"
+  },
+  {
+   "literal": "Allergies and side effects",
+   "category": "allergy"
+  },
+  {
+   "literal": "Allergies and sensitivities",
+   "category": "allergy"
+  },
+  {
+   "literal": "Allergies/sensitivities",
+   "category": "allergy"
+  },
+  {
+   "literal": "Adverse drug reactions",
+   "category": "allergy"
+  },
+  {
+   "literal": "Adverse reactions",
+   "category": "allergy"
+  },
+  {
+   "literal": "ADRs:",
+   "category": "allergy"
+  },
+  {
+   "literal": "Drug allergies",
+   "category": "allergy"
+  },
+  {
+   "literal": "Drug intolerances",
+   "category": "allergy"
+  },
+  {
+   "literal": "Known allergies",
+   "category": "allergy"
   }
  ],
  "historical_sections": [

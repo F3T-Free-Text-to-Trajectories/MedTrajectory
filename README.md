@@ -270,6 +270,36 @@ history never creates episodes. Negated and hypothetical labels are kept ("refus
 lines with a full date (13/03/2016) are events in the note, not history. Exposure comes only from notes written at
 the time and from prescribing records.
 
+### Allergies and adverse reactions
+An allergy or adverse-reaction entry ("b) Allergies and/or side effects – Drug allergies: Haloperidol – EPSE")
+records a reaction to a drug the patient took before, and is carried into later notes so it is not prescribed
+again. It is neither current exposure nor a plan. The section runs from its heading ("Allergies", "Drug
+allergies", "Adverse drug reactions", "ADRs", "Intolerances", numbered or not) to the next blank line, numbered
+line or "Heading:" line. After any extraction type, a drug in it is labelled **historical**, and the reaction is
+kept as a side effect. medSpaCy's own default for allergy sections (hypothetical) is changed to historical; in the
+rules lexicon "allergic to" and "adverse reaction to" mark a mention historical rather than negated. Negated
+mentions in the section ("no known drug allergies to clozapine") stay negated.
+
+### Outcomes recalled in later notes
+Historical mentions add no exposure, but they often say how an earlier course went: "olanzapine was stopped last
+year due to weight gain", an allergy entry, or a review line "July 2020 – Dec 2020 – Haloperidol, partial
+response". The response, side effects and stop reason of such a mention are added to the latest episode of the same
+drug that began before it and ended at most two years before it (an allergy entry, carried forward for good, has
+no such limit). A mention in a dated history line is placed by
+its line's period, so it reaches the course it describes, and a linked response is dated within that course, so
+the TRS date stays with the course. A stop reason is added only to a finished episode without one, and a relapse
+recalled after a course stopped for non-adherence is not counted as the drug failing. Without a matching episode
+nothing is added: no course is invented. The episode tooltip on the timeline and the `outcomes_from_later_notes`
+column of the episodes export show how many later mentions added to an episode.
+
+The mentions export says how each mention is used. `trajectory_use` is one of: `EXPOSURE` (counts as exposure);
+`OUTCOME_ONLY` (adds its outcome to an earlier course, no exposure); or `NOT_COUNTED_` followed by the reason —
+`COPIED` (counted in the earlier note it was copied from), `NEGATED`, `HYPOTHETICAL`, `HISTORICAL` (no outcome to
+add), `NO_MATCHING_COURSE`, `RELAPSE_AFTER_NON_ADHERENCE` or `NO_EPISODE`. `episode_start` gives the start of the
+episode an `EXPOSURE` or `OUTCOME_ONLY` mention belongs to; with the patient and `concept_id` it identifies the row in
+the episodes export. The same rule builds the trajectories, so the two exports agree. On the demo data 12 of 297 episodes
+gain an outcome this way and no treatment pattern changes.
+
 ### Copied text: older notes and letters pasted into a note
 Clinicians often paste older notes, letters or email threads into a new note (for example a bundle of
 correspondence, so the scanned originals never have to be reopened). Read as the new note's own text, their
@@ -374,7 +404,12 @@ quarter of its patients have correspondence that copies older text: a clinic let
 later, and a bundle that pastes the letter in with a forwarded email from an earlier date, one example of each case
 in *Copied text* above. Twelve patients also have a "Medication review" that lists their past treatment as dated
 lines under a "Current" line, built from their own prescribing records (among them SYN-0009, 0013 and 0015): its
-past medications are labelled historical on the review's date (see *Medication histories* above). Prescribing records follow a review
+past medications are labelled historical on the review's date (see *Medication histories* above). Each review also
+has an allergies entry naming an earlier drug and its reaction (SYN-0013: "Drug allergies: Lurasidone – akathisia"),
+written three ways ("b) Allergies and/or side effects", "Adverse drug reactions:", "Allergies / sensitivities"). The
+reaction is added to that drug's earlier course as an outcome from a later note, without adding exposure (see
+*Allergies and adverse reactions* and *Outcomes recalled in later notes* above); in the mentions export these rows
+read `OUTCOME_ONLY`. Prescribing records follow a review
 every 8-12 weeks for tablets, with the dose changed only at reviews, and the depot's own interval for injections.
 
 ### Repository layout

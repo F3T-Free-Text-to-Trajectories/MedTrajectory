@@ -200,4 +200,86 @@ class TrajectoryBuilderTest {
         assertEquals(10, CohortSummary.Count.of(10, 10).value());
         assertEquals(3, CohortSummary.Count.of(3, 0).value());
     }
+
+    @Test
+    void historicalOutcomeIsAddedToTheEarlierEpisodeWithoutExposure() {
+        List<MedicationObservation> o = new ArrayList<>(monthly("olanzapine", "2020-01-01", "2020-06-01"));
+        // a later review: "olanzapine stopped due to weight gain, poor response"
+        o.add(obs("olanzapine", "2021-03-01", MedicationAction.MENTION, ResponseCategory.NONE,
+                DiscontinuationReason.ADVERSE_EFFECT, List.of("Weight gain"), Certainty.HISTORICAL));
+        PatientTrajectory t = builder.build("p1", o, d("2021-06-01"));
+        assertEquals(1, t.episodes().size());
+        MedicationEpisode e = t.episodes().get(0);
+        assertEquals(d("2020-07-01"), e.end());
+        assertEquals(EndReason.LAPSED, e.endReason());
+        assertEquals(List.of("Weight gain"), e.sideEffects());
+        assertEquals(ResponseCategory.NONE, e.lastResponse());
+        assertEquals(1, e.laterOutcomes());
+    }
+
+    @Test
+    void historicalOutcomeWithoutAnEarlierEpisodeOrTooLateAddsNothing() {
+        List<MedicationObservation> o = new ArrayList<>(monthly("olanzapine", "2016-01-01", "2016-06-01"));
+        o.add(obs("olanzapine", "2021-03-01", MedicationAction.MENTION, null, null, List.of("Weight gain"), Certainty.HISTORICAL));
+        o.add(obs("risperidone", "2021-03-01", MedicationAction.MENTION, null, null, List.of("EPSE"), Certainty.HISTORICAL));
+        PatientTrajectory t = builder.build("p1", o, d("2021-06-01"));
+        assertEquals(1, t.episodes().size());
+        assertEquals(List.of(), t.episodes().get(0).sideEffects());
+        assertEquals(0, t.episodes().get(0).laterOutcomes());
+    }
+
+    @Test
+    void historyLineOutcomeGoesToTheCourseOfItsPeriod() {
+        List<MedicationObservation> o = new ArrayList<>(monthly("haloperidol", "2020-07-20", "2020-12-01"));
+        o.addAll(monthly("haloperidol", "2022-05-01", "2023-06-01"));
+        OntologyConcept k = TestOntology.concept("haloperidol");
+        o.add(new MedicationObservation("p1", k.id(), k.name(), k.drugClass(), d("2023-11-01"), Source.NOTE,
+                MedicationAction.MENTION, Certainty.HISTORICAL, ResponseCategory.PARTIAL, null, null, List.of("Tremor"),
+                null, null, null, "doc", "July 2020 - Dec 2020 - Haloperidol 2mg, partial response, tremor.", 0.9));
+        PatientTrajectory t = builder.build("p1", o, d("2023-12-01"));
+        assertEquals(2, t.episodes().size());
+        assertEquals(1, t.episodes().get(0).laterOutcomes());
+        assertEquals(List.of("Tremor"), t.episodes().get(0).sideEffects());
+        assertEquals(0, t.episodes().get(1).laterOutcomes());
+    }
+
+    @Test
+    void useOfSaysHowEachMentionCountsAndAgreesWithTheEpisodes() {
+        List<MedicationObservation> o = new ArrayList<>(monthly("olanzapine", "2020-01-01", "2020-06-01"));
+        MedicationObservation current = obs("olanzapine", "2020-03-10", MedicationAction.MENTION);
+        MedicationObservation recalled = obs("olanzapine", "2021-03-01", MedicationAction.MENTION, null, null,
+                List.of("Weight gain"), Certainty.HISTORICAL);
+        MedicationObservation bare = obs("olanzapine", "2021-03-01", MedicationAction.MENTION, null, null, List.of(), Certainty.HISTORICAL);
+        MedicationObservation noCourse = obs("risperidone", "2021-03-01", MedicationAction.MENTION, null, null,
+                List.of("EPSE"), Certainty.HISTORICAL);
+        MedicationObservation plan = obs("clozapine", "2021-03-01", MedicationAction.START, null, null, List.of(), Certainty.HYPOTHETICAL);
+        MedicationObservation denied = obs("clozapine", "2021-03-01", MedicationAction.MENTION, null, null, List.of(), Certainty.NEGATED);
+        o.addAll(List.of(current, recalled, bare, noCourse, plan, denied));
+        List<MedicationEpisode> eps = builder.build("p1", o, d("2021-06-01")).episodes();
+        MedicationEpisode olz = eps.get(0);
+
+        TrajectoryBuilder.Use u = TrajectoryBuilder.useOf(eps, current);
+        assertEquals(TrajectoryBuilder.UseKind.EXPOSURE, u.kind());
+        assertEquals(olz, u.episode());
+        u = TrajectoryBuilder.useOf(eps, recalled);
+        assertEquals(TrajectoryBuilder.UseKind.OUTCOME_ONLY, u.kind());
+        assertEquals(olz.start(), u.episode().start());
+        assertEquals(1, olz.laterOutcomes());
+        assertEquals(TrajectoryBuilder.UseKind.NOT_COUNTED_HISTORICAL, TrajectoryBuilder.useOf(eps, bare).kind());
+        assertEquals(TrajectoryBuilder.UseKind.NOT_COUNTED_NO_MATCHING_COURSE, TrajectoryBuilder.useOf(eps, noCourse).kind());
+        assertEquals(TrajectoryBuilder.UseKind.NOT_COUNTED_HYPOTHETICAL, TrajectoryBuilder.useOf(eps, plan).kind());
+        assertEquals(TrajectoryBuilder.UseKind.NOT_COUNTED_NEGATED, TrajectoryBuilder.useOf(eps, denied).kind());
+    }
+
+    @Test
+    void allergyEntryReachesACourseOfAnyAge() {
+        List<MedicationObservation> o = new ArrayList<>(monthly("aripiprazole", "2016-01-01", "2016-06-01"));
+        OntologyConcept k = TestOntology.concept("aripiprazole");
+        o.add(new MedicationObservation("p1", k.id(), k.name(), k.drugClass(), d("2024-08-20"), Source.NOTE,
+                MedicationAction.MENTION, Certainty.HISTORICAL, null, null, null, List.of("Akathisia"),
+                null, null, null, "doc", "Drug allergies: Aripiprazole - akathisia", 0.9));
+        MedicationEpisode e = builder.build("p1", o, d("2024-09-01")).episodes().get(0);
+        assertEquals(List.of("Akathisia"), e.sideEffects());
+        assertEquals(1, e.laterOutcomes());
+    }
 }

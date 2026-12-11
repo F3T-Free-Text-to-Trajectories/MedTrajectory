@@ -86,7 +86,7 @@ public final class ClinicalLexicons {
     public static final Lexicon<Certainty> CERTAINTY = new Lexicon<Certainty>()
             .add(Certainty.NEGATED,
                     "never (?:been on|taken|tried|prescribed)", "not (?:currently |presently |now |still )?on(?: any)?", "no history of",
-                    "declined", "refused", "allerg(?:y|ic) to", "contraindicated")
+                    "declined", "refused", "contraindicated")
             .add(Certainty.HYPOTHETICAL,
                     "consider(?:ing|ed)?", "may (?:benefit|need|consider|require)", "could (?:try|consider|start)",
                     "would (?:consider|benefit|recommend)", "plan(?:ning)? to (?:start|commence|initiate|switch|trial)",
@@ -94,6 +94,8 @@ public final class ClinicalLexicons {
                     "recommend(?:ed|ing)?", "suggest(?:ed|ing)?", "to be reviewed", "potential(?:ly)?",
                     "awaiting", "referred for", "(?:was |been )?offered", "proposed")
             .add(Certainty.HISTORICAL,
+                    // an allergy to a drug records a reaction when it was taken before (see AllergySections)
+                    "allerg(?:y|ic) to", "(?:adverse|bad) reaction to",
                     "previously", "in the past", "history of", "historically", "prior (?:trial|treatment)",
                     "previous (?:trial|treatment|episode)", "had been on", "has been on in the past", "was on",
                     "\\d+ years ago", "past trials? of", "over (?:the|many|several|a number of) years",

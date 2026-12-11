@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -85,6 +86,17 @@ public final class MedicationHistory {
             out.add(new Line(s, end, dates.get(i)));
         }
         return out;
+    }
+
+    /**
+     * The start of the period an extract opens with, when it is a dated history line ("July 2020 - Dec 2020 -
+     * Haloperidol 2mg, partial response"). A mention's evidence is its line, so this tells which earlier course a
+     * historical mention describes.
+     */
+    public static Optional<LocalDate> periodOf(String evidence) {
+        List<Line> lines = find(evidence);
+        if (lines.isEmpty() || !evidence.substring(0, lines.get(0).start()).isBlank()) return Optional.empty();
+        return Optional.of(lines.get(0).periodStart());
     }
 
     /**

@@ -6,6 +6,7 @@ import org.apache.commons.csv.CSVPrinter;
 import org.springframework.stereotype.Service;
 import uk.ac.kcl.medtraj.api.analytics.ProjectDataRepository.NoteSummary;
 import uk.ac.kcl.medtraj.api.project.ProjectService;
+import uk.ac.kcl.medtraj.common.search.MentionDocument;
 import uk.ac.kcl.medtraj.core.analytics.AnalyticsConfig;
 import uk.ac.kcl.medtraj.core.analytics.CohortAnalyzer;
 import uk.ac.kcl.medtraj.core.analytics.CohortSummary;
@@ -255,7 +256,7 @@ public class AnalyticsService {
                     csv.printRecord("patient_id", "concept_id", "medication", "drug_class", "start_date", "end_date",
                             "duration_days", "start_documented", "end_reason", "discontinuation_reason",
                             "structured_records", "note_mentions", "doses", "max_dose", "dose_unit", "responses",
-                            "last_response", "side_effects", "non_adherence_mentions");
+                            "last_response", "side_effects", "non_adherence_mentions", "outcomes_from_later_notes");
                     for (PatientTrajectory t : buildAll(projectId, scope, cfg)) {
                         for (MedicationEpisode e : t.episodes()) {
                             csv.printRecord(e.patientId(), e.conceptId(), e.conceptName(), e.drugClass(), e.start(),
@@ -263,7 +264,8 @@ public class AnalyticsService {
                                     e.discontinuationReason(), e.structuredObservations(), e.noteObservations(),
                                     String.join("|", e.doses()), e.maxDoseValue(), e.doseUnit(),
                                     String.join("|", e.responses().stream().map(r -> r.date() + ":" + r.response()).toList()),
-                                    e.lastResponse(), String.join("|", e.sideEffects()), e.nonAdherenceMentions());
+                                    e.lastResponse(), String.join("|", e.sideEffects()), e.nonAdherenceMentions(),
+                                    e.laterOutcomes());
                         }
                     }
                 }
@@ -308,10 +310,15 @@ public class AnalyticsService {
                     csv.printRecord("patient_id", "note_id", "note_date", "note_type", "concept_id", "medication",
                             "drug_class", "matched_text", "start", "end", "dose", "frequency", "route", "action",
                             "certainty", "response", "adherence", "discontinuation_reason", "side_effects",
-                            "negated_side_effects", "confidence", "extractor", "copied_from_note", "source_date");
+                            "negated_side_effects", "confidence", "extractor", "copied_from_note", "source_date",
+                            "trajectory_use", "episode_start");
                     List<String> ids = scope.stream().map(OntologyConcept::id).toList();
                     if (!ids.isEmpty()) {
+                        // the episodes each mention may count towards, built by the same rules as the trajectories
+                        Map<String, List<MedicationEpisode>> episodes = new HashMap<>();
+                        for (PatientTrajectory t : buildAll(projectId, scope, cfg)) episodes.put(t.patientId(), t.episodes());
                         data.forEachMention(String.valueOf(projectId), ids, null, m -> {
+                            TrajectoryBuilder.Use use = use(m, episodes);
                             try {
                                 csv.printRecord(m.patientId(), sourceIdOf(projectId, m.docId()), m.date(), m.noteType(), m.conceptId(),
                                         m.conceptName(), m.drugClass(), m.matchedText(), m.start(), m.end(), m.dose(),
@@ -322,7 +329,9 @@ public class AnalyticsService {
                                                 .map(SideEffectFinding::name).toList()),
                                         m.confidence(), m.extractor(),
                                         m.copiedFrom() == null ? "" : sourceIdOf(projectId, m.copiedFrom()),
-                                        m.sourceDate() == null ? "" : m.sourceDate());
+                                        m.sourceDate() == null ? "" : m.sourceDate(),
+                                        use == null ? "NOT_COUNTED_COPIED" : use.kind().name(),
+                                        use == null || use.episode() == null ? "" : use.episode().start());
                             } catch (IOException e) {
                                 throw new java.io.UncheckedIOException(e);
                             }
@@ -332,5 +341,12 @@ public class AnalyticsService {
             }
             csv.flush();
         }
+    }
+
+    /** A mention copied from an earlier note is counted in that note; any other is used as the trajectory uses it. */
+    private static TrajectoryBuilder.Use use(MentionDocument m, Map<String, List<MedicationEpisode>> episodes) {
+        if (m.copied()) return null;
+        MedicationObservation o = MedicationObservation.fromMention(m.patientId(), m.effectiveDate(), m.docId(), m.toMention());
+        return TrajectoryBuilder.useOf(episodes.getOrDefault(m.patientId(), List.of()), o);
     }
 }

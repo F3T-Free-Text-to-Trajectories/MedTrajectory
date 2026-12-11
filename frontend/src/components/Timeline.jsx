@@ -232,6 +232,11 @@ function EpisodeTip({ e }) {
       <div>{END_LABELS[e.endReason]}{e.discontinuationReason ? `: ${REASON_LABELS[e.discontinuationReason]}` : ''}</div>
       {e.doses.length > 0 && <div>Doses: {e.doses.slice(0, 6).join(', ')}</div>}
       {e.sideEffects.length > 0 && <div>Side effects: {e.sideEffects.join(', ')}</div>}
+      {e.laterOutcomes > 0 && (
+        <div className="muted">
+          Outcome includes {e.laterOutcomes} historical mention{e.laterOutcomes === 1 ? '' : 's'} in later notes
+        </div>
+      )}
       <div className="muted">{e.noteObservations} note mention(s) · {e.structuredObservations} record(s)
         {e.startExplicit ? '' : ' · start inferred'}</div>
     </>

@@ -17,6 +17,7 @@ import uk.ac.kcl.medtraj.common.pipeline.Topics;
 import uk.ac.kcl.medtraj.common.search.DocumentStore;
 import uk.ac.kcl.medtraj.common.search.NoteDocument;
 import uk.ac.kcl.medtraj.core.model.MedicationMention;
+import uk.ac.kcl.medtraj.core.nlp.AllergySections;
 import uk.ac.kcl.medtraj.core.nlp.MedicationHistory;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher;
 import uk.ac.kcl.medtraj.core.nlp.MedicationExtractor;
@@ -109,10 +110,10 @@ public class ExtractionService {
         }
         ScopeCache.ProjectScope scope = scopes.get(event.projectId(), event.scopeVersion());
         MedicationExtractor extractor = extractors.forChoice(scope.extraction());
-        // A medication history written as dated lines recounts the past: its mentions are historical whichever
-        // extractor read them (README: Medication histories written as dated lines)
-        List<MedicationMention> mentions = MedicationHistory.labelHistory(
-                extractor.extract(note.toClinicalNote(), scope.matcher()), note.text(), note.date());
+        // A medication history written as dated lines, and an allergy or adverse-reaction entry, recount the past:
+        // their mentions are historical whichever extractor read them (README: Medication histories and allergies)
+        List<MedicationMention> mentions = AllergySections.labelAllergies(MedicationHistory.labelHistory(
+                extractor.extract(note.toClinicalNote(), scope.matcher()), note.text(), note.date()), note.text());
         // Text copied from the patient's older notes (or an older document pasted in) is not current at this date.
         // Detection problems never fail the note: its mentions are then stored as its own.
         uk.ac.kcl.medtraj.common.copies.CopyDetector.Analysis copied = analyseCopies(note);
