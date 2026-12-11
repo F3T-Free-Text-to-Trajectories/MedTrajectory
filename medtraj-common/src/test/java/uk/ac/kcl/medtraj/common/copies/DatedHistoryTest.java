@@ -37,11 +37,11 @@ class DatedHistoryTest {
     }
 
     @Test
-    void eachDatedLineIsDatedToTheStartOfItsPeriod() {
+    void eachDatedLineIsDatedToTheMiddleOfItsFirstMonth() {
         List<EmbeddedDocuments.Segment> segs = DatedHistory.find(REVIEW);
         assertThat(segs).extracting(EmbeddedDocuments.Segment::date).containsExactly(
-                LocalDate.of(2017, 2, 1), LocalDate.of(2016, 12, 1), LocalDate.of(2016, 10, 1),
-                LocalDate.of(2015, 1, 1), LocalDate.of(2013, 1, 1), LocalDate.of(2009, 3, 1), LocalDate.of(2007, 1, 1));
+                LocalDate.of(2017, 2, 15), LocalDate.of(2016, 12, 15), LocalDate.of(2016, 10, 15),
+                LocalDate.of(2015, 1, 15), LocalDate.of(2013, 7, 1), LocalDate.of(2009, 3, 15), LocalDate.of(2007, 7, 1));
         assertThat(at(REVIEW, segs.get(0))).startsWith("Feb & March 2017").contains("Promethazine");
         // the undated admission paragraph under "Oct 2016" belongs to that period
         assertThat(at(REVIEW, segs.get(2))).contains("lithium held");
@@ -59,9 +59,9 @@ class DatedHistoryTest {
     void mentionsInOlderLinesAreReDatedAndRecentOnesAreNot() {
         var a = new CopyDetector.Analysis(List.of(), DatedHistory.find(REVIEW), LocalDate.of(2017, 4, 20), 30);
         int olz = REVIEW.indexOf("Olanzapine"), cloz = REVIEW.indexOf("clozapine titration");
-        assertThat(a.originOf(olz, olz + 10)).isEqualTo(new CopyOrigin(null, LocalDate.of(2016, 12, 1)));
+        assertThat(a.originOf(olz, olz + 10)).isEqualTo(new CopyOrigin(null, LocalDate.of(2016, 12, 15)));
         assertThat(a.originOf(cloz, cloz + 9)).isNull();
-        var sameMonth = new CopyDetector.Analysis(List.of(), DatedHistory.find(REVIEW), LocalDate.of(2017, 2, 20), 30);
+        var sameMonth = new CopyDetector.Analysis(List.of(), DatedHistory.find(REVIEW), LocalDate.of(2017, 3, 1), 30);
         int zuc = REVIEW.indexOf("Zuclopenthixol");
         assertThat(sameMonth.originOf(zuc, zuc + 14)).isNull();     // within the copy-forward window: counts as now
     }
@@ -76,9 +76,9 @@ class DatedHistoryTest {
 
     @Test
     void periodStarts() {
-        assertThat(DatedHistory.periodStart("Nov 2009 – Jan 2010")).isEqualTo(LocalDate.of(2009, 11, 1));
-        assertThat(DatedHistory.periodStart("Nov & Dec 2016")).isEqualTo(LocalDate.of(2016, 11, 1));
-        assertThat(DatedHistory.periodStart("2014 - 2015")).isEqualTo(LocalDate.of(2014, 1, 1));
+        assertThat(DatedHistory.periodStart("Nov 2009 – Jan 2010")).isEqualTo(LocalDate.of(2009, 11, 15));
+        assertThat(DatedHistory.periodStart("Nov & Dec 2016")).isEqualTo(LocalDate.of(2016, 11, 15));
+        assertThat(DatedHistory.periodStart("2014 - 2015")).isEqualTo(LocalDate.of(2014, 7, 1));
         assertThat(DatedHistory.periodStart("Sept")).isNull();
     }
 }

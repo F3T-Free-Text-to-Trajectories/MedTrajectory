@@ -109,4 +109,21 @@ class SampleDataCopiesTest {
         assertThat(bundles).isGreaterThan(10);
         assertThat(amended).isEqualTo(bundles);
     }
+
+    @Test
+    void medicationReviewsInTheSampleDataAreReadAsDatedHistories() throws Exception {
+        List<Note> reviews = sample().stream().filter(n -> n.type().equals("Medication review")).toList();
+        assertThat(reviews).hasSizeGreaterThanOrEqualTo(5);
+        for (Note n : reviews) {
+            List<EmbeddedDocuments.Segment> lines = DatedHistory.find(n.text());
+            assertThat(lines).as(n.id()).hasSizeGreaterThanOrEqualTo(3);
+            assertThat(lines).allMatch(s -> s.date().isBefore(n.date()));
+            int current = n.text().indexOf("Current");
+            int plan = n.text().indexOf("Plan:");
+            assertThat(lines).noneMatch(s -> s.covers(current, current + 7) || s.covers(plan, plan + 5));
+            var a = new CopyDetector.Analysis(List.of(), lines, n.date(), 30);
+            var first = lines.get(0);
+            assertThat(a.originOf(first.start() + 1, first.start() + 2)).isEqualTo(new CopyOrigin(null, first.date()));
+        }
+    }
 }

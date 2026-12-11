@@ -15,12 +15,18 @@ text): a clinic letter, an amended copy of it a few days later (copy-forward: co
 months or years later that pastes the letter in (copied: counted on the letter, not again) together with a
 forwarded email from an earlier date that was never uploaded on its own (placed at the email's date). These
 are added after the other notes with their own random generator, so the rest of the dataset is unchanged.
+
+Some patients also get a medication review that lists their past treatment as dated lines ("Oct 2016 - aripiprazole
+15mg ..."), newest first under a "Current" line, built from their own prescribing records. Each dated line should be
+placed on the timeline at the start of its period, not at the review's date (README: Copied text). These come last,
+again with their own random generator.
 """
 import argparse
 import csv
 import datetime as dt
 import os
 import random
+import re
 
 FIRST_LINE = ["risperidone", "olanzapine", "aripiprazole", "quetiapine", "amisulpride"]
 SECOND_LINE = ["aripiprazole", "olanzapine", "risperidone", "amisulpride", "lurasidone", "haloperidol"]
@@ -62,6 +68,7 @@ class Patient:
         self.notes = []          # (date, type, text)
         self.records = []        # (date, raw string)
         self.structured = rng.random() < 0.65
+        self.rx_rng = random.Random(f"records-{idx}")   # string seed: the same on every run
 
     def note(self, date, text, ntype=None):
         self.notes.append((date, ntype or self.rng.choice(NOTE_TYPES), text))
@@ -69,19 +76,36 @@ class Patient:
     def dispense(self, drug, start, end, lai=False):
         if not self.structured:
             return
+        # The draws below are kept exactly as they were, so the notes generated after them stay the same; the records
+        # themselves come from rx_rng: a review every 8-12 weeks for tablets, the depot's own interval for injections.
         d = start
-        step = 28
         while d <= end:
-            if self.rng.random() < 0.92:  # missing records are realistic
-                if lai and drug in LAI:
-                    raw = f"{LAI[drug][0]} {LAI[drug][1]} injection"
-                else:
-                    dose = self.rng.choice(DOSES.get(drug, ["10mg"]))
-                    form = self.rng.choice(["tablets", "TABLETS", "tabs", "orodispersible tablets"])
-                    name = drug.upper() if self.rng.random() < 0.4 else cap(drug)
-                    raw = f"{name} {dose} {form}"
-                self.records.append((d, raw))
-            d += dt.timedelta(days=step)
+            if self.rng.random() < 0.92 and not (lai and drug in LAI):
+                self.rng.choice(DOSES.get(drug, ["10mg"]))
+                self.rng.choice(["tablets", "TABLETS", "tabs", "orodispersible tablets"])
+                self.rng.random()
+            d += dt.timedelta(days=28)
+        r = self.rx_rng
+        if lai and drug in LAI:
+            brand, strength, every = LAI[drug]
+            step = 14 if "2 weeks" in every else 28
+            d = start
+            while d <= end:
+                if r.random() < 0.95:
+                    self.records.append((d, f"{brand} {strength} injection"))
+                d += dt.timedelta(days=step + r.randint(-2, 2))
+            return
+        doses = DOSES.get(drug, ["10mg"])
+        k = r.randrange(len(doses))
+        form = r.choice(["tablets", "TABLETS", "tabs", "orodispersible tablets"])
+        name = drug.upper() if r.random() < 0.4 else cap(drug)
+        d = start + dt.timedelta(days=r.randint(0, 5))
+        while d <= end:
+            if r.random() < 0.92:  # missing records are realistic
+                self.records.append((d, f"{name} {doses[k]} {form}"))
+            if r.random() < 0.25:  # the dose is changed at a review
+                k = max(0, min(len(doses) - 1, k + r.choice([-1, 1])))
+            d += dt.timedelta(days=r.choice([56, 70, 84]) + r.randint(-6, 6))
 
 
 def filler(rng):
@@ -291,7 +315,7 @@ def simulate(p: Patient):
         p.note(d, "Clozapine was offered; he declined clozapine at this stage.", "Outpatient letter")
 
 
-ALL_DRUGS = sorted(set(DOSES) | set(LAI), key=len, reverse=True)
+ALL_DRUGS = sorted(set(DOSES) | set(LAI), key=lambda d: (-len(d), d))   # fixed order: sets are unordered
 
 
 def drugs_in(text):
@@ -331,6 +355,85 @@ def correspondence(pid, notes, rng):
             (bundle_d + dt.timedelta(days=1), "Correspondence", bundle)]
 
 
+RECORD_NAMES = {**{v[0].lower(): k for k, v in LAI.items()}, **{v.lower(): k for k, v in BRAND.items()}}
+NAMES = {"valproate": "sodium valproate"}
+MONTHS = ["Jan", "Feb", "March", "April", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"]
+
+
+def record_drug(raw):
+    low = raw.lower()
+    for brand, drug in sorted(RECORD_NAMES.items(), key=lambda x: -len(x[0])):
+        if brand in low:
+            return drug
+    found = drugs_in(low)
+    return found[0] if found else None
+
+
+def period_label(a, b, rng):
+    """How a clinician might write the months from a to b (dates on the 1st)."""
+    if a == b:
+        return f"{MONTHS[a.month - 1]} {a.year}"
+    if b.year == a.year and b.month == a.month + 1:
+        return f"{MONTHS[a.month - 1]} & {MONTHS[b.month - 1]} {a.year}"
+    if b.year == a.year + 1 and a.month == 12 and b.month == 1:
+        return f"Dec - Jan {b.year}"
+    if a.month == 1 and b.month == 12:
+        return f"{a.year}" if a.year == b.year else f"{a.year} - {b.year}"
+    joiner = rng.choice([" - ", " to ", " – "])
+    return f"{MONTHS[a.month - 1]} {a.year}{joiner}{MONTHS[b.month - 1]} {b.year}"
+
+
+def medication_review(records, rng):
+    """A medication review listing past treatment as dated lines, newest first: (date, type, text), or None."""
+    courses = {}                              # drug -> [[first, last, dose], ...], records within 130 days joined
+    for d, raw in sorted(records):
+        drug = record_drug(raw)
+        if not drug or drug == "metformin":
+            continue
+        m = re.search(r"\d+(?:\.\d+)?\s?(?:mg|micrograms)", raw)
+        dose = m.group(0) if m else ""
+        c = courses.setdefault(drug, [])
+        if c and (d - c[-1][1]).days <= 130:
+            c[-1][1], c[-1][2] = d, dose
+        else:
+            c.append([d, d, dose])
+    cuts = sorted({x for c in courses.values() for s0, e0, _ in c for x in (s0, e0 + dt.timedelta(days=14))})
+    periods = []                              # [start, end, {drug: dose}]: spans on the same set of drugs
+    for a0, b0 in zip(cuts, cuts[1:]):
+        on = {drug: dose for drug, c in courses.items() for s0, e0, dose in c
+              if s0 <= a0 and b0 <= e0 + dt.timedelta(days=14)}
+        if not on:
+            continue
+        if periods and set(periods[-1][2]) == set(on) and periods[-1][1] >= a0 - dt.timedelta(days=1):
+            periods[-1][1] = b0
+        else:
+            periods.append([a0, b0, on])
+    periods = [[x.replace(day=1), (y - dt.timedelta(days=1)).replace(day=1), on] for x, y, on in periods
+               if (y - x).days >= 21]
+    if len(periods) < 4:
+        return None
+    review_d = periods[-1][1] + dt.timedelta(days=rng.randint(10, 25))
+    current, history = periods[-1], list(reversed(periods[:-1]))[:6]
+
+    def drug_list(drugs):
+        parts = [f"{cap(NAMES.get(x, x))} {dose}".strip() for x, dose in sorted(drugs.items())]
+        return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+    lines = ["Medication review / summary", "",
+             f"Current – {drug_list(current[2])}, {rng.choice(['settled', 'tolerating well', 'engaging with the ward'])}.", ""]
+    notes_after = ["limited response.", "partial response.", "adherence variable.", "", "", "stopped at review."]
+    for i, (a, b, drugs) in enumerate(history):
+        label = period_label(a, b, rng)
+        if i == len(history) - 1 and len(history) > 2:
+            label = f"ADMISSION {MONTHS[a.month - 1]} {a.year}"
+        lines.append(f"{label} – {drug_list(drugs)}{', ' + rng.choice(notes_after) if rng.random() < 0.6 else ''}".rstrip(", "))
+        if i == 1:
+            lines.append("ADMISSION – admitted informally after a relapse; bloods and ECG on admission.")
+        lines.append("")
+    lines.append("Plan: continue current treatment and review in clinic in six weeks.")
+    return review_d, "Medication review", "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--patients", type=int, default=80)
@@ -356,6 +459,16 @@ def main():
         if crng.random() < 0.25:
             extra += [(pid, d.isoformat(), t, x) for d, t, x in correspondence(pid, by_patient[pid], crng)]
     notes += extra
+    # medication reviews written as dated history lines, for about one patient in six (own generator again)
+    rrng, rec_by_patient, reviews = random.Random(a.seed + 2000), {}, []
+    for pid, raw, d in meds:
+        rec_by_patient.setdefault(pid, []).append((dt.date.fromisoformat(d), raw))
+    for pid in sorted(rec_by_patient):
+        if rrng.random() < 0.6:
+            r = medication_review(rec_by_patient[pid], rrng)
+            if r:
+                reviews.append((pid, r[0].isoformat(), r[1], r[2]))
+    notes += reviews
     with open(os.path.join(a.out, "notes.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["note_id", "patient_id", "date", "note_type", "text"])
@@ -365,7 +478,7 @@ def main():
         w.writerow(["record_id", "patient_id", "medication", "date"])
         w.writerows([f"SYN-M{i:06d}", *row] for i, row in enumerate(meds, 1))
     print(f"{a.patients} synthetic patients, {len(notes)} notes ({len(extra)} of them correspondence copying older "
-          f"text), {len(meds)} medication records -> {a.out}/")
+          f"text, {len(reviews)} medication reviews with dated history lines), {len(meds)} medication records -> {a.out}/")
 
 
 if __name__ == "__main__":

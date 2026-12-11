@@ -280,8 +280,8 @@ content, whatever the note type:
   a line that starts with a month and year, a year or a range of them, then a dash or colon
   ("Oct 2016 – Aripiprazole 15mg…", "Jan 2015 - June 2016 – …", "ADMISSION 2007 – …") describes that period.
   Its text, up to the next dated line or a line about the present ("Current", "Plan", "Mental state", …), is
-  placed on the timeline at the start of the period, if that is more than `COPIES_FORWARD_DAYS` before the
-  note. A line with a full date (13/03/2016) is left alone: it is usually an event in the note itself. This
+  placed on the timeline in the middle of the period's first month (the 15th; 1 July when only a year is given,
+  as the day is unknown), if that is more than `COPIES_FORWARD_DAYS` before the note. A line with a full date (13/03/2016) is left alone: it is usually an event in the note itself. This
   applies whichever extraction type the project uses.
 
 The note viewer shades copied stretches (grey, with the original note in the tooltip) and pasted older
@@ -367,7 +367,10 @@ cd frontend && npm install && npm run dev       # http://localhost:5173, proxies
 Regenerate the synthetic dataset with `python3 tools/generate_synthetic_data.py --patients 80 --seed 42`. About a
 quarter of its patients have correspondence that copies older text: a clinic letter, an amended copy a few days
 later, and a bundle that pastes the letter in with a forwarded email from an earlier date, one example of each case
-in *Copied text* above.
+in *Copied text* above. Twelve patients also have a "Medication review" that lists their past treatment as dated
+lines under a "Current" line, built from their own prescribing records (among them SYN-0009, 0013 and 0015): each
+line's medications should appear in the first month of its period on the timeline. Prescribing records follow a review
+every 8-12 weeks for tablets, with the dose changed only at reviews, and the depot's own interval for injections.
 
 ### Repository layout
 ```

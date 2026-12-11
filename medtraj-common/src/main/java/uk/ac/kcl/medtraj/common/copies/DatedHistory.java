@@ -16,8 +16,9 @@ import java.util.regex.Pattern;
  * </pre>
  * A line that starts with a month and year, a year, or a range of them, followed by a dash or colon, describes that
  * period, not the day the note was written. Its text runs on to the following lines until the next dated line, a line
- * about the present ("Current", "Plan", "Mental state", ...) or the end of the note, and is dated to the start of the
- * period. Lines with a full date (13/03/2016) are left alone: they are usually events in the note itself.
+ * about the present ("Current", "Plan", "Mental state", ...) or the end of the note, and is dated to the middle of the
+ * period's first month (the 15th), or to 1 July when only a year is given: the day is unknown, and the middle halves
+ * the largest possible error. Lines with a full date (13/03/2016) are left alone: they are usually events in the note itself.
  */
 public final class DatedHistory {
 
@@ -67,8 +68,9 @@ public final class DatedHistory {
     }
 
     /**
-     * The first day of the period a header names: "Dec - Jan 2017" starts on 1 Dec 2016, "2014 - 2015" on
-     * 1 Jan 2014, "Feb & March 2017" on 1 Feb 2017. Null when no year is given.
+     * When the period a header names began: the 15th of its first month ("Dec - Jan 2017": 15 Dec 2016,
+     * "Feb & March 2017": 15 Feb 2017), or 1 July of its first year when no month is given ("2014 - 2015": 1 July 2014).
+     * Null when no year is given.
      */
     static LocalDate periodStart(String header) {
         List<Integer> months = new ArrayList<>();
@@ -111,7 +113,7 @@ public final class DatedHistory {
         int year = years.get(0);
         Integer month = months.get(0);
         if (year < 1950 || year > 2100) return null;
-        return LocalDate.of(year, month == null ? 1 : month, 1);
+        return month == null ? LocalDate.of(year, 7, 1) : LocalDate.of(year, month, 15);
     }
 
     private static Integer month(String word) {
