@@ -276,9 +276,16 @@ content, whatever the note type:
   ("-----Original Message-----", a From / Sent block) or a letter's "Dictated:", "Typed:", "Date of letter:"
   or "… dated <date>" line, dated more than `COPIES_FORWARD_DAYS` before the note, is placed on the timeline at
   its own date. Fields of the note itself, such as "Date of admission", are not treated as other documents.
+* **A medication history written as dated lines.** In a medication review or a summary of past admissions,
+  a line that starts with a month and year, a year or a range of them, then a dash or colon
+  ("Oct 2016 – Aripiprazole 15mg…", "Jan 2015 - June 2016 – …", "ADMISSION 2007 – …") describes that period.
+  Its text, up to the next dated line or a line about the present ("Current", "Plan", "Mental state", …), is
+  placed on the timeline at the start of the period, if that is more than `COPIES_FORWARD_DAYS` before the
+  note. A line with a full date (13/03/2016) is left alone: it is usually an event in the note itself. This
+  applies whichever extraction type the project uses.
 
 The note viewer shades copied stretches (grey, with the original note in the tooltip) and pasted older
-documents (amber), and the mention table says where each mention comes from. The mentions export has two
+documents and dated history lines (amber), and the mention table says where each mention comes from. The mentions export has two
 extra columns, `copied_from_note` and `source_date`. `COPIES_ENABLED=false` switches the detection off.
 
 Notes uploaded before this feature have no fingerprints: **Re-run extraction** adds them first, then

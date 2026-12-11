@@ -80,8 +80,8 @@ export function CopiedNotice({ copies }) {
     <p className="copied-notice small">
       {copied.length > 0 && <>Shaded text is copied from older notes ({[...new Set(copied.map(c => fmtDate(c.sourceDate)))].join(', ')}):
         its medications are counted on those notes, not again here. </>}
-      {pasted.length > 0 && <>Text in older documents pasted in ({[...new Set(pasted.map(c => fmtDate(c.sourceDate)))].join(', ')}) is
-        placed on the timeline at their dates.</>}
+      {pasted.length > 0 && <>Text about earlier dates (a pasted document or a dated history,
+        {' '}{[...new Set(pasted.map(c => fmtDate(c.sourceDate)))].join(', ')}) is placed on the timeline at those dates.</>}
     </p>
   )
 }
@@ -89,7 +89,7 @@ export function CopiedNotice({ copies }) {
 /** Where a mention's text comes from, if not the note itself. */
 export function originLabel(m) {
   if (m.copiedFrom) return `copied from the note of ${fmtDate(m.sourceDate)}, not counted again`
-  if (m.sourceDate) return `dated ${fmtDate(m.sourceDate)} (pasted document)`
+  if (m.sourceDate) return `dated ${fmtDate(m.sourceDate)} (earlier text in this note)`
   return null
 }
 
@@ -161,7 +161,7 @@ function shadeCopies(parts, text, copies) {
   return out.map((g, i) => g.r
     ? <span key={`c${i}`} className={`copied copied-${g.r.kind.toLowerCase()}`}
             title={g.r.kind === 'COPIED' ? `Copied from note ${g.r.sourceNoteId} of ${fmtDate(g.r.sourceDate)}`
-              : `Older document of ${fmtDate(g.r.sourceDate)} pasted in`}>{g.nodes}</span>
+              : `Refers to ${fmtDate(g.r.sourceDate)}: a pasted document or a dated history`}>{g.nodes}</span>
     : <span key={`c${i}`}>{g.nodes}</span>)
 }
 
