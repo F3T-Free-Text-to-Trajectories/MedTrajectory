@@ -258,6 +258,18 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/eval:/eval" --entrypoint jav
 
 Each arm writes `runs/<arm>/mentions.jsonl` (one line per note, with its latency and extractor labels) and `runs/<arm>/summary.json` (fallbacks, latency percentiles, token use). An interrupted arm resumes where it stopped.
 
+### Medication histories written as dated lines
+A medication review or admission summary often lists past treatment as dated lines under a "Current" line:
+"Oct 2016 – Aripiprazole 15mg mane and Lithium 600mg nocte", "Jan 2015 - June 2016 – …", "ADMISSION 2007 – …".
+Read on their own, such lines look current, and extractors disagree on them. A line that starts with a month and
+year, a year or a range of them, then a dash or colon, recounts that period; its text runs on until the next dated
+line, a line about the present ("Current", "Plan", "Mental state", …) or the end of the note. After any extraction
+type, a mention in such a line is labelled **historical** at the note's own date, if the period began more than
+30 days before the note: it is shown (a dashed circle on the timeline) but adds no exposure, so a recollected
+history never creates episodes. Negated and hypothetical labels are kept ("refused lithium" stays a refusal), and
+lines with a full date (13/03/2016) are events in the note, not history. Exposure comes only from notes written at
+the time and from prescribing records.
+
 ### Copied text: older notes and letters pasted into a note
 Clinicians often paste older notes, letters or email threads into a new note (for example a bundle of
 correspondence, so the scanned originals never have to be reopened). Read as the new note's own text, their
@@ -276,16 +288,9 @@ content, whatever the note type:
   ("-----Original Message-----", a From / Sent block) or a letter's "Dictated:", "Typed:", "Date of letter:"
   or "… dated <date>" line, dated more than `COPIES_FORWARD_DAYS` before the note, is placed on the timeline at
   its own date. Fields of the note itself, such as "Date of admission", are not treated as other documents.
-* **A medication history written as dated lines.** In a medication review or a summary of past admissions,
-  a line that starts with a month and year, a year or a range of them, then a dash or colon
-  ("Oct 2016 – Aripiprazole 15mg…", "Jan 2015 - June 2016 – …", "ADMISSION 2007 – …") describes that period.
-  Its text, up to the next dated line or a line about the present ("Current", "Plan", "Mental state", …), is
-  placed on the timeline in the middle of the period's first month (the 15th; 1 July when only a year is given,
-  as the day is unknown), if that is more than `COPIES_FORWARD_DAYS` before the note. A line with a full date (13/03/2016) is left alone: it is usually an event in the note itself. This
-  applies whichever extraction type the project uses.
 
 The note viewer shades copied stretches (grey, with the original note in the tooltip) and pasted older
-documents and dated history lines (amber), and the mention table says where each mention comes from. The mentions export has two
+documents (amber), and the mention table says where each mention comes from. The mentions export has two
 extra columns, `copied_from_note` and `source_date`. `COPIES_ENABLED=false` switches the detection off.
 
 Notes uploaded before this feature have no fingerprints: **Re-run extraction** adds them first, then
@@ -368,8 +373,8 @@ Regenerate the synthetic dataset with `python3 tools/generate_synthetic_data.py 
 quarter of its patients have correspondence that copies older text: a clinic letter, an amended copy a few days
 later, and a bundle that pastes the letter in with a forwarded email from an earlier date, one example of each case
 in *Copied text* above. Twelve patients also have a "Medication review" that lists their past treatment as dated
-lines under a "Current" line, built from their own prescribing records (among them SYN-0009, 0013 and 0015): each
-line's medications should appear in the first month of its period on the timeline. Prescribing records follow a review
+lines under a "Current" line, built from their own prescribing records (among them SYN-0009, 0013 and 0015): its
+past medications are labelled historical on the review's date (see *Medication histories* above). Prescribing records follow a review
 every 8-12 weeks for tablets, with the dose changed only at reviews, and the depot's own interval for injections.
 
 ### Repository layout

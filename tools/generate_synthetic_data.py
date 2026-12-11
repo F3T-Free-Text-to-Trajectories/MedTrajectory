@@ -17,9 +17,8 @@ forwarded email from an earlier date that was never uploaded on its own (placed 
 are added after the other notes with their own random generator, so the rest of the dataset is unchanged.
 
 Some patients also get a medication review that lists their past treatment as dated lines ("Oct 2016 - aripiprazole
-15mg ..."), newest first under a "Current" line, built from their own prescribing records. Each dated line should be
-placed on the timeline at the start of its period, not at the review's date (README: Copied text). These come last,
-again with their own random generator.
+15mg ..."), newest first under a "Current" line, built from their own prescribing records. These come last, again
+with their own random generator.
 """
 import argparse
 import csv
@@ -459,7 +458,7 @@ def main():
         if crng.random() < 0.25:
             extra += [(pid, d.isoformat(), t, x) for d, t, x in correspondence(pid, by_patient[pid], crng)]
     notes += extra
-    # medication reviews written as dated history lines, for about one patient in six (own generator again)
+    # medication reviews written as dated history lines, for some patients with enough history (own generator again)
     rrng, rec_by_patient, reviews = random.Random(a.seed + 2000), {}, []
     for pid, raw, d in meds:
         rec_by_patient.setdefault(pid, []).append((dt.date.fromisoformat(d), raw))

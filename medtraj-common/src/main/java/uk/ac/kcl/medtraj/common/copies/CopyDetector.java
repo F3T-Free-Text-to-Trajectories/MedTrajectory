@@ -93,10 +93,7 @@ public class CopyDetector {
                 copied.add(new CopiedSpan(s.start(), s.end(), other.docId(), other.date(), recent));
             }
         }
-        // pasted documents first: a header such as "Letter dated ..." is more specific than a dated history line
-        List<EmbeddedDocuments.Segment> dated = new ArrayList<>(EmbeddedDocuments.find(text));
-        dated.addAll(DatedHistory.find(text));
-        return new Analysis(copied, dated, date, props.getForwardDays());
+        return new Analysis(copied, EmbeddedDocuments.find(text), date, props.getForwardDays());
     }
 
     /**

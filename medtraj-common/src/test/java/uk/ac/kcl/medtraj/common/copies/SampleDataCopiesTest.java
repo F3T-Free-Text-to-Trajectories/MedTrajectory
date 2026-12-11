@@ -111,19 +111,15 @@ class SampleDataCopiesTest {
     }
 
     @Test
-    void medicationReviewsInTheSampleDataAreReadAsDatedHistories() throws Exception {
+    void medicationReviewsInTheSampleDataAreRecognisedAsHistories() throws Exception {
         List<Note> reviews = sample().stream().filter(n -> n.type().equals("Medication review")).toList();
         assertThat(reviews).hasSizeGreaterThanOrEqualTo(5);
         for (Note n : reviews) {
-            List<EmbeddedDocuments.Segment> lines = DatedHistory.find(n.text());
+            var lines = uk.ac.kcl.medtraj.core.nlp.MedicationHistory.find(n.text());
             assertThat(lines).as(n.id()).hasSizeGreaterThanOrEqualTo(3);
-            assertThat(lines).allMatch(s -> s.date().isBefore(n.date()));
-            int current = n.text().indexOf("Current");
-            int plan = n.text().indexOf("Plan:");
-            assertThat(lines).noneMatch(s -> s.covers(current, current + 7) || s.covers(plan, plan + 5));
-            var a = new CopyDetector.Analysis(List.of(), lines, n.date(), 30);
-            var first = lines.get(0);
-            assertThat(a.originOf(first.start() + 1, first.start() + 2)).isEqualTo(new CopyOrigin(null, first.date()));
+            int current = n.text().indexOf("Current"), plan = n.text().indexOf("Plan:");
+            assertThat(lines).noneMatch(l -> l.covers(current, current + 7) || l.covers(plan, plan + 5));
+            assertThat(lines).allMatch(l -> l.periodStart().isBefore(n.date()));
         }
     }
 }
