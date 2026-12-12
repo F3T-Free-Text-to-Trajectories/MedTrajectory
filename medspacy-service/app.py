@@ -166,6 +166,31 @@ def base_pipeline():
     return nlp
 
 
+# Side effects the vocabulary does not know, where the note labels them as such ("one side effect (blood dyscrasia)",
+# "side effects such as hair thinning", "rash as a side effect"): the same patterns as MedTrajectory's OtherSideEffects.
+# The finding's value is OTHER and its span the descriptor (group 1); MedTrajectory names it ("Other: blood dyscrasia").
+_LABEL = r"(?:side|adverse)[ -]effects?|adverse (?:drug )?reactions?|\bADRs?"
+_STOP = r"(?:and|or|but|which|that|were|was|is|are|has|have|had|noted|reported|discussed|experienced|on|with|from|in|at|since|after|while|due|for)\b"
+_WORDS = r"[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Za-z][A-Za-z'-]*){0,4}"
+OTHER_PATTERNS = [
+    rf"(?i)(?:{_LABEL})[ \t]*\([ \t]*({_WORDS})[ \t]*\)",
+    rf"(?i)(?:{_LABEL})[ \t]*(?::|–|-|such as|including|e\.g\.?)[ \t]+((?!{_STOP})[A-Za-z][A-Za-z'-]*(?:[ \t]+(?!{_STOP})"
+    rf"[A-Za-z][A-Za-z'-]*){{0,3}}?)(?=[ \t]*(?:[,.;:)\n]|{_STOP}|$))",
+    rf"(?i)\b({_WORDS})(?:[ \t]*,[ \t]*an?|[ \t]+as an?|[ \t]+being an?)[ \t]+(?:(?:known|recognised|recognized|common|rare|possible|likely)"
+    rf"[ \t]+)?(?:side|adverse)[ -]effect",
+]
+_OTHER_RX = [re.compile(p) for p in OTHER_PATTERNS]
+
+
+def other_descriptor(span_text):
+    """(offset, text) of the descriptor inside an OTHER finding's matched text, or None."""
+    for rx in _OTHER_RX:
+        m = rx.search(span_text)
+        if m:
+            return m.start(1), m.group(1)
+    return None
+
+
 def build_findings_pipeline(vocab: Vocabulary):
     """Side effects and response phrases, matched in their own pass so that "lithium toxicity" never hides the drug."""
     nlp = base_pipeline()
@@ -174,6 +199,9 @@ def build_findings_pipeline(vocab: Vocabulary):
         for e in getattr(vocab, kind):
             rules.append(TargetRule(e.value, label, pattern=r"(?i)(?<![^\W_])(?:" + e.regex + r")(?![^\W_])",
                                     attributes={"finding_value": e.value}))
+    if vocab.side_effects:
+        for i, p in enumerate(OTHER_PATTERNS):
+            rules.append(TargetRule(f"other side effect {i}", "SIDE_EFFECT", pattern=p, attributes={"finding_value": "OTHER"}))
     nlp.get_pipe("medspacy_target_matcher").add(rules)
     return nlp
 
@@ -280,6 +308,9 @@ def health():
 
 @app.post("/extract", response_model=ExtractResponse)
 def extract(req: ExtractRequest):
+    # typographic apostrophes ("didn’t") as plain ones, so negation cues match; one character for one, so every
+    # position returned is a position in the note as sent
+    text = req.text.replace("\u2019", "'").replace("\u2018", "'").replace("\u02bc", "'")
     entry = cache.get(req.scope_key)
     if entry is None:
         if not req.concepts:
@@ -290,17 +321,24 @@ def extract(req: ExtractRequest):
     if findings is not None:
         fnlp, flock = findings
         with flock:
-            fdoc = fnlp(req.text)
+            fdoc = fnlp(text)
         found = []
         for e in fdoc.ents:
             if e.label_ not in ("SIDE_EFFECT", "RESPONSE"):
                 continue
             f = finding_flags(e)
+            start, end, etext = e.start_char, e.end_char, e.text
+            if e._.finding_value == "OTHER":            # the descriptor only, e.g. "blood dyscrasia"
+                d = other_descriptor(e.text)
+                if d is None:
+                    continue
+                start, etext = e.start_char + d[0], d[1]
+                end = start + len(etext)
             found.append(Finding(kind="side_effect" if e.label_ == "SIDE_EFFECT" else "response", value=e._.finding_value,
-                                 start=e.start_char, end=e.end_char, text=e.text, sentence_start=e.sent.start_char,
+                                 start=start, end=end, text=etext, sentence_start=e.sent.start_char,
                                  sentence_end=e.sent.end_char, section=e._.section_category, **f))
     with lock:
-        doc = nlp(req.text)
+        doc = nlp(text)
     out = []
     for e in doc.ents:
         if e.label_ != "DRUG":

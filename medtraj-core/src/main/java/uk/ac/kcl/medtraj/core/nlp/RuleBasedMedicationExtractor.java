@@ -84,12 +84,22 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
 
     // ------------------------------------------------------------------------------------
 
+    /** The vocabulary's side effects in the sentence, and those the note labels as side effects ("Other: ..."). */
+    private static List<Hit<String>> sideEffectHits(String text, Span s, List<Span> drugs) {
+        List<Hit<String>> all = new ArrayList<>(SIDE_EFFECTS.findAll(text, s.start(), s.end()));
+        for (Hit<String> o : OtherSideEffects.find(text, s.start(), s.end(), drugs)) {
+            if (all.stream().noneMatch(h -> h.span().overlaps(o.span()))) all.add(o);
+        }
+        all.sort(java.util.Comparator.comparingInt(Hit::start));
+        return all;
+    }
+
     private List<MedicationMention.Builder> processSentence(String text, Span s, List<ConceptHit> hits) {
         SentenceContext ctx = new SentenceContext(text, s, hits);
 
         // Side effects (with negation); used both for attachment and to suppress action cues
         // inside them ("increased appetite" is not a dose increase).
-        List<Hit<String>> seHits = SIDE_EFFECTS.findAll(text, s.start(), s.end());
+        List<Hit<String>> seHits = sideEffectHits(text, s, hits.stream().map(ConceptHit::span).toList());
 
         // Actions
         List<Hit<MedicationAction>> actionHits = ACTIONS.findAll(text, s.start(), s.end()).stream()
@@ -154,6 +164,10 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
         // Directional hypothetical cues: the next medication in the clause, or the one just before
         for (Hit<Certainty> c : HYPOTHETICAL_BEFORE_DRUG.findAll(text, s.start(), s.end())) {
             ctx.raiseGroup(ctx.nextInClause(c.span()), c.value());
+        }
+        for (Hit<Certainty> c : COMPARISON_BEFORE_DRUG.findAll(text, s.start(), s.end())) {
+            int i = ctx.nextInClause(c.span());                 // that drug only, not the list it starts
+            if (i >= 0 && rank(c.value()) > rank(ctx.builders.get(i).certainty)) ctx.builders.get(i).certainty = c.value();
         }
         for (Hit<Certainty> c : HYPOTHETICAL_AFTER_DRUG.findAll(text, s.start(), s.end())) {
             ctx.raiseGroup(ctx.previousInClause(c.span()), c.value());
@@ -341,7 +355,7 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
                 used = true;
             }
         }
-        for (Hit<String> se : SIDE_EFFECTS.findAll(text, s.start(), s.end())) {
+        for (Hit<String> se : sideEffectHits(text, s, List.of())) {
             if (NegationDetector.isNegated(text, s, se.span())) continue;
             carry.sideEffects.add(new SideEffectFinding(se.value(), se.text(), se.start(), se.end(), false));
             used = true;

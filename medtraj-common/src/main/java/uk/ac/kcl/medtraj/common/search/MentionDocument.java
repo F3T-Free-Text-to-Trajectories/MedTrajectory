@@ -50,6 +50,13 @@ public record MentionDocument(String projectId,
                               /* what was recorded as happening after the drug was stopped */
                               List<uk.ac.kcl.medtraj.core.model.AfterStopFinding> afterStop) {
 
+    /** Mentions stored by an earlier version lack the newer fields: they read as empty, not null. */
+    public MentionDocument {
+        sideEffects = sideEffects == null ? List.of() : sideEffects;
+        assertedSideEffects = assertedSideEffects == null ? List.of() : assertedSideEffects;
+        afterStop = afterStop == null ? List.of() : afterStop;
+    }
+
     public static MentionDocument of(NoteDocument note, int index, MedicationMention m, Instant extractedAt) {
         return of(note, index, m, extractedAt, null);
     }

@@ -111,8 +111,11 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
                     .map(h -> new int[]{h.sentenceStart(), h.sentenceEnd()})
                     .orElse(new int[]{m.evidenceStart(), m.evidenceEnd()});
         }
-        for (MedSpacyFinding f : findings) {
-            if (f.family() || f.uncertain() || f.hypothetical()) continue;
+        List<uk.ac.kcl.medtraj.core.nlp.Span> drugs = mentions.stream()
+                .map(m -> new uk.ac.kcl.medtraj.core.nlp.Span(m.start(), m.end())).toList();
+        for (MedSpacyFinding raw : findings) {
+            MedSpacyFinding f = named(text, raw, drugs);
+            if (f == null || f.family() || f.uncertain() || f.hypothetical()) continue;
             ResponseCategory response = null;
             if (!f.isSideEffect()) {
                 try {
@@ -149,6 +152,19 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
         return out;
     }
 
+    /**
+     * A side effect the note labels as such but the vocabulary does not know (the service's OTHER finding) gets its
+     * name as the rules give it ("Other: blood dyscrasia", or the vocabulary's name); null when the words name a drug
+     * or no effect. Other findings are returned as they are.
+     */
+    private static MedSpacyFinding named(String text, MedSpacyFinding f, List<uk.ac.kcl.medtraj.core.nlp.Span> drugs) {
+        if (!"OTHER".equals(f.value())) return f;
+        return uk.ac.kcl.medtraj.core.nlp.OtherSideEffects.describe(text, f.start(), f.end(), drugs)
+                .map(h -> new MedSpacyFinding("side_effect", h.value(), h.start(), h.end(), h.text(), f.sentenceStart(),
+                        f.sentenceEnd(), f.section(), f.negated(), f.hypothetical(), f.historical(), f.family(), f.uncertain()))
+                .orElse(null);
+    }
+
     private static List<Integer> targetFor(String text, MedSpacyFinding f, List<MedicationMention> ms,
                                            List<MedicationMention.Builder> bs, int[][] sent, boolean[] carried) {
         List<Integer> same = new ArrayList<>();
@@ -171,7 +187,9 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
             }
             return nearestGroup(text, f, ms, same);
         }
-        // the sentence just before, if it has a single medication (or list) that is current or historical
+        // the sentence just before, if it has a single medication (or list) that is current or historical; a denied
+        // finding is not carried there ("... other side effects did not include weight gain")
+        if (f.negated()) return List.of();
         int prevStart = -1, prevEnd = -1;
         for (int i = 0; i < ms.size(); i++) {
             if (sent[i][1] <= f.sentenceStart() && sent[i][0] > prevStart) {

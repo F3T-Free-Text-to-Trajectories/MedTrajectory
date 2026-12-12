@@ -176,3 +176,25 @@ def test_a_state_since_an_earlier_stop_is_historical():
     assert run("Relapsed after coming off olanzapine and needed a brief admission.") == \
         [("olanzapine", "olanzapine", {"historical"})]
     assert run("Olanzapine stopped today because of weight gain.") == [("Olanzapine", "olanzapine", set())]
+
+
+def test_a_request_to_try_and_a_drug_named_in_discussion_are_hypothetical():
+    # a request to stop is left current here; MedTrajectory changes its action to a mention
+    assert run("Requesting to stop olanzapine and try aripiprazole. She noted a side effect also associated with clozapine.") == [
+        ("olanzapine", "olanzapine", set()), ("aripiprazole", "aripiprazole", {"hypothetical"}),
+        ("clozapine", "clozapine", {"hypothetical"})]
+    assert run("Unlike olanzapine, aripiprazole has not caused weight gain.") == [
+        ("olanzapine", "olanzapine", {"hypothetical"}), ("aripiprazole", "aripiprazole", set())]
+    assert run("Weight gain associated with olanzapine was discussed.") == [("olanzapine", "olanzapine", {"hypothetical"})]
+
+
+def test_typographic_apostrophes_negate_like_plain_ones():
+    assert run("She doesn\u2019t take olanzapine.") == [("olanzapine", "olanzapine", {"negated"})]
+
+
+def test_a_labelled_side_effect_the_vocabulary_lacks_is_an_other_finding():
+    r = client.post("/extract", json={"scope_key": "findings", "text": "Developed one side effect (blood dyscrasia) on olanzapine.",
+                                      "concepts": FX, "vocab": VOCAB}).json()
+    other = [f for f in r["findings"] if f["value"] == "OTHER"]
+    assert [(f["text"], f["negated"]) for f in other] == [("blood dyscrasia", False)]
+    assert r["findings"][0]["start"] == "Developed one side effect (".__len__()

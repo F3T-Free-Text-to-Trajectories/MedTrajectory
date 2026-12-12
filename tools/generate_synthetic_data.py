@@ -504,6 +504,46 @@ def after_stop_note(records, kind, rng):
     return note_d, "Progress note", text
 
 
+# Notes showing how MedTrajectory reads requests, drugs named only in discussion, and labelled side effects that its
+# vocabulary lacks (decisions of 12 Dec; README: Requests and drugs named for comparison, "Other" side effects)
+UNLISTED_EFFECTS = ["hair thinning", "vivid dreams", "nasal congestion", "hiccups", "night sweats"]
+
+
+def discussion_note(records, kind, rng):
+    """A progress note during the patient's last course of an antipsychotic (so no earlier course is reclassified):
+    kind "request" (asks to stop it and try another), "discussion" (another drug named only in discussion) or
+    "other" (a labelled side effect the vocabulary lacks). Returns (date, type, text) or None."""
+    courses = {}
+    for d, raw in sorted(records):
+        drug = record_drug(raw)
+        if drug in RESOLVES:
+            c = courses.setdefault(drug, [])
+            if c and (d - c[-1][1]).days <= 130:
+                c[-1][1] = d
+            else:
+                c.append([d, d])
+    if not courses:
+        return None
+    last = max(d for d, _ in records)
+    drug, (s0, e0) = max(((dr, c) for dr, cs in courses.items() for c in cs), key=lambda x: x[1][1])
+    if (e0 - s0).days < 90 or (last - e0).days > 60:          # a course still running at the end of follow-up
+        return None
+    note_d = s0 + dt.timedelta(days=(e0 - s0).days // 2)
+    name = NAMES.get(drug, drug)
+    other = sorted((x for x in RESOLVES if x not in courses and x != "clozapine"), key=lambda x: (hash_days(x, note_d), x))
+    if not other:
+        return None
+    alt = NAMES.get(other[0], other[0])
+    said = {"request": f"She is requesting to stop {name} and try {alt}, having read about it online; agreed to discuss "
+                       f"this with the consultant before any change.",
+            "discussion": f"Asked about weight gain associated with {alt} and whether this is also associated with "
+                          f"clozapine; information leaflets given.",
+            "other": f"Reports {rng.choice(UNLISTED_EFFECTS)} as a side effect of {name}; reassured, to monitor."}[kind]
+    text = (f"Seen for review. Remains on {name}, taking it regularly. {said} "
+            f"Mental state stable, no new risks identified. Plan: continue {name} and review in three months.")
+    return note_d, "Progress note", text
+
+
 def hash_days(drug, d):
     return int(hashlib.sha256(f"{drug}{d.isoformat()}".encode()).hexdigest()[:6], 16)
 
@@ -555,6 +595,19 @@ def main():
                 after.append((pid, r[0].isoformat(), r[1], r[2])); need[kind] -= 1
                 break
     notes += after
+    # notes on requests, drugs named only in discussion and labelled side effects (own generator; SYN-0013 left out)
+    drng, discussed = random.Random(a.seed + 4000), []
+    need = {"request": 2, "discussion": 2, "other": 2}
+    used = {x[0] for x in after}
+    for pid in sorted(rec_by_patient):
+        if pid == "SYN-0013" or pid in used or drng.random() >= 0.5:
+            continue
+        for kind in [k for k, n in need.items() if n]:
+            r = discussion_note(rec_by_patient[pid], kind, drng)
+            if r:
+                discussed.append((pid, r[0].isoformat(), r[1], r[2])); need[kind] -= 1
+                break
+    notes += discussed
     with open(os.path.join(a.out, "notes.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["note_id", "patient_id", "date", "note_type", "text"])
@@ -564,7 +617,8 @@ def main():
         w.writerow(["record_id", "patient_id", "medication", "date"])
         w.writerows([f"SYN-M{i:06d}", *row] for i, row in enumerate(meds, 1))
     print(f"{a.patients} synthetic patients, {len(notes)} notes ({len(extra)} of them correspondence copying older "
-          f"text, {len(reviews)} medication reviews with dated history lines, {len(after)} notes on what followed a stop), "
+          f"text, {len(reviews)} medication reviews with dated history lines, {len(after)} notes on what followed a stop, "
+          f"{len(discussed)} on requests, discussion and labelled side effects), "
           f"{len(meds)} medication records -> {a.out}/")
 
 

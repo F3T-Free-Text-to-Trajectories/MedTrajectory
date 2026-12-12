@@ -18,8 +18,11 @@ import uk.ac.kcl.medtraj.common.search.DocumentStore;
 import uk.ac.kcl.medtraj.common.search.NoteDocument;
 import uk.ac.kcl.medtraj.core.model.MedicationMention;
 import uk.ac.kcl.medtraj.core.nlp.AllergySections;
+import uk.ac.kcl.medtraj.core.model.ClinicalNote;
 import uk.ac.kcl.medtraj.core.nlp.MedicationHistory;
 import uk.ac.kcl.medtraj.core.nlp.PostStopEffects;
+import uk.ac.kcl.medtraj.core.nlp.RequestedChanges;
+import uk.ac.kcl.medtraj.core.nlp.NoteText;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher;
 import uk.ac.kcl.medtraj.core.nlp.MedicationExtractor;
 
@@ -111,11 +114,19 @@ public class ExtractionService {
         }
         ScopeCache.ProjectScope scope = scopes.get(event.projectId(), event.scopeVersion());
         MedicationExtractor extractor = extractors.forChoice(scope.extraction());
-        // A medication history written as dated lines, and an allergy or adverse-reaction entry, recount the past:
-        // their mentions are historical whichever extractor read them (README: Medication histories and allergies)
-        // Effects that began after a drug was stopped ("weight gain since stopping olanzapine") are not its side effects
-        List<MedicationMention> mentions = PostStopEffects.apply(AllergySections.labelAllergies(MedicationHistory.labelHistory(
-                extractor.extract(note.toClinicalNote(), scope.matcher()), note.text(), note.date()), note.text()), note.text());
+        // Extraction reads the note with plain apostrophes ("didn’t" as "didn't", so negation cues match); positions
+        // are unchanged, and the text shown from a mention is put back as written
+        String text = NoteText.forAnalysis(note.text());
+        ClinicalNote analysed = note.toClinicalNote();
+        analysed = new ClinicalNote(analysed.docId(), analysed.patientId(), analysed.date(), analysed.noteType(), text);
+        List<MedicationMention> mentions = extractor.extract(analysed, scope.matcher());
+        // Then, whichever extractor read the note (README: Medication histories and allergies, Requests and drugs named
+        // for comparison, Stops of unknown date):
+        mentions = MedicationHistory.labelHistory(mentions, text, note.date());   // dated history lines: historical
+        mentions = AllergySections.labelAllergies(mentions, text);                // allergy entries: historical
+        mentions = RequestedChanges.apply(mentions, text);                        // asked to stop: current, no stop
+        mentions = PostStopEffects.apply(mentions, text);                         // what followed a stop: recorded apart
+        mentions = NoteText.restore(mentions, text, note.text());
         // Text copied from the patient's older notes (or an older document pasted in) is not current at this date.
         // Detection problems never fail the note: its mentions are then stored as its own.
         uk.ac.kcl.medtraj.common.copies.CopyDetector.Analysis copied = analyseCopies(note);

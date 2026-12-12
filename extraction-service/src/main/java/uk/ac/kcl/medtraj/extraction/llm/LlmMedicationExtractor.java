@@ -13,6 +13,7 @@ import uk.ac.kcl.medtraj.core.model.OntologyConcept;
 import uk.ac.kcl.medtraj.core.model.ResponseCategory;
 import uk.ac.kcl.medtraj.core.model.SideEffectFinding;
 import uk.ac.kcl.medtraj.core.nlp.ClinicalLexicons;
+import uk.ac.kcl.medtraj.core.nlp.OtherSideEffects;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher.ConceptHit;
 import uk.ac.kcl.medtraj.core.nlp.Hit;
@@ -66,7 +67,11 @@ public class LlmMedicationExtractor implements MedicationExtractor {
             - certainty: HISTORICAL for past use, HYPOTHETICAL for plans, options or discussions not yet acted on,
               NEGATED when the patient is not taking it or declined it. A drug listed under allergies or adverse
               reactions ("Drug allergies: haloperidol - EPSE") was taken before: HISTORICAL, with the reaction as
-              a side effect. Judge each mention on its own sentence:
+              a side effect. A drug the patient only asks about or asks to start ("wants to stop lithium and try
+              lamotrigine" for lamotrigine) and one named for comparison, general knowledge or discussion ("a side
+              effect associated with clozapine", "unlike olanzapine") is HYPOTHETICAL. A drug the patient asks to stop
+              or reduce ("requesting to stop lithium") is still taken: CURRENT, action MENTION. Judge each mention on
+              its own sentence:
               a list of past treatments ("has been treated with X, Y and Z over the years") is HISTORICAL, even for a
               drug that is current elsewhere in the note; "currently on 2.5mg X, previously on 5mg" is CURRENT, because
               the earlier dose does not make the current mention historical. A mention describing an event the note
@@ -211,7 +216,9 @@ public class LlmMedicationExtractor implements MedicationExtractor {
 
     private static SideEffectFinding groundSideEffect(String text, Span evidence, String name, boolean negated) {
         List<Hit<String>> canon = ClinicalLexicons.SIDE_EFFECTS.findAll(name);
-        String canonical = canon.isEmpty() ? capitalise(name.trim()) : canon.get(0).value();
+        // one the vocabulary does not know is recorded as the rules and medSpaCy record it: "Other: blood dyscrasia"
+        String canonical = canon.isEmpty() ? OtherSideEffects.name(name).orElse(OtherSideEffects.PREFIX + name.trim().toLowerCase(Locale.ROOT))
+                : canon.get(0).value();
         String evidenceText = text.substring(evidence.start(), evidence.end()).toLowerCase(Locale.ROOT);
         int i = evidenceText.indexOf(name.trim().toLowerCase(Locale.ROOT));
         if (i >= 0) {
@@ -297,7 +304,4 @@ public class LlmMedicationExtractor implements MedicationExtractor {
         }
     }
 
-    private static String capitalise(String s) {
-        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
-    }
 }

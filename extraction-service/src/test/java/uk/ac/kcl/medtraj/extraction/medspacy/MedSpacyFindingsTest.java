@@ -170,4 +170,27 @@ class MedSpacyFindingsTest {
         assertThat(se(m)).containsExactly("Weight gain");
         assertThat(m.certainty()).isEqualTo(Certainty.CURRENT);
     }
+
+    @Test
+    void aLabelledSideEffectTheVocabularyLacksIsNamedOther() {
+        String text = "Has developed one side effect (blood dyscrasia) on clozapine.";
+        MedicationMention m = get(run(text, new Fake().f("side_effect", "OTHER", "blood dyscrasia", "")), "clozapine");
+        assertThat(m.assertedSideEffects()).extracting(s -> s.name()).containsExactly("Other: blood dyscrasia");
+        // the service's OTHER span that is a known side effect gets its own name; one that names nothing is dropped
+        String known = "Side effects such as weight gain on olanzapine.";
+        assertThat(get(run(known, new Fake().f("side_effect", "OTHER", "weight gain", "")), "olanzapine").assertedSideEffects())
+                .extracting(s -> s.name()).containsExactly("Weight gain");
+        String none = "No side effects (none reported) on olanzapine.";
+        assertThat(get(run(none, new Fake().f("side_effect", "OTHER", "none reported", "")), "olanzapine").sideEffects()).isEmpty();
+    }
+
+    @Test
+    void aDeniedFindingIsNotCarriedToThePreviousSentencesDrug() {
+        String text = "Started olanzapine. The other side effects did not include weight gain.";
+        MedicationMention m = get(run(text, new Fake().f("side_effect", "Weight gain", "weight gain", "neg")), "olanzapine");
+        assertThat(m.sideEffects()).isEmpty();
+        String asserted = "Started olanzapine. Has since gained weight.";
+        assertThat(get(run(asserted, new Fake().f("side_effect", "Weight gain", "gained weight", "")), "olanzapine")
+                .assertedSideEffects()).hasSize(1);
+    }
 }

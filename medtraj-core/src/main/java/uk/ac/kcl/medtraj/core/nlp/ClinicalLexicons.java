@@ -133,7 +133,21 @@ public final class ClinicalLexicons {
                     "interested in(?: trying| starting| switching to)?", "open to(?: trying)?",
                     "(?:not sure|unsure|uncertain) (?:whether|if|about)", "whether (?:to|or not to|he|she|they)",
                     "(?:could|might|may|should|would) (?:try|trial|switch to|change to|go back (?:on|to)|restart|re-start)",
-                    "thinking (?:about|of)", "think(?:s)? about", "possibility of", "query");
+                    "thinking (?:about|of)", "think(?:s)? about", "possibility of", "query",
+                    // a request to try or start a drug is not a decision ("requesting to ... try lamotrigine"); a request
+                    // to stop or reduce one leaves it current (RequestedChanges)
+                    "request(?:s|ed|ing)? to (?:try|trial|start|switch|change)",
+                    "(?:and|or) (?:to )?(?:try|trial)");
+
+    /**
+     * A drug named for comparison, general knowledge or discussion, not as the patient's treatment ("a side effect also
+     * associated with clozapine", "unlike olanzapine, aripiprazole ...", "weight gain associated with olanzapine"):
+     * hypothetical. Only the drug right after the cue, not the list it starts.
+     */
+    public static final Lexicon<Certainty> COMPARISON_BEFORE_DRUG = new Lexicon<Certainty>()
+            .add(Certainty.HYPOTHETICAL,
+                    "(?:also )?associated with", "also (?:seen|found|reported|occurs?|caused) with", "similar to", "unlike",
+                    "(?:compared|in comparison) (?:to|with)", "as (?:is the case )?with");
 
     /**
      * Cues that the medication that follows is taken now ("currently on 2.5mg aripiprazole"). They keep that mention

@@ -280,6 +280,36 @@ kept as a side effect. medSpaCy's own default for allergy sections (hypothetical
 rules lexicon "allergic to" and "adverse reaction to" mark a mention historical rather than negated. Negated
 mentions in the section ("no known drug allergies to clozapine") stay negated.
 
+### Requests and drugs named in discussion
+* A **request to stop or reduce** a drug ("requesting to stop lithium", "wants to come off her olanzapine") is not a
+  stop: the drug stays **current**, its action becomes a mention, and no stop or stop reason is recorded on that date.
+  This is applied after any extraction type.
+* A **request to try or start** a drug ("... and try lamotrigine", "requesting to start aripiprazole") is
+  **hypothetical**: it adds no exposure.
+* A drug named **in discussion or for comparison** is **hypothetical**: "weight gain associated with olanzapine", "a
+  side effect also associated with clozapine", "unlike olanzapine", "similar to", "compared with", "as with". Only the
+  drug right after the cue, so in "unlike olanzapine, aripiprazole has not caused weight gain" aripiprazole stays current.
+
+The rules lexicon, medSpaCy's rules and the LLM prompt all follow this.
+
+### "Other" side effects
+A side effect the vocabulary does not know is still recorded when the note explicitly labels it as one: "one side
+effect (blood dyscrasia)", "side effects such as hair thinning", "adverse reaction: rash", "hair thinning as a side
+effect", "dizziness, a known side effect". It is named with the note's own words, **Other: blood dyscrasia**, and used
+like any side effect (in the timeline, the exports and the classification of a course). Words that name a drug, a
+known side effect (which keeps its own name) or nothing ("these", "none reported") are not recorded. The rules, the
+medSpaCy service and LLM extraction (for a side effect name the vocabulary does not recognise) record them the same
+way. Frequent "Other" descriptors are candidates for the vocabulary.
+
+### Typographic apostrophes
+Notes typed in a word processor write "didn’t" rather than "didn't". Extraction reads a copy with plain apostrophes
+(one character for one, so positions are unchanged) and shows the text as written; before, medSpaCy missed negations
+such as "doesn’t take clozapine" and "didn’t include weight gain". The rules lexicon has no cues written with an
+apostrophe ("didn't", "doesn't") in either form.
+
+A finding denied in a sentence without a drug ("the other side effects did not include weight gain") is not carried
+to the drug of the sentence before.
+
 ### Stops of unknown date
 "Weight gain since stopping olanzapine", "low mood since coming off sertraline" or "relapsed after stopping
 quetiapine" describes what followed an earlier stop whose date the note does not give. Read as current, it would put a stop, and a day of exposure, on the note's
@@ -431,7 +461,9 @@ reaction is added to that drug's earlier course as an outcome from a later note,
 read `OUTCOME_ONLY`. Nine patients also have a progress note, a few months after one of their courses ended, saying
 what happened since: a side effect resolving (SYN-0005, 0032), withdrawal symptoms (SYN-0015, 0023), a relapse
 (SYN-0037, 0042), a new effect (SYN-0051, 0058) or an improvement (SYN-0068). It is shown with that course on the
-timeline as "After stopping: …" (see *Stops of unknown date* above). Prescribing records follow a review
+timeline as "After stopping: …" (see *Stops of unknown date* above). Six more have a progress note during their
+current course showing a request to stop it and try another drug (SYN-0030, 0033), drugs named only in discussion
+(SYN-0040, 0047) or a labelled side effect the vocabulary lacks, recorded as "Other: …" (SYN-0052, 0053). Prescribing records follow a review
 every 8-12 weeks for tablets, with the dose changed only at reviews, and the depot's own interval for injections.
 
 ### Repository layout

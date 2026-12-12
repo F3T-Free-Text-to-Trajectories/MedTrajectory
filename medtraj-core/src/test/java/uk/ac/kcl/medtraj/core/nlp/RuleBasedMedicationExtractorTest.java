@@ -333,4 +333,19 @@ class RuleBasedMedicationExtractorTest {
         // a stop on the note's own date stays current
         assertEquals(Certainty.CURRENT, only("Olanzapine stopped today because of weight gain.").certainty());
     }
+
+    @Test
+    void aRequestAndADrugNamedForComparisonAreNotCurrentTreatment() {
+        // (a request to stop is left to RequestedChanges, which keeps the drug current: RequestsAndOtherSideEffectsTest)
+        List<MedicationMention> ms = run("Wants to try aripiprazole. She noted one side effect "
+                + "(neutropenia) which she knew was also associated with clozapine.");
+        assertEquals(List.of(Certainty.HYPOTHETICAL, Certainty.HYPOTHETICAL),
+                ms.stream().map(MedicationMention::certainty).toList());
+        // only the drug right after a comparison cue, not the patient's own drug after it
+        List<MedicationMention> unlike = run("Unlike olanzapine, aripiprazole has not caused weight gain.");
+        assertEquals(Certainty.HYPOTHETICAL, unlike.get(0).certainty());
+        assertEquals(Certainty.CURRENT, unlike.get(1).certainty());
+        // plain "associated with" too: a drug named in discussion (decision of 12 Dec)
+        assertEquals(Certainty.HYPOTHETICAL, only("Weight gain associated with olanzapine was discussed.").certainty());
+    }
 }
