@@ -46,7 +46,9 @@ public record MentionDocument(String projectId,
                               /* copied from this earlier note (its docId): left out of trajectories */
                               String copiedFrom,
                               /* the date of the document the text really comes from, when not the note's own */
-                              LocalDate sourceDate) {
+                              LocalDate sourceDate,
+                              /* what was recorded as happening after the drug was stopped */
+                              List<uk.ac.kcl.medtraj.core.model.AfterStopFinding> afterStop) {
 
     public static MentionDocument of(NoteDocument note, int index, MedicationMention m, Instant extractedAt) {
         return of(note, index, m, extractedAt, null);
@@ -61,7 +63,7 @@ public record MentionDocument(String projectId,
                 m.discontinuationReason(), m.sideEffects(),
                 m.assertedSideEffects().stream().map(SideEffectFinding::name).distinct().toList(),
                 m.confidence(), m.extractor(), extractedAt,
-                origin == null ? null : origin.docId(), origin == null ? null : origin.date());
+                origin == null ? null : origin.docId(), origin == null ? null : origin.date(), m.afterStop());
     }
 
     /** Copied from an earlier note that has the mention itself: not counted again. */
@@ -77,6 +79,6 @@ public record MentionDocument(String projectId,
     public MedicationMention toMention() {
         return new MedicationMention(conceptId, conceptName, drugClass, matchedText, start, end, evidence,
                 evidenceStart, evidenceEnd, dose, doseValue, doseUnit, frequency, route, action, certainty, response,
-                adherence, discontinuationReason, sideEffects, confidence, extractor);
+                adherence, discontinuationReason, sideEffects, confidence, extractor, afterStop);
     }
 }

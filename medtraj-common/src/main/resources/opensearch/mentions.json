@@ -120,6 +120,25 @@
       "sourceDate": {
         "type": "date",
         "format": "strict_date||strict_date_optional_time||epoch_millis"
+      },
+      "afterStop": {
+        "properties": {
+          "kind": {
+            "type": "keyword"
+          },
+          "name": {
+            "type": "keyword"
+          },
+          "text": {
+            "type": "keyword"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "end": {
+            "type": "integer"
+          }
+        }
       }
     }
   }

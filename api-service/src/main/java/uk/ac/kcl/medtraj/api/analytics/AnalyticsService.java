@@ -256,7 +256,7 @@ public class AnalyticsService {
                     csv.printRecord("patient_id", "concept_id", "medication", "drug_class", "start_date", "end_date",
                             "duration_days", "start_documented", "end_reason", "discontinuation_reason",
                             "structured_records", "note_mentions", "doses", "max_dose", "dose_unit", "responses",
-                            "last_response", "side_effects", "non_adherence_mentions", "outcomes_from_later_notes");
+                            "last_response", "side_effects", "non_adherence_mentions", "outcomes_from_later_notes", "after_stopping");
                     for (PatientTrajectory t : buildAll(projectId, scope, cfg)) {
                         for (MedicationEpisode e : t.episodes()) {
                             csv.printRecord(e.patientId(), e.conceptId(), e.conceptName(), e.drugClass(), e.start(),
@@ -265,7 +265,7 @@ public class AnalyticsService {
                                     String.join("|", e.doses()), e.maxDoseValue(), e.doseUnit(),
                                     String.join("|", e.responses().stream().map(r -> r.date() + ":" + r.response()).toList()),
                                     e.lastResponse(), String.join("|", e.sideEffects()), e.nonAdherenceMentions(),
-                                    e.laterOutcomes());
+                                    e.laterOutcomes(), String.join("|", e.afterStop()));
                         }
                     }
                 }
@@ -311,7 +311,7 @@ public class AnalyticsService {
                             "drug_class", "matched_text", "start", "end", "dose", "frequency", "route", "action",
                             "certainty", "response", "adherence", "discontinuation_reason", "side_effects",
                             "negated_side_effects", "confidence", "extractor", "copied_from_note", "source_date",
-                            "trajectory_use", "episode_start");
+                            "trajectory_use", "episode_start", "after_stop");
                     List<String> ids = scope.stream().map(OntologyConcept::id).toList();
                     if (!ids.isEmpty()) {
                         // the episodes each mention may count towards, built by the same rules as the trajectories
@@ -331,7 +331,8 @@ public class AnalyticsService {
                                         m.copiedFrom() == null ? "" : sourceIdOf(projectId, m.copiedFrom()),
                                         m.sourceDate() == null ? "" : m.sourceDate(),
                                         use == null ? "NOT_COUNTED_COPIED" : use.kind().name(),
-                                        use == null || use.episode() == null ? "" : use.episode().start());
+                                        use == null || use.episode() == null ? "" : use.episode().start(),
+                                        String.join("|", m.afterStop().stream().map(uk.ac.kcl.medtraj.core.model.AfterStopFinding::label).toList()));
                             } catch (IOException e) {
                                 throw new java.io.UncheckedIOException(e);
                             }

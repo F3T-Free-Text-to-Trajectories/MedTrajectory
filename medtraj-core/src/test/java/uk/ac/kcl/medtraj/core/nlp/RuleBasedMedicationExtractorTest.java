@@ -322,4 +322,15 @@ class RuleBasedMedicationExtractorTest {
         var o = uk.ac.kcl.medtraj.core.analytics.MedicationObservation.fromMention("p1", LocalDate.of(2021, 3, 1), "d1", m);
         assertEquals(text.indexOf("aripiprazole"), o.mentionStart());
     }
+
+    @Test
+    void aStateSinceAnEarlierStopIsHistorical() {
+        // weight gain "since stopping" olanzapine: stopped at some earlier date, not on the note's date
+        for (String text : List.of("Back pain exacerbated by weight gain since stopping olanzapine injections.",
+                "Mood has been lower since coming off sertraline.")) {
+            assertEquals(Certainty.HISTORICAL, only(text).certainty(), text);
+        }
+        // a stop on the note's own date stays current
+        assertEquals(Certainty.CURRENT, only("Olanzapine stopped today because of weight gain.").certainty());
+    }
 }

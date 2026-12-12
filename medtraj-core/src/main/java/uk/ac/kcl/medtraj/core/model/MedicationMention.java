@@ -27,12 +27,25 @@ public record MedicationMention(String conceptId,
                                 DiscontinuationReason discontinuationReason,
                                 List<SideEffectFinding> sideEffects,
                                 double confidence,
-                                String extractor) {
+                                String extractor,
+                                List<AfterStopFinding> afterStop) {
 
     public MedicationMention {
         action = action == null ? MedicationAction.MENTION : action;
         certainty = certainty == null ? Certainty.CURRENT : certainty;
         sideEffects = sideEffects == null ? List.of() : List.copyOf(sideEffects);
+        afterStop = afterStop == null ? List.of() : List.copyOf(afterStop);
+    }
+
+    /** Without anything recorded after a stop. */
+    public MedicationMention(String conceptId, String conceptName, String drugClass, String matchedText, int start, int end,
+                             String evidence, int evidenceStart, int evidenceEnd, String dose, Double doseValue,
+                             String doseUnit, String frequency, String route, MedicationAction action, Certainty certainty,
+                             ResponseCategory response, Adherence adherence, DiscontinuationReason discontinuationReason,
+                             List<SideEffectFinding> sideEffects, double confidence, String extractor) {
+        this(conceptId, conceptName, drugClass, matchedText, start, end, evidence, evidenceStart, evidenceEnd, dose,
+                doseValue, doseUnit, frequency, route, action, certainty, response, adherence, discontinuationReason,
+                sideEffects, confidence, extractor, List.of());
     }
 
     /** Side effects that are asserted (not negated). */
@@ -59,6 +72,7 @@ public record MedicationMention(String conceptId,
         public Adherence adherence;
         public DiscontinuationReason discontinuationReason;
         public List<SideEffectFinding> sideEffects = new java.util.ArrayList<>();
+        public List<AfterStopFinding> afterStop = new java.util.ArrayList<>();
         public double confidence = 0.9;
 
         Builder() {
@@ -87,12 +101,13 @@ public record MedicationMention(String conceptId,
             sideEffects = new java.util.ArrayList<>(m.sideEffects);
             confidence = m.confidence;
             extractor = m.extractor;
+            afterStop = new java.util.ArrayList<>(m.afterStop);
         }
 
         public MedicationMention build() {
             return new MedicationMention(conceptId, conceptName, drugClass, matchedText, start, end, evidence,
                     evidenceStart, evidenceEnd, dose, doseValue, doseUnit, frequency, route, action, certainty,
-                    response, adherence, discontinuationReason, sideEffects, confidence, extractor);
+                    response, adherence, discontinuationReason, sideEffects, confidence, extractor, afterStop);
         }
     }
 }

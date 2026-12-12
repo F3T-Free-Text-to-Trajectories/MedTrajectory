@@ -280,6 +280,25 @@ kept as a side effect. medSpaCy's own default for allergy sections (hypothetical
 rules lexicon "allergic to" and "adverse reaction to" mark a mention historical rather than negated. Negated
 mentions in the section ("no known drug allergies to clozapine") stay negated.
 
+### Stops of unknown date
+"Weight gain since stopping olanzapine", "low mood since coming off sertraline" or "relapsed after stopping
+quetiapine" describes what followed an earlier stop whose date the note does not give. Read as current, it would put a stop, and a day of exposure, on the note's
+date. Both the rules lexicon and medSpaCy's rules mark such a mention **historical**: it adds no exposure, and any
+stop reason it carries goes to the earlier course (see below). A stop on the note's own date ("olanzapine stopped
+today") stays current.
+
+What happens after a drug is stopped is recorded as such, not as its side effect or its response. When a mention
+follows "since stopping", "since coming off", "after stopping" and the like, its sentence is read for:
+* a side effect that **resolved** ("the tremor resolved after stopping haloperidol"), left as the extractor found it;
+* a **relapse** or worsening ("relapsed after coming off olanzapine"), taken off the drug's response;
+* an **improvement** ("much brighter since stopping sertraline"), likewise taken off its response;
+* **withdrawal symptoms** ("dizzy since stopping venlafaxine, likely discontinuation symptoms"), taken off its side effects;
+* a **new effect** that began after the stop ("weight gain since stopping olanzapine"), taken off its side effects.
+
+These are recorded with the mention and shown with the course they follow, on the timeline (episode and note tooltips,
+"After stopping: …") and in the exports (`after_stop` in mentions, `after_stopping` in episodes). They go to a course
+by the same rule as other outcomes from later notes, and do not change how a course is classified.
+
 ### Outcomes recalled in later notes
 Historical mentions add no exposure, but they often say how an earlier course went: "olanzapine was stopped last
 year due to weight gain", an allergy entry, or a review line "July 2020 – Dec 2020 – Haloperidol, partial
@@ -409,7 +428,10 @@ has an allergies entry naming an earlier drug and its reaction (SYN-0013: "Drug 
 written three ways ("b) Allergies and/or side effects", "Adverse drug reactions:", "Allergies / sensitivities"). The
 reaction is added to that drug's earlier course as an outcome from a later note, without adding exposure (see
 *Allergies and adverse reactions* and *Outcomes recalled in later notes* above); in the mentions export these rows
-read `OUTCOME_ONLY`. Prescribing records follow a review
+read `OUTCOME_ONLY`. Nine patients also have a progress note, a few months after one of their courses ended, saying
+what happened since: a side effect resolving (SYN-0005, 0032), withdrawal symptoms (SYN-0015, 0023), a relapse
+(SYN-0037, 0042), a new effect (SYN-0051, 0058) or an improvement (SYN-0068). It is shown with that course on the
+timeline as "After stopping: …" (see *Stops of unknown date* above). Prescribing records follow a review
 every 8-12 weeks for tablets, with the dose changed only at reviews, and the depot's own interval for injections.
 
 ### Repository layout

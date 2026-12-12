@@ -282,4 +282,21 @@ class TrajectoryBuilderTest {
         assertEquals(List.of("Akathisia"), e.sideEffects());
         assertEquals(1, e.laterOutcomes());
     }
+
+    @Test
+    void whatHappenedAfterAStopIsShownWithTheCourseAndChangesNothingElse() {
+        List<MedicationObservation> o = new ArrayList<>(monthly("olanzapine", "2020-01-01", "2020-06-01"));
+        OntologyConcept k = TestOntology.concept("olanzapine");
+        o.add(new MedicationObservation("p1", k.id(), k.name(), k.drugClass(), d("2021-02-01"), Source.NOTE,
+                MedicationAction.STOP, Certainty.HISTORICAL, null, null, null, List.of(), null, null, null, "doc",
+                "Relapsed after stopping olanzapine, and weight gain since.", 0.9, 10,
+                List.of("RELAPSE", "NEW_EFFECT: Weight gain")));
+        PatientTrajectory with = builder.build("p1", o, d("2021-06-01"));
+        PatientTrajectory without = builder.build("p1", o.subList(0, o.size() - 1), d("2021-06-01"));
+        MedicationEpisode e = with.episodes().get(0);
+        assertEquals(List.of("RELAPSE", "NEW_EFFECT: Weight gain"), e.afterStop());
+        assertEquals(List.of(), e.sideEffects());
+        assertEquals(without.patterns(), with.patterns());
+        assertEquals(TrajectoryBuilder.UseKind.OUTCOME_ONLY, TrajectoryBuilder.useOf(with.episodes(), o.get(o.size() - 1)).kind());
+    }
 }

@@ -33,12 +33,14 @@ public record MedicationObservation(String patientId,
                                     String docId,
                                     String evidence,
                                     double confidence,
-                                    Integer mentionStart) {
+                                    Integer mentionStart,
+                                    List<String> afterStop) {
 
     public enum Source { STRUCTURED, NOTE }
 
     public MedicationObservation {
         sideEffects = sideEffects == null ? List.of() : List.copyOf(sideEffects);
+        afterStop = afterStop == null ? List.of() : List.copyOf(afterStop);
         action = action == null ? MedicationAction.MENTION : action;
         certainty = certainty == null ? Certainty.CURRENT : certainty;
     }
@@ -50,14 +52,15 @@ public record MedicationObservation(String patientId,
                                  String dose, Double doseValue, String doseUnit, String docId, String evidence,
                                  double confidence) {
         this(patientId, conceptId, conceptName, drugClass, date, source, action, certainty, response, adherence,
-                discontinuationReason, sideEffects, dose, doseValue, doseUnit, docId, evidence, confidence, null);
+                discontinuationReason, sideEffects, dose, doseValue, doseUnit, docId, evidence, confidence, null, List.of());
     }
 
     public static MedicationObservation fromMention(String patientId, LocalDate date, String docId, MedicationMention m) {
         return new MedicationObservation(patientId, m.conceptId(), m.conceptName(), m.drugClass(), date, Source.NOTE,
                 m.action(), m.certainty(), m.response(), m.adherence(), m.discontinuationReason(),
                 m.assertedSideEffects().stream().map(SideEffectFinding::name).distinct().toList(),
-                m.dose(), m.doseValue(), m.doseUnit(), docId, m.evidence(), m.confidence(), m.start());
+                m.dose(), m.doseValue(), m.doseUnit(), docId, m.evidence(), m.confidence(), m.start(),
+                m.afterStop().stream().map(uk.ac.kcl.medtraj.core.model.AfterStopFinding::label).distinct().toList());
     }
 
     public static MedicationObservation fromMention(ClinicalNote note, MedicationMention m) {

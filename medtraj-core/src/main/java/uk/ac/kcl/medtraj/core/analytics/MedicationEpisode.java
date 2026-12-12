@@ -11,7 +11,9 @@ import java.util.List;
  * A continuous period of exposure to one medication derived from structured records and
  * note mentions. {@code laterOutcomes} counts responses, side effects and stop reasons taken from historical
  * mentions in later notes ("olanzapine was stopped last year due to weight gain"): they add to the outcome of the
- * episode but not to its exposure.
+ * episode but not to its exposure. {@code afterStop} lists what notes recorded as happening after the course stopped
+ * (relapse, improvement, side effects resolving, withdrawal symptoms, new effects): shown with the course, not used in
+ * its classification.
  */
 public record MedicationEpisode(String patientId,
                                 String conceptId,
@@ -30,7 +32,8 @@ public record MedicationEpisode(String patientId,
                                 List<DatedResponse> responses,
                                 List<String> sideEffects,
                                 int nonAdherenceMentions,
-                                int laterOutcomes) {
+                                int laterOutcomes,
+                                List<String> afterStop) {
 
     public enum EndReason { STOPPED, SWITCHED, LAPSED, ONGOING }
 

@@ -232,6 +232,7 @@ function EpisodeTip({ e }) {
       <div>{END_LABELS[e.endReason]}{e.discontinuationReason ? `: ${REASON_LABELS[e.discontinuationReason]}` : ''}</div>
       {e.doses.length > 0 && <div>Doses: {e.doses.slice(0, 6).join(', ')}</div>}
       {e.sideEffects.length > 0 && <div>Side effects: {e.sideEffects.join(', ')}</div>}
+      {e.afterStop?.length > 0 && <div>After stopping: {afterStopText(e.afterStop)}</div>}
       {e.laterOutcomes > 0 && (
         <div className="muted">
           Outcome includes {e.laterOutcomes} historical mention{e.laterOutcomes === 1 ? '' : 's'} in later notes
@@ -243,6 +244,19 @@ function EpisodeTip({ e }) {
   )
 }
 
+// what notes recorded after a drug was stopped, in words ("RELAPSE", "NEW_EFFECT: Weight gain")
+const AFTER_STOP = {
+  SIDE_EFFECT_RESOLVED: 'resolved', RELAPSE: 'relapse', IMPROVEMENT: 'improved',
+  DISCONTINUATION_SYMPTOMS: 'withdrawal symptoms', NEW_EFFECT: 'new',
+}
+function afterStopText(items) {
+  return (items || []).map(x => {
+    const [kind, name] = x.split(': ')
+    const word = AFTER_STOP[kind] || kind.toLowerCase()
+    return name ? `${name} (${word})` : word
+  }).join(', ')
+}
+
 function ObsTip({ o }) {
   return (
     <>
@@ -251,6 +265,7 @@ function ObsTip({ o }) {
         {o.dose ? ` · ${o.dose}` : ''}{o.certainty !== 'CURRENT' ? ` · ${CERTAINTY_LABELS[o.certainty]}` : ''}</div>
       {o.response && <div>{RESPONSE[o.response].icon} {RESPONSE[o.response].label}</div>}
       {o.sideEffects.length > 0 && <div>Side effects: {o.sideEffects.join(', ')}</div>}
+      {o.afterStop?.length > 0 && <div>After stopping: {afterStopText(o.afterStop)}</div>}
       {o.adherence && o.adherence !== 'ADHERENT' && <div>Adherence: {o.adherence.replace('_', '-').toLowerCase()}</div>}
       {o.discontinuationReason && <div>Reason: {REASON_LABELS[o.discontinuationReason]}</div>}
       {o.evidence && <div className="tl-evidence">“{truncate(o.evidence, 220)}”</div>}

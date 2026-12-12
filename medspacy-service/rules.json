@@ -1,5 +1,5 @@
 {
- "_comment": "Added to medSpaCy's default ConText and section rules, using the same cues as the rule-based extractor (ClinicalLexicons.java). Categories: NEGATED_EXISTENCE, HYPOTHETICAL, HISTORICAL, FAMILY, POSSIBLE_EXISTENCE. Directions: FORWARD (modifies what follows), BACKWARD, BIDIRECTIONAL, TERMINATE (ends other cues' scope), PSEUDO (matches but modifies nothing: stops a longer phrase such as 'no improvement on X' being read as negation). max_scope limits how many tokens a cue reaches. Mount your own copy with MEDSPACY_RULES=/path/rules.json. A family cue does not mark a mention as family when the relative is speaking or present (followed by a word in family_speaking_verbs, or preceded by one in family_accompanying_words). current_anchor: a present-tense phrase up to 40 characters before a medication, in the same clause, keeps it current (not historical) unless a history_between word sits between them. Time frames a month or more in the past (last year, N months/years ago, in 2019) make every medication in the sentence historical, up to a terminating word such as 'but'; more recent ones (2 weeks ago) do not.",
+ "_comment": "Added to medSpaCy's default ConText and section rules, using the same cues as the rule-based extractor (ClinicalLexicons.java). Categories: NEGATED_EXISTENCE, HYPOTHETICAL, HISTORICAL, FAMILY, POSSIBLE_EXISTENCE. Directions: FORWARD (modifies what follows), BACKWARD, BIDIRECTIONAL, TERMINATE (ends other cues' scope), PSEUDO (matches but modifies nothing: stops a longer phrase such as 'no improvement on X' being read as negation). max_scope limits how many tokens a cue reaches. Mount your own copy with MEDSPACY_RULES=/path/rules.json. A family cue does not mark a mention as family when the relative is speaking or present (followed by a word in family_speaking_verbs, or preceded by one in family_accompanying_words). current_anchor: a present-tense phrase up to 40 characters before a medication, in the same clause, keeps it current (not historical) unless a history_between word sits between them. Time frames a month or more in the past (last year, N months/years ago, in 2019) make every medication in the sentence historical, up to a terminating word such as 'but'; more recent ones (2 weeks ago) do not. 'Since stopping X', 'after coming off X' and the like describe what followed an earlier stop of unknown date: X is historical (no exposure, and no stop on the note's date).",
  "context": [
   {
    "literal": "lack of response",
@@ -1054,6 +1054,61 @@
    "literal": "back in",
    "category": "HISTORICAL",
    "direction": "BIDIRECTIONAL"
+  },
+  {
+   "literal": "since stopping",
+   "category": "HISTORICAL",
+   "direction": "FORWARD",
+   "max_scope": 6,
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "since",
+       "after"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "stopping",
+       "stopped",
+       "discontinuing",
+       "discontinued",
+       "ceasing",
+       "ceased"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "literal": "since coming off",
+   "category": "HISTORICAL",
+   "direction": "FORWARD",
+   "max_scope": 6,
+   "pattern": [
+    {
+     "LOWER": {
+      "IN": [
+       "since",
+       "after"
+      ]
+     }
+    },
+    {
+     "LOWER": {
+      "IN": [
+       "coming",
+       "came"
+      ]
+     }
+    },
+    {
+     "LOWER": "off"
+    }
+   ]
   }
  ],
  "sections": [

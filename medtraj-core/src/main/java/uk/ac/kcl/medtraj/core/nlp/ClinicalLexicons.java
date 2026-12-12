@@ -100,7 +100,10 @@ public final class ClinicalLexicons {
                     "previous (?:trial|treatment|episode)", "had been on", "has been on in the past", "was on",
                     "\\d+ years ago", "past trials? of", "over (?:the|many|several|a number of) years",
                     "(?:has|have|had) (?:previously |also )?(?:tried|trialled|had (?:a )?trials? of)",
-                    "(?:treatment|medication|drug) history");
+                    "(?:treatment|medication|drug) history",
+                    // what followed an earlier stop of unknown date ("weight gain since stopping olanzapine", "relapsed
+                    // after coming off olanzapine"): not a stop on the note's date, and no exposure
+                    "(?:since|after) (?:stopping|stopped|discontinuing|discontinued|ceasing|ceased|coming off|came off)");
 
     /**
      * A time frame a month or more in the past ("at the end of last year she reduced her citalopram", "in 2019 he

@@ -109,9 +109,27 @@ public final class TrajectoryBuilder {
             out.set(best, new MedicationEpisode(e.patientId(), e.conceptId(), e.conceptName(), e.drugClass(), e.start(),
                     e.end(), e.startExplicit(), e.endReason(), reason, e.structuredObservations(), e.noteObservations(),
                     e.doses(), e.maxDoseValue(), e.doseUnit(), List.copyOf(responses), List.copyOf(effects),
-                    e.nonAdherenceMentions(), e.laterOutcomes() + 1));
+                    e.nonAdherenceMentions(), e.laterOutcomes() + 1, union(e.afterStop(), o.afterStop())));
+        }
+        // what a current mention records after a stop ("relapsed after stopping olanzapine") goes to its own course
+        for (MedicationObservation o : sorted) {
+            if (o.afterStop().isEmpty() || o.certainty() != Certainty.CURRENT) continue;
+            Use use = useOf(out, o);
+            if (use.kind() != UseKind.EXPOSURE) continue;
+            int i = out.indexOf(use.episode());
+            MedicationEpisode e = out.get(i);
+            out.set(i, new MedicationEpisode(e.patientId(), e.conceptId(), e.conceptName(), e.drugClass(), e.start(),
+                    e.end(), e.startExplicit(), e.endReason(), e.discontinuationReason(), e.structuredObservations(),
+                    e.noteObservations(), e.doses(), e.maxDoseValue(), e.doseUnit(), e.responses(), e.sideEffects(),
+                    e.nonAdherenceMentions(), e.laterOutcomes(), union(e.afterStop(), o.afterStop())));
         }
         return out;
+    }
+
+    private static List<String> union(List<String> a, List<String> b) {
+        Set<String> all = new LinkedHashSet<>(a);
+        all.addAll(b);
+        return List.copyOf(all);
     }
 
     /** How a note mention is used on a trajectory. */
@@ -161,7 +179,9 @@ public final class TrajectoryBuilder {
                 break;
         }
         boolean hasReason = o.discontinuationReason() != null && o.discontinuationReason() != DiscontinuationReason.UNKNOWN;
-        if (o.response() == null && o.sideEffects().isEmpty() && !hasReason) return Use.of(UseKind.NOT_COUNTED_HISTORICAL);
+        if (o.response() == null && o.sideEffects().isEmpty() && !hasReason && o.afterStop().isEmpty()) {
+            return Use.of(UseKind.NOT_COUNTED_HISTORICAL);
+        }
         LocalDate at = referenceDate(o);
         // an allergy list is carried forward for good, so its entry may describe a course of any age
         boolean allergyEntry = o.evidence() != null && !AllergySections.find(o.evidence()).isEmpty();
@@ -180,7 +200,7 @@ public final class TrajectoryBuilder {
         boolean addsReason = hasReason && best.endReason() != EndReason.ONGOING
                 && (current == null || current == DiscontinuationReason.UNKNOWN);
         boolean sameReason = hasReason && current == o.discontinuationReason();
-        if (!addsResponse && o.sideEffects().isEmpty() && !addsReason && !sameReason) {
+        if (!addsResponse && o.sideEffects().isEmpty() && !addsReason && !sameReason && o.afterStop().isEmpty()) {
             return relapseAfterNonAdherence ? Use.of(UseKind.NOT_COUNTED_RELAPSE_AFTER_NON_ADHERENCE)
                     : Use.of(UseKind.NOT_COUNTED_HISTORICAL);
         }
@@ -246,7 +266,7 @@ public final class TrajectoryBuilder {
             }
             return new MedicationEpisode(patientId, firstObs.conceptId(), firstObs.conceptName(), firstObs.drugClass(),
                     start, end.isBefore(start) ? start : end, startExplicit, endReason, finalReason, structured, notes,
-                    List.copyOf(doses), maxDose, unit, List.copyOf(responses), List.copyOf(sideEffects), nonAdherence, 0);
+                    List.copyOf(doses), maxDose, unit, List.copyOf(responses), List.copyOf(sideEffects), nonAdherence, 0, List.of());
         }
     }
 

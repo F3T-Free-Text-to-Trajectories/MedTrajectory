@@ -25,6 +25,7 @@ import csv
 import datetime as dt
 import os
 import random
+import hashlib
 import re
 
 FIRST_LINE = ["risperidone", "olanzapine", "aripiprazole", "quetiapine", "amisulpride"]
@@ -458,6 +459,55 @@ def allergy_entry(history, current, review_d):
                         f"Allergies / sensitivities\nNo known food allergies. Drug allergies: {entry}"])
 
 
+# What a later note records after a drug was stopped (MedTrajectory shows these with the course, as "After stopping")
+ANTIDEPRESSANTS = {"sertraline", "mirtazapine"}
+RESOLVES = {"olanzapine": "sedation", "risperidone": "stiffness", "aripiprazole": "akathisia", "quetiapine": "sedation",
+            "amisulpride": "raised prolactin", "lurasidone": "akathisia", "haloperidol": "stiffness",
+            "clozapine": "hypersalivation", "paliperidone": "raised prolactin", "zuclopenthixol": "stiffness"}
+
+
+def after_stop_note(records, kind, rng):
+    """A progress note a few months after one of the patient's courses ended, saying what happened since the stop
+    (kind: resolved, relapse, improvement, withdrawal, new). Returns (date, type, text) or None."""
+    courses = {}                              # drug -> [[first, last], ...], records within 130 days joined
+    for d, raw in sorted(records):
+        drug = record_drug(raw)
+        if not drug or drug == "metformin":
+            continue
+        c = courses.setdefault(drug, [])
+        if c and (d - c[-1][1]).days <= 130:
+            c[-1][1] = d
+        else:
+            c.append([d, d])
+    last = max(d for d, _ in records)
+    # withdrawal symptoms after an antidepressant; everything else after an antipsychotic (all of them are in RESOLVES)
+    fits = (lambda dr: dr in ANTIDEPRESSANTS) if kind == "withdrawal" else (lambda dr: dr in RESOLVES)
+    options = []
+    for drug, cs in sorted(courses.items()):
+        for s0, e0 in cs:
+            note_d = e0 + dt.timedelta(days=60 + (hash_days(drug, e0) % 90))
+            on = [x for x, cs2 in sorted(courses.items()) if x != drug for a, b in cs2 if a <= note_d <= b + dt.timedelta(days=30)]
+            if fits(drug) and note_d < last and on and drug not in on and (e0 - s0).days >= 28:
+                options.append((note_d, drug, sorted(on, key=lambda x: (x not in RESOLVES, x))[0]))   # an antipsychotic first
+    if not options:
+        return None
+    note_d, drug, now = rng.choice(options)
+    name, now_name = NAMES.get(drug, drug), NAMES.get(now, now)
+    said = {"resolved": f"Since stopping {name} the {RESOLVES.get(drug, 'stiffness')} has settled.",
+            "relapse": f"Relapsed after stopping {name} and needed a brief admission.",
+            "improvement": f"Much more alert since stopping {name}.",
+            "withdrawal": f"Dizzy and nauseous for two weeks since stopping {name}, likely discontinuation symptoms; "
+                          "these have now passed.",
+            "new": f"Reports insomnia since stopping {name}; sleep hygiene advice given."}[kind]
+    text = (f"Seen for review. Remains on {now_name}, taking it regularly. {said} "
+            f"Mental state stable, no new risks identified. Plan: continue {now_name} and review in three months.")
+    return note_d, "Progress note", text
+
+
+def hash_days(drug, d):
+    return int(hashlib.sha256(f"{drug}{d.isoformat()}".encode()).hexdigest()[:6], 16)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--patients", type=int, default=80)
@@ -493,6 +543,18 @@ def main():
             if r:
                 reviews.append((pid, r[0].isoformat(), r[1], r[2]))
     notes += reviews
+    # notes recording what happened after a drug was stopped, two of each kind (own generator; SYN-0013 left out)
+    arng, after = random.Random(a.seed + 3000), []
+    need = {"withdrawal": 2, "resolved": 2, "relapse": 2, "new": 2, "improvement": 1}   # rarest first
+    for pid in sorted(rec_by_patient):
+        if pid == "SYN-0013" or arng.random() >= 0.5:
+            continue
+        for kind in [k for k, n in need.items() if n]:
+            r = after_stop_note(rec_by_patient[pid], kind, arng)
+            if r:
+                after.append((pid, r[0].isoformat(), r[1], r[2])); need[kind] -= 1
+                break
+    notes += after
     with open(os.path.join(a.out, "notes.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["note_id", "patient_id", "date", "note_type", "text"])
@@ -502,7 +564,8 @@ def main():
         w.writerow(["record_id", "patient_id", "medication", "date"])
         w.writerows([f"SYN-M{i:06d}", *row] for i, row in enumerate(meds, 1))
     print(f"{a.patients} synthetic patients, {len(notes)} notes ({len(extra)} of them correspondence copying older "
-          f"text, {len(reviews)} medication reviews with dated history lines), {len(meds)} medication records -> {a.out}/")
+          f"text, {len(reviews)} medication reviews with dated history lines, {len(after)} notes on what followed a stop), "
+          f"{len(meds)} medication records -> {a.out}/")
 
 
 if __name__ == "__main__":

@@ -168,3 +168,11 @@ def test_drugs_under_an_allergy_heading_are_historical():
                        ("Adverse drug reactions:\nOlanzapine - weight gain", "Olanzapine"),
                        ("Drug allergies: Zyprexa", "Zyprexa")):
         assert run(text) == [(drug, "olanzapine", {"historical"})], text
+
+
+def test_a_state_since_an_earlier_stop_is_historical():
+    assert run("Back pain made worse by weight gain since stopping Olanzapine injection program.") == \
+        [("Olanzapine", "olanzapine", {"historical"})]
+    assert run("Relapsed after coming off olanzapine and needed a brief admission.") == \
+        [("olanzapine", "olanzapine", {"historical"})]
+    assert run("Olanzapine stopped today because of weight gain.") == [("Olanzapine", "olanzapine", set())]
