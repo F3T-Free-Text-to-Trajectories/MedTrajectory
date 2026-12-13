@@ -1,6 +1,7 @@
 package uk.ac.kcl.medtraj.api.analytics;
 
 import lombok.RequiredArgsConstructor;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -110,6 +111,14 @@ public class ProjectDataController {
     public ProjectStats stats(@PathVariable Long projectId) {
         access.require(projectId, ProjectRole.VIEWER);
         return data.stats(String.valueOf(projectId));
+    }
+
+    /** Notes and mentions by extractor, and warnings about how the project was extracted. */
+    @GetMapping("/extraction-summary")
+    public ExtractionSummary extractionSummary(@PathVariable Long projectId) {
+        ProjectAccess a = access.require(projectId, ProjectRole.VIEWER);
+        Map<String, Map<String, Long>> c = data.countsByExtractor(String.valueOf(projectId));
+        return ExtractionSummary.of(c.get("notes"), c.get("mentions"), a.project().getExtraction().getMode());
     }
 
     @GetMapping("/patients")

@@ -2,12 +2,26 @@
 
 **From Free Text to Trajectories: a data tool for analysing medication patterns in psychosis care.**
 
-Prototype built for the Wellcome Mental Health Data Prize (application A7MY114, King's College London / NIHR Maudsley BRC).
+Prototype built for the Wellcome Mental Health Data Prize.
 MedTrajectory takes structured prescribing records and unstructured clinical notes, extracts the
 in-scope medications from the notes, and turns both into research-ready medication trajectories.
 For each medication it records dose, treatment response, side effects and adherence. From the
 trajectories it derives polypharmacy, treatment failure, treatment-resistance criteria and clozapine timing.
 It is a research and service-analysis tool for population-level questions. **It is not for individual clinical decision-making.**
+
+### Conceptual architecture
+
+![Conceptual architecture](docs/conceptual-architecture.svg)
+
+MedTrajectory is built in six layers. The **presentation** layer is the web user interface: analysis views, data and
+administration. The **application** layer is the REST API and the extraction workers, coordinated through a message
+queue. The **service** layer holds the clinical services, all built on the medication ontology and each project's
+scope (medication extraction, response and side effects, medication trajectories, treatment patterns), and the generic
+services beneath them (access, ingestion, copy detection, audit, export). The **data access** layer holds the
+repositories and clients for the search, relational and event stores, which form the **data** layer. **Infrastructure**
+is service orchestration: scheduling, secrets and networking.
+
+### Deployment
 
 ![Architecture](docs/architecture.svg)
 
@@ -15,7 +29,7 @@ It is a research and service-analysis tool for population-level questions. **It 
 |---|---|---|
 | `frontend` | React 18 + Vite, served by nginx | Responsive UI: cohort dashboard, patient timelines, documents, uploads, scope, ontology, users |
 | `api-service` | Spring Boot 3.5, Spring Security (JWT), Hibernate/JPA, Lombok | Users, projects and per-project access control, ontology, CSV upload, job tracking, analytics, exports, audit |
-| `extraction-service` | Spring Boot 3.5, Spring Kafka | Kafka worker that extracts medication information from notes (rules, open LLM, or hybrid) |
+| `extraction-service` | Spring Boot 3.5, Spring Kafka | Kafka worker that extracts medication information from notes (rules, medSpaCy, open LLM, or hybrid) |
 | `medtraj-core` | Plain Java 21, no dependencies | Extraction engine and trajectory analytics (episodes, polypharmacy, treatment failure, cohort summaries) |
 | `medtraj-common` | Spring | OpenSearch document store, index mappings, pipeline events |
 | OpenSearch 2.19 | | **Primary store** for notes, extracted mentions and structured medication records |
@@ -117,8 +131,18 @@ The query must return a `note_id` / `record_id` column (see above). To refresh a
 query with **Replace**; to add a new period, run a query for that period with **Append**. The preview warns about IDs
 that would be rejected or that repeat within the previewed rows.
 
-The JDBC drivers for SQL Server, PostgreSQL, MariaDB/MySQL and Oracle are bundled. ODBC-only sources need a
-JDBC driver added to `api-service/pom.xml`.
+The JDBC drivers for SQL Server, PostgreSQL and MariaDB/MySQL are bundled. **Oracle's driver is not**: its licence
+(Oracle Free Use Terms) is not compatible with MedTrajectory's GPL-3.0 licence. To import from Oracle, add the driver
+to your own copy of the API image. The image loads any driver jar placed in `/app/drivers`:
+
+```dockerfile
+# Dockerfile, next to ojdbc11.jar downloaded from Oracle (accepting Oracle's terms)
+FROM your-dockerhub-namespace/medtraj-api-service:latest
+COPY ojdbc11.jar /app/drivers/
+```
+
+Build and push it, set `API_IMAGE` in `deploy/stack.env` to that image, and redeploy. Without the driver, an Oracle
+connection test says the driver is missing. Other JDBC-only sources can be added the same way.
 
 ### Pipeline (Kafka)
 1. **Upload.** Notes are indexed in OpenSearch as `PENDING` and one event per note is published to
@@ -160,17 +184,27 @@ For each in-scope medication mention:
 * **Treatment response:** good, partial, none, or worsening/relapse.
 * **Adherence.**
 * **Discontinuation reason:** adverse effect, inefficacy, non-adherence, or patient choice.
-* **Side effects:** about 30 canonical effects, with negation detection.
+* **Side effects:** about 30 canonical effects, with negation detection, and effects the note explicitly labels as
+  side effects but the vocabulary lacks, recorded as "Other: …".
+* **What followed a stop:** a side effect resolving, relapse, improvement, withdrawal symptoms or a new effect.
 
 Every result keeps character offsets and the evidence sentence, so it can be checked against the source note in the UI.
 
+The mode is configurable. `EXTRACTION_MODE` sets the deployment default, which is `RULES` if it is not set, and
+each project can choose its own (see *Project-level extraction settings*). Every mode needs the rules; `MEDSPACY`,
+or a medSpaCy hybrid base, also needs the medSpaCy service, and `LLM` and `HYBRID` need a model server.
+
 | `EXTRACTION_MODE` | How it works |
 |---|---|
-| `RULES` (default) | Transparent, deterministic extractor. The lexicons are in `ClinicalLexicons.java` so clinicians and lived-experience advisors can review exactly what is matched. Handles coordinated lists, switch "from/to" phrasing, causal "due to …" links, NegEx-style negation and outcomes reported in the following sentence. |
-| `LLM` | Open-weight model via any OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp). The model returns strict JSON, and every item is grounded back in the text: the drug is normalised to the project scope and the evidence and offsets are located in the note. Items that cannot be grounded are dropped. Falls back to rules on error. |
-| `HYBRID` | Rules for spans and doses; the LLM's reading of context (certainty, action, response, side effects) where they agree on a mention. |
-| `MEDSPACY` | [medSpaCy](https://github.com/medspacy/medspacy) finds the medication mentions and their certainty, and the side effects and treatment-response phrases with theirs (ConText: negated, historical, hypothetical or conditional, uncertain, someone else's; Sectionizer: past-medication and family-history sections; PyRuSH sentences). Each side effect or response is linked to the medication it is about, in its sentence or the one before. The rules add dose, frequency, route, action and adherence. No GPU or model needed. |
-| `HYBRID` + `EXTRACTION_HYBRID_BASE=MEDSPACY` | Hybrid with medSpaCy as the base instead of the rules: medSpaCy's reading (as in `MEDSPACY`) with the LLM's laid over it as in `HYBRID`. A non-current certainty from the LLM wins; otherwise medSpaCy's stands. If the LLM fails the note keeps the medSpaCy result (`(llm-fallback)`); if medSpaCy fails it falls back to the rules (`(medspacy-fallback)`). |
+| `RULES` | A transparent, deterministic extractor. The lexicons are in `ClinicalLexicons.java`, so clinicians and lived-experience advisors can review exactly what is matched. It handles coordinated lists, switch "from/to" phrasing, causal "due to …" links and NegEx-style negation. A side effect reported in a sentence that names no drug goes to the drug of the sentence before, unless it is denied. |
+| `LLM` | An open-weight model through any OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp). Only the parts of a note that name an in-scope drug are sent, in chunks of up to 6,000 characters (`LLM_MAX_CHARS`). The model returns strict JSON, and each item is grounded back in the note: the drug is normalised to the project scope, and the evidence and offsets are located in the text. Items that cannot be grounded are dropped, and a drug the model does not report is not recorded. A side effect outside the vocabulary is recorded as "Other: …". Every mention gets a confidence of 0.85. If the model call fails, the whole note is read by the rules (`(llm-fallback)`). |
+| `HYBRID` | A base extractor and the LLM both read the note. The base is the rules or medSpaCy (as in `MEDSPACY`), set for the deployment with `EXTRACTION_HYBRID_BASE` (`RULES` if not set) or per project with the *Hybrid base* setting. For a mention both find (the same drug in the same sentence), the base's spans are kept, and so are its dose, frequency and route; the LLM's are used only where the base found none. The LLM's reading is taken for certainty (when it is not current), action (when it is more than a plain mention), response, adherence and stop reason, and the side effects of both are combined. A mention only the base finds keeps the base's reading; one only the LLM finds is added. If the LLM call fails, the note keeps the base's result (`(llm-fallback)`); if the medSpaCy base fails, the rules are used (`(medspacy-fallback)`). |
+| `MEDSPACY` | [medSpaCy](https://github.com/medspacy/medspacy) (the `medspacy-service`) and the rules both read the note. medSpaCy decides each mention's certainty (ConText: negated, historical, hypothetical; Sectionizer: past-medication, family-history and allergy sections; PyRuSH sentences), and drops mentions about someone else. For a mention both find, the rules supply dose, frequency, route, action, adherence and stop reason. A mention only medSpaCy finds is recorded as a plain mention with medSpaCy's certainty; one only the rules find (e.g. a very short synonym medSpaCy's tokeniser misses) keeps the rules' reading. Side effects and treatment response come from medSpaCy's findings instead of the rules: each goes to the nearest drug in its sentence or, if its sentence names none, to the single drug of the sentence before (not when it is denied); someone else's, uncertain and conditional findings are left out. No GPU or model is needed. If the service cannot be reached, the note is read by the rules (`(medspacy-fallback)`). |
+
+Whichever the mode, MedTrajectory then applies the same steps to every note's mentions: typographic apostrophes are
+read as plain ones, drugs in dated medication histories and allergy entries are labelled historical, a request to
+stop a drug leaves it current, and what followed a stop is recorded apart (see the sections below). The
+*Data & pipeline* page shows which extractor read each note (see *Extraction status*).
 
 To use the LLM modes with the bundled Ollama:
 
@@ -220,10 +254,10 @@ Side effects and response phrases come from the same lists the rules use (`Clini
 * after "due to" / "because of", to the medication being stopped or switched from ("switched from quetiapine to aripiprazole due to lack of response");
 * if its sentence names no medication, to the single medication of the sentence before ("Started olanzapine. Has since gained weight.").
 
-The same applies to Hybrid with a medSpaCy base, where MedGemma's side effects and response are added on top.
+The same applies when medSpaCy is the base of the `HYBRID` mode; the model's side effects and response are then added to these.
 
 * **Compose:** set `EXTRACTION_MODE=MEDSPACY` in `.env`, then `docker compose --profile medspacy up -d --build medspacy-service extraction-service`.
-* **Swarm:** in `deploy/stack.env` set `EXTRACTION_MODE=MEDSPACY` (or `EXTRACTION_MODE=HYBRID` with `EXTRACTION_HYBRID_BASE=MEDSPACY` to add the LLM) and `MEDSPACY_REPLICAS=1`, then `./deploy/swarm-deploy.sh`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
+* **Swarm:** in `deploy/stack.env` set `EXTRACTION_MODE=MEDSPACY` and `MEDSPACY_REPLICAS=1` (to use medSpaCy as the base of `HYBRID` instead, set `EXTRACTION_MODE=HYBRID` and `EXTRACTION_HYBRID_BASE=MEDSPACY`), then `./deploy/swarm-deploy.sh`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
 * **Check it is being used.** Each note's page shows `medspacy+rules`. A label ending in `(medspacy-fallback)` means the service could not be reached and rules were used for that note.
 * **Tune the context rules** in `medspacy-service/rules.json`: extra ConText phrases (e.g. "to be considered", "previously tried") and section headings (e.g. "Drug history:"), added to medSpaCy's defaults. Edit and rebuild, or mount your own copy and point `MEDSPACY_RULES` at it.
 
@@ -300,6 +334,13 @@ like any side effect (in the timeline, the exports and the classification of a c
 known side effect (which keeps its own name) or nothing ("these", "none reported") are not recorded. The rules, the
 medSpaCy service and LLM extraction (for a side effect name the vocabulary does not recognise) record them the same
 way. Frequent "Other" descriptors are candidates for the vocabulary.
+
+### Extraction status
+The *Data & pipeline* page shows, under the project's counts, the notes read and mentions found by each extractor
+(as recorded on them, e.g. `medspacy+rules-v1`), and warns when some notes were read by the rules extractor because
+medSpaCy or the LLM failed or could not be reached (`… (medspacy-fallback)`, `… (llm-fallback)`), or were read with
+another extraction type than the project's. The same is available at `GET /api/projects/{id}/extraction-summary`, and
+the synthetic-notes notebook prints its warnings after each export.
 
 ### Typographic apostrophes
 Notes typed in a word processor write "didn’t" rather than "didn't". Extraction reads a copy with plain apostrophes
@@ -475,7 +516,7 @@ extraction-service/   Kafka worker, scope cache, LLM and hybrid extractors
 frontend/             React UI (src/pages, src/components/Timeline.jsx)
 sample-data/          synthetic notes.csv and medications.csv
 tools/                synthetic data generator
-docs/                 design notes and architecture diagram
+docs/                 design notes, conceptual architecture and deployment diagram
 ```
 
 ### API overview
@@ -529,5 +570,23 @@ which suits cohorts of tens of thousands of patients. Larger deployments would p
 in the pipeline.
 
 ## Licence
-Intended for release under an OSI-approved open-source licence, in line with Wellcome's open access
-policy. Apache-2.0 is declared in `pom.xml`; confirm with KCL before publishing and add the full licence text as `LICENSE`.
+Copyright © the F3T project.
+
+MedTrajectory is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public
+License version 3 only** (`GPL-3.0-only`), as published by the Free Software Foundation. It is distributed in the hope
+that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the `LICENSE` file for the full text.
+
+The demo data in `sample-data/` is synthetic and is released under the same licence.
+
+### Third-party software
+MedTrajectory uses open-source libraries under GPL-3.0-compatible licences, among them Spring Boot, the Kafka and
+OpenSearch clients and Jackson (Apache-2.0), React, medSpaCy, spaCy, FastAPI, Lombok and the SQL Server JDBC driver
+(MIT), the PostgreSQL JDBC driver (BSD-2-Clause) and the MariaDB JDBC driver (LGPL-2.1). Each keeps its own licence.
+OpenSearch, Kafka, PostgreSQL and nginx run as separate services alongside MedTrajectory, under their own licences.
+
+Not included:
+* **The Oracle JDBC driver**, whose licence is not GPL-compatible. Add it yourself to import from Oracle (see *Import
+  directly from a database*).
+* **Language models** (for LLM extraction or synthetic notes, e.g. MedGemma). They are downloaded and run separately,
+  under their own terms.

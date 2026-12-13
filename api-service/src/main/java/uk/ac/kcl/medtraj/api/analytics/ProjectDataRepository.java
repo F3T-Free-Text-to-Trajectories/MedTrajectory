@@ -15,6 +15,7 @@ import uk.ac.kcl.medtraj.core.analytics.MedicationObservation;
 import uk.ac.kcl.medtraj.core.model.OntologyConcept;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -89,6 +90,23 @@ public class ProjectDataRepository {
         long patients = res.path("aggregations").path("patients").path("value").asLong();
         return new ProjectStats(notes, patients, meds, unmapped, mentions, status.getOrDefault("PENDING", 0L),
                 status.getOrDefault("FAILED", 0L), status.getOrDefault("PAUSED", 0L), status.getOrDefault("CANCELLED", 0L));
+    }
+
+    /** Notes and mentions of the project counted by the extractor that read them. */
+    public Map<String, Map<String, Long>> countsByExtractor(String projectKey) {
+        Map<String, Map<String, Long>> out = new LinkedHashMap<>();
+        for (String index : List.of(indices.notes(), indices.mentions())) {
+            ObjectNode body = client.object();
+            body.put("size", 0);
+            body.set("query", Queries.project(projectKey).build());
+            body.putObject("aggs").putObject("by").putObject("terms").put("field", "extractor").put("size", 50);
+            Map<String, Long> counts = new LinkedHashMap<>();
+            for (JsonNode b : client.post("/" + index + "/_search", body).path("aggregations").path("by").path("buckets")) {
+                counts.put(b.path("key").asText(), b.path("doc_count").asLong());
+            }
+            out.put(index.equals(indices.notes()) ? "notes" : "mentions", counts);
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ patients

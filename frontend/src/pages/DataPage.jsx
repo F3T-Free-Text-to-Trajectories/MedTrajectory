@@ -27,6 +27,7 @@ export default function DataPage() {
   const base = `/projects/${project.id}`
   const jobs = useApi(`${base}/jobs`)
   const stats = useApi(`${base}/stats`)
+  const extraction = useApi(`${base}/extraction-summary`)
   const running = jobs.data?.some(j => j.status === 'RUNNING' || j.status === 'QUEUED')
   const analyst = can(project, 'ANALYST')
   const [acting, setActing] = useState(null)
@@ -48,12 +49,13 @@ export default function DataPage() {
   const tick = useRef(0)
   usePolling(async () => {
     tick.current += 1
-    await Promise.all([jobs.reload(true), tick.current % 3 === 0 ? stats.reload(true) : null])
+    await Promise.all([jobs.reload(true), tick.current % 3 === 0 ? stats.reload(true) : null,
+                       tick.current % 6 === 0 ? extraction.reload(true) : null])
   }, 2000, running || pending)
   // one last refresh when the work finishes, so the final counts are shown
   const wasActive = useRef(false)
   useEffect(() => {
-    if (wasActive.current && !running && !pending) { jobs.reload(true); stats.reload(true) }
+    if (wasActive.current && !running && !pending) { jobs.reload(true); stats.reload(true); extraction.reload(true) }
     wasActive.current = running || pending
   }, [running, pending])
   const [error, setError] = useState(null)
@@ -86,6 +88,7 @@ export default function DataPage() {
             <Badge tone="neutral">{stats.data.cancelledNotes} not extracted (cancelled)</Badge></span>}
         </div>
       )}
+      {extraction.data?.extractors?.length > 0 && <ExtractionStatus summary={extraction.data} />}
       <div className="grid-2">
         <Upload title="Clinical notes" path={`${base}/uploads/notes`} onDone={() => { jobs.reload(); stats.reload(true) }}
                 noun="notes" existing={stats.data?.notes}
@@ -166,6 +169,37 @@ export default function DataPage() {
         </ul>
       </Card>
     </div>
+  )
+}
+
+const TYPE_NAMES = { RULES: 'Rules', MEDSPACY: 'medSpaCy', LLM: 'LLM', HYBRID: 'Hybrid' }
+
+/** Notes read and mentions found by each extractor, and what needs attention (from /extraction-summary). */
+function ExtractionStatus({ summary }) {
+  const n = v => v.toLocaleString('en-GB')
+  return (
+    <Card title="Extraction" subtitle="Notes read and mentions found by each extractor, as recorded on them">
+      <div className="table-scroll">
+        <table className="table">
+          <thead><tr><th>Extractor</th><th>Type</th><th className="num">Notes</th><th className="num">Mentions</th></tr></thead>
+          <tbody>
+            {summary.extractors.map(r => (
+              <tr key={r.extractor}>
+                <td><code>{r.extractor}</code></td>
+                <td>{TYPE_NAMES[r.type] || r.type}{r.fallback && <> <Badge tone="amber">fallback to rules</Badge></>}</td>
+                <td className="num">{n(r.notes)}</td>
+                <td className="num">{n(r.mentions)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {summary.warnings.length > 0 && (
+        <ul className="warnings">
+          {summary.warnings.map(w => <li key={w.code}>{w.message}</li>)}
+        </ul>
+      )}
+    </Card>
   )
 }
 

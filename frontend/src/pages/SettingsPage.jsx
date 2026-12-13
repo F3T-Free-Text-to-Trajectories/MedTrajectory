@@ -74,9 +74,9 @@ const MODE_LABELS = {
 const BASE_LABELS = { RULES: 'Rules', MEDSPACY: 'medSpaCy' }
 const MODE_HELP = {
   RULES: 'Transparent rule-based extraction. No model needed.',
-  LLM: 'The model reads every note on its own; rules are used only if a call fails.',
-  HYBRID: 'Rules or medSpaCy (the hybrid base) find the mentions; the model adds its reading of context, response and side effects.',
-  MEDSPACY: 'medSpaCy (ConText and sections) finds the mentions and their certainty. No model needed; needs the medSpaCy service.'
+  LLM: 'The model reads each note that names an in-scope drug; a drug it does not report is not recorded. The rules are used only if a call fails.',
+  HYBRID: 'The hybrid base (rules or medSpaCy) and the model both read each note. The model\'s reading of certainty, action, response, adherence and side effects is laid over the base, and drugs only the model finds are added.',
+  MEDSPACY: 'medSpaCy (ConText and sections) decides each mention\'s certainty and finds side effects and response; the rules add dose, action and adherence. No model needed; needs the medSpaCy service.'
 }
 
 function ExtractionSettings({ project, editable, onSaved }) {

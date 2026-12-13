@@ -124,6 +124,25 @@ Application services roll one task at a time, starting the new one first, and ro
 if it fails its health check. Pinning `MEDTRAJ_VERSION` to a release or `sha-…` tag makes deployments
 reproducible and rollbacks explicit.
 
+## Adding a JDBC driver (Oracle)
+The Oracle JDBC driver is not bundled, because its licence is not compatible with GPL-3.0. The API image loads any
+driver jar in `/app/drivers`, so add it to your own image:
+
+```dockerfile
+FROM your-dockerhub-namespace/medtraj-api-service:latest
+COPY ojdbc11.jar /app/drivers/
+```
+
+```bash
+docker build -t your-registry/medtraj-api-service:latest-oracle .
+docker push your-registry/medtraj-api-service:latest-oracle
+# deploy/stack.env:  API_IMAGE=your-registry/medtraj-api-service:latest-oracle
+./deploy/swarm-deploy.sh
+```
+
+`API_IMAGE` defaults to `${DOCKERHUB_NAMESPACE}/medtraj-api-service:${MEDTRAJ_VERSION}`; when you update MedTrajectory,
+rebuild your image from the new version.
+
 ## Rotating a secret
 
 Secrets cannot be edited in place. Create a new version, then point the service at it. For example, for the service token:

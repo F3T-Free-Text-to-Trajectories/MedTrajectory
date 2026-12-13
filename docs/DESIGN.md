@@ -12,7 +12,7 @@
 | Upload of notes (patient ID, date, note type, text) and medication records (patient_id, drug, date) | `IngestWorker` reads any `RowSource`: CSV uploads (`CsvRowSource`) or a SELECT on a registered database (`JdbcRowSource`, `datasource/`), with header aliases, validation and line-numbered rejection reports. Rows carry the source system's ID (stored as `<project>:<id>`); each import either replaces the project's data of that kind (old rows removed only after the new ones are stored) or appends, overwriting by ID. |
 | Kafka to track and manage the pipeline | `medtraj.documents.ingested` drives the extraction workers; `medtraj.pipeline.events` reports per-note outcomes; the API tracks job progress from these events. |
 | Manage a medication ontology and select project scope | `/ontology` admin UI and API (54 seeded concepts with ATC codes and synonyms); per-project scope selection with versioning, so workers refresh cached scopes. |
-| Identify medication, treatment response and side effects for in-scope medications | `RuleBasedMedicationExtractor` (core) and `LlmMedicationExtractor` / `HybridMedicationExtractor` (extraction-service). |
+| Identify medication, treatment response and side effects for in-scope medications | `RuleBasedMedicationExtractor` (core) and `MedSpacyMedicationExtractor` (with the `medspacy-service`), `LlmMedicationExtractor` and `HybridMedicationExtractor` (extraction-service). |
 | Derive patterns such as polypharmacy and treatment failure | `TrajectoryBuilder`: episodes, antipsychotic and psychotropic polypharmacy, treatment failure (inefficacy, intolerance, mixed), switch patterns, treatment-resistance criteria and clozapine delay. `CohortAnalyzer`: suppressed cohort summaries. |
 | Visualise medication trajectories on a responsive timeline | `frontend/src/components/Timeline.jsx` (per patient, linked to highlighted source notes) `Landscape3D.jsx` (rotatable 3D ribbons, SVG with its own projection) and `CohortCharts.jsx` (cohort: calendar, aligned, sequence Sankey, stacked patient rows), computed by `CohortTimelines` in core. |
 
@@ -34,7 +34,7 @@
 ## Test status
 * `mvn verify`: all modules build and 59 unit tests pass.
 * An end-to-end run against live OpenSearch and Kafka exercised every API area and the UI. See the README for the full list.
-* Database import was tested end to end against an H2 database standing in for CRIS: connection admin and test, preview with column mapping, rejection of writes and unsafe URL options, notes and medication imports through extraction, append and replace modes (repeat imports overwrite by ID; replace removes only that kind; an import with no valid rows keeps existing data; concurrent imports are refused), and 403s for viewers. The SQL Server, PostgreSQL, MariaDB and Oracle drivers are bundled but were not run against live servers here.
+* Database import was tested end to end against an H2 database standing in for CRIS: connection admin and test, preview with column mapping, rejection of writes and unsafe URL options, notes and medication imports through extraction, append and replace modes (repeat imports overwrite by ID; replace removes only that kind; an import with no valid rows keeps existing data; concurrent imports are refused), and 403s for viewers. The SQL Server, PostgreSQL and MariaDB drivers are bundled but were not run against live servers here. The Oracle driver is not bundled (its licence is not GPL-compatible) and can be added to the API image's `/app/drivers`.
 
 ## Validation status (synthetic data)
 Running the rule-based engine over the bundled synthetic cohort (80 patients, 1,978 notes, 2,383 records; measured before 72 correspondence notes copying older text and 12 medication reviews with dated history lines were added, and before the prescribing records were thinned to 1,140):
@@ -48,7 +48,7 @@ These figures demonstrate that the pipeline works end to end. **They are not acc
 Accuracy must be measured against clinician-annotated CRIS notes, which is planned in the evaluation.
 
 ## Suggested next steps
-1. Build an annotation set from CRIS notes, then measure precision and recall for each attribute and for each mode (rules, LLM, hybrid).
+1. Build an annotation set from CRIS notes, then measure precision and recall for each attribute and for each mode (rules, medSpaCy, LLM, hybrid).
 2. Add dose-equivalence (e.g. chlorpromazine or DDD equivalents) to the ontology, so dose trajectories can be compared across drugs.
 3. Precompute trajectories in the pipeline (a Kafka Streams or batch job) so very large cohorts can be analysed.
 4. Add Flyway migrations, OpenSearch and Kafka TLS, and SSO (for example the KCL or SLaM identity provider via OIDC) for deployment.

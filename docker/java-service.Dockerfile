@@ -17,10 +17,12 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -pl ${MODULE} -am package -DskipT
     && cp ${MODULE}/target/${MODULE}-*.jar /app.jar
 
 FROM eclipse-temurin:21-jre
-RUN useradd --system --uid 10001 medtraj
+RUN useradd --system --uid 10001 medtraj && mkdir -p /app/drivers
 USER medtraj
 WORKDIR /app
 COPY --from=build /app.jar app.jar
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
 EXPOSE 8080 8081
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+# Started through Spring Boot's PropertiesLauncher so that JDBC drivers MedTrajectory does not bundle (e.g. Oracle's,
+# whose licence is not GPL-compatible) can be added as jars in /app/drivers, by an image built FROM this one.
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dloader.path=/app/drivers -cp /app/app.jar org.springframework.boot.loader.launch.PropertiesLauncher"]

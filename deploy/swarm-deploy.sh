@@ -68,7 +68,9 @@ if ! docker node ls --filter "node.label=medtraj.web=true" --format '{{.Hostname
   exit 1
 fi
 
-echo "Deploying stack '${STACK_NAME:-medtraj}' with ${DOCKERHUB_NAMESPACE}/medtraj-*:${MEDTRAJ_VERSION:-latest}"
+# the API image, unless stack.env names another (one built FROM it with an extra JDBC driver)
+export API_IMAGE="${API_IMAGE:-${DOCKERHUB_NAMESPACE}/medtraj-api-service:${MEDTRAJ_VERSION:-latest}}"
+echo "Deploying stack '${STACK_NAME:-medtraj}' with ${DOCKERHUB_NAMESPACE}/medtraj-*:${MEDTRAJ_VERSION:-latest} (API: ${API_IMAGE})"
 docker stack deploy --with-registry-auth --prune --resolve-image always \
   -c docker-stack.yml "${STACK_NAME:-medtraj}"
 

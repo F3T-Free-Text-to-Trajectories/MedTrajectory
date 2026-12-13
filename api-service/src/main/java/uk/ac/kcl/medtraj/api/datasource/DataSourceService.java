@@ -240,7 +240,17 @@ public class DataSourceService {
         if (d.getUsername() != null) p.setProperty("user", d.getUsername());
         if (d.getPasswordEncrypted() != null) p.setProperty("password", cipher.decrypt(d.getPasswordEncrypted()));
         DriverManager.setLoginTimeout(15);
-        return DriverManager.getConnection(d.getJdbcUrl(), p);
+        try {
+            return DriverManager.getConnection(d.getJdbcUrl(), p);
+        } catch (SQLException e) {
+            if (d.getJdbcUrl() != null && d.getJdbcUrl().startsWith("jdbc:oracle:") && e.getMessage() != null
+                    && e.getMessage().contains("No suitable driver")) {
+                throw new SQLException("The Oracle JDBC driver is not included with MedTrajectory (its licence is not "
+                        + "compatible with GPL-3.0). Add it to the API image as described in the README under "
+                        + "'Import directly from a database', then try again.", e);
+            }
+            throw e;
+        }
     }
 
     private ExternalDataSource load(Long id) {

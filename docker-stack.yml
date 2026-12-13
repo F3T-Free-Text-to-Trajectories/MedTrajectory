@@ -112,7 +112,9 @@ services:
 
   # ------------------------------------------------------------------ application services
   api-service:
-    image: ${DOCKERHUB_NAMESPACE:?set DOCKERHUB_NAMESPACE in deploy/stack.env}/medtraj-api-service:${MEDTRAJ_VERSION:-latest}
+    # API_IMAGE defaults to ${DOCKERHUB_NAMESPACE}/medtraj-api-service:${MEDTRAJ_VERSION} (deploy/stack.env); set it to
+    # an image built FROM that one to add a JDBC driver MedTrajectory does not bundle (README: Oracle).
+    image: ${API_IMAGE:?set API_IMAGE in deploy/stack.env (deploy/swarm-deploy.sh sets the default)}
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/medtraj
       DB_USERNAME: medtraj
