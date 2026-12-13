@@ -207,7 +207,7 @@ If you deploy with `docker stack deploy` directly instead, create the secret fir
 printf '%s' "$(openssl rand -base64 48)" | docker secret create medtraj_datasource_key -
 ```
 
-To reach CRIS or another database, the `api-service` containers must be able to connect to it over the network:
+To reach a source database, the `api-service` containers must be able to connect to it over the network:
 the overlay network allows outbound connections, but firewalls between the Swarm nodes and the database
 server may need a rule for its port (for example 1433 for SQL Server).
 

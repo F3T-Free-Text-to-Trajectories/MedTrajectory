@@ -92,7 +92,7 @@ An upload may be at most 500 MB. A larger CSV can be uploaded compressed, as a `
 | Clinical notes | `note_id`, `patient_id`, `date`, `text` | `note_type` |
 | Medication records | `record_id`, `patient_id`, `medication` (or `drug`), `date` | `dose` |
 
-`note_id` and `record_id` are the identifiers from the source system (for CRIS notes, `cn_doc_id`). They may contain
+`note_id` and `record_id` are the identifiers from the source system (for example a document ID). They may contain
 letters, digits and `. _ - : @ ~ +` (at most 200 characters). IDs are scoped to the project, so two projects can hold
 the same source note.
 
@@ -112,18 +112,18 @@ Invalid rows are rejected and reported back with their row numbers. Medication s
 `OLANZAPINE 10MG TABLETS` or `Risperdal Consta 37.5mg` are normalised to the ontology, and unmapped
 records are counted.
 
-### Import directly from a database (SQL Server / CRIS, PostgreSQL, MySQL/MariaDB, Oracle)
+### Import directly from a database (SQL Server, PostgreSQL, MySQL/MariaDB, Oracle)
 As well as uploading CSV files, analysts can pull notes or medication records straight from a research database.
 
 1. **An administrator registers the connection** under *Admin → Databases*: name, JDBC URL, a **read-only**
    database account, and the projects that may use it. Passwords are encrypted at rest (AES-256-GCM, key from
    `MEDTRAJ_DATASOURCE_KEY`) and never shown again. *Test* checks the connection.
 2. **An analyst writes a SELECT** on the project's *Data & pipeline* page, aliasing columns to the names above,
-   for example against CRIS:
+   for example:
    ```sql
-   SELECT cn_doc_id AS note_id, brcid AS patient_id, viewdate AS date, doc_type AS note_type, text
-   FROM   attachments
-   WHERE  viewdate >= '2015-01-01'
+   SELECT doc_id AS note_id, patient_id, doc_date AS date, doc_type AS note_type, doc_text AS text
+   FROM   clinical_documents
+   WHERE  doc_date >= '2015-01-01'
    ```
 3. **Preview** shows the first 20 rows and how each column maps; missing required columns block the import.
    **Import all rows** streams the full result through the same pipeline as a CSV upload (Kafka, extraction,
@@ -134,7 +134,7 @@ Safeguards: only a single `SELECT`/`WITH … SELECT` statement is accepted (no w
 risky driver options (`INIT=`, `allowLoadLocalInfile`, `socketFactory`, …) are rejected; every preview and import
 is audited with the SQL text. Connections are offered only to the projects an administrator grants.
 
-The query must return a `note_id` / `record_id` column (see above). To refresh a project from CRIS, re-run the
+The query must return a `note_id` / `record_id` column (see above). To refresh a project from the database, re-run the
 query with **Replace**; to add a new period, run a query for that period with **Append**. The preview warns about IDs
 that would be rejected or that repeat within the previewed rows.
 
@@ -549,8 +549,8 @@ All endpoints are under `/api` and require a bearer token except `POST /api/auth
 ## Information governance notes
 * Passwords and tokens can be supplied as files in `/run/secrets` (Docker or Swarm secrets) instead of environment
   variables. The Swarm deployment does this by default.
-* Intended for **de-identified** data inside a trusted research environment, such as CRIS within SLaM's
-  secure infrastructure. With the bundled Ollama, no text leaves the environment.
+* Intended for **de-identified** data inside a trusted research environment.
+  With the bundled Ollama, no text leaves the environment.
 * The Compose file disables the OpenSearch security plugin for local development. For real data:
   * enable TLS and authentication on OpenSearch (`OPENSEARCH_USERNAME` / `OPENSEARCH_PASSWORD` are supported) and on Kafka;
   * keep `/internal/**` on the private network (nginx does not proxy it);
@@ -570,7 +570,7 @@ The two services were then run against real OpenSearch 3.9 and Kafka 3.9 brokers
 * the React UI in Chrome, including a browser upload.
 
 This is a prototype for the 9-month Prototyping Phase. The rule-based extractor has been tuned on the
-synthetic data and on the example phrasing in the tests; it **must be validated against annotated CRIS
+synthetic data and on the example phrasing in the tests; it **must be validated against clinician-annotated
 notes** before any findings are relied upon, as planned in the evaluation (accuracy and completeness
 relative to source data). Analytics are computed in memory per request (with caching by data version),
 which suits cohorts of tens of thousands of patients. Larger deployments would precompute trajectories

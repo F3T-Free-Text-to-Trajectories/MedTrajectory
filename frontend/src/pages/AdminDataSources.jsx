@@ -5,7 +5,7 @@ import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
 import { fmtDateTime } from '../format'
 
 const EXAMPLES = {
-  'SQL Server (CRIS)': 'jdbc:sqlserver://cris-sql.example.nhs.uk:1433;databaseName=SQLCRIS;encrypt=true;trustServerCertificate=false',
+  'SQL Server': 'jdbc:sqlserver://db.example.ac.uk:1433;databaseName=research;encrypt=true;trustServerCertificate=false',
   PostgreSQL: 'jdbc:postgresql://db.example.ac.uk:5432/research',
   'MySQL / MariaDB': 'jdbc:mariadb://db.example.ac.uk:3306/research',
   Oracle: 'jdbc:oracle:thin:@//db.example.ac.uk:1521/RESEARCH'
@@ -99,7 +99,7 @@ export default function AdminDataSources() {
         <Card title={form.id ? `Edit ${form.name}` : 'New connection'}
               actions={form.id && <button className="btn btn-ghost btn-sm" onClick={() => setForm(EMPTY)}>New instead</button>}>
           <form className="form" onSubmit={save}>
-            <label>Name<input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required maxLength={200} placeholder="CRIS SQL Server" /></label>
+            <label>Name<input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required maxLength={200} placeholder="Research database" /></label>
             <label>Description <span className="muted small">shown to analysts</span>
               <input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} maxLength={1000} /></label>
             <label>JDBC URL

@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  */
 public final class JdbcPolicy {
 
-    /** Supported databases: SQL Server (CRIS), PostgreSQL, MySQL/MariaDB and Oracle. */
+    /** Supported databases: SQL Server, PostgreSQL, MySQL/MariaDB and Oracle. */
     static final List<String> ALLOWED_PREFIXES = List.of(
             "jdbc:sqlserver:", "jdbc:postgresql:", "jdbc:mariadb:", "jdbc:mysql:", "jdbc:oracle:");
 

@@ -5,7 +5,7 @@ Generate a fully synthetic, privacy-preserving example dataset for MedTrajectory
 Nothing here is derived from real patient records. Trajectories are simulated from simple
 rules (first-line choice, response, tolerability, adherence, clozapine after repeated
 failure) and rendered as short clinical-style notes plus structured prescribing records,
-so the tool can be demonstrated, tested and reused without access to CRIS.
+so the tool can be demonstrated, tested and reused without access to real clinical records.
 
 Usage:
     python3 tools/generate_synthetic_data.py --patients 80 --seed 42 --out sample-data

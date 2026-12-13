@@ -16,7 +16,7 @@ class DatabaseImportTest {
 
     @Test
     void acceptsSupportedDatabasesAndRejectsOthers() {
-        JdbcPolicy.checkUrl("jdbc:sqlserver://cris-db:1433;databaseName=SQLCRIS;encrypt=true", false);
+        JdbcPolicy.checkUrl("jdbc:sqlserver://research-db:1433;databaseName=research;encrypt=true", false);
         JdbcPolicy.checkUrl("jdbc:postgresql://db:5432/research", false);
         JdbcPolicy.checkUrl("jdbc:mariadb://db:3306/research", false);
         JdbcPolicy.checkUrl("jdbc:oracle:thin:@//db:1521/ORCL", false);
@@ -32,8 +32,8 @@ class DatabaseImportTest {
 
     @Test
     void onlySingleReadOnlySelectsAreAllowed() {
-        assertThat(JdbcPolicy.checkQuery("SELECT brcid AS patient_id, viewdate AS date, text FROM notes;"))
-                .isEqualTo("SELECT brcid AS patient_id, viewdate AS date, text FROM notes");
+        assertThat(JdbcPolicy.checkQuery("SELECT pid AS patient_id, doc_date AS date, text FROM notes;"))
+                .isEqualTo("SELECT pid AS patient_id, doc_date AS date, text FROM notes");
         assertThat(JdbcPolicy.checkQuery("-- recent\nWITH r AS (SELECT * FROM n) SELECT * FROM r")).startsWith("--");
         assertThat(JdbcPolicy.checkQuery("SELECT 'please update' AS note, last_updated, created_at FROM t")).isNotBlank();
         assertThatThrownBy(() -> JdbcPolicy.checkQuery("DELETE FROM notes")).hasMessageContaining("Only SELECT");
@@ -56,12 +56,12 @@ class DatabaseImportTest {
     void jdbcRowsAreStreamedWithIsoDatesAndCaseInsensitiveColumns() throws Exception {
         Connection c = DriverManager.getConnection("jdbc:h2:mem:importtest;DB_CLOSE_DELAY=-1");
         try (Statement s = c.createStatement()) {
-            s.execute("CREATE TABLE notes (brcid VARCHAR(20), viewdate TIMESTAMP, doc_type VARCHAR(50), body CLOB)");
+            s.execute("CREATE TABLE notes (pid VARCHAR(20), doc_date TIMESTAMP, doc_type VARCHAR(50), body CLOB)");
             s.execute("INSERT INTO notes VALUES ('P1', TIMESTAMP '2021-03-04 10:15:00', 'Letter', 'Started olanzapine 10mg.')");
             s.execute("INSERT INTO notes VALUES ('P2', NULL, NULL, 'No date')");
         }
         Statement st = c.createStatement();
-        ResultSet rs = st.executeQuery("SELECT brcid AS patient_id, viewdate AS date, doc_type AS note_type, body AS text FROM notes ORDER BY brcid");
+        ResultSet rs = st.executeQuery("SELECT pid AS patient_id, doc_date AS date, doc_type AS note_type, body AS text FROM notes ORDER BY pid");
         try (JdbcRowSource rows = new JdbcRowSource(c, st, rs, "test db")) {
             assertThat(CsvSupportAccess.column(rows.headers(), CsvSupportAccess.fields(true).get("text").aliases())).isPresent();
             assertThat(rows.next()).isTrue();

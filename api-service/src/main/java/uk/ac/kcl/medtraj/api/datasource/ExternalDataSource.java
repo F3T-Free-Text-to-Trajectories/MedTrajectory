@@ -19,7 +19,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * A database that projects may import from (for example the CRIS SQL Server). Registered by
+ * A database that projects may import from (for example a research SQL Server). Registered by
  * administrators; the password is stored encrypted and never returned by the API. Each
  * connection is only usable from the projects it is explicitly granted to.
  */

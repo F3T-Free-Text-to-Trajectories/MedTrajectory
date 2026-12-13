@@ -5,15 +5,15 @@ import { Badge, Card, ErrorBox } from './ui'
 import { ImportButton, ImportModeChoice } from './ImportMode'
 
 const TEMPLATES = {
-  NOTES: `SELECT d.cn_doc_id  AS note_id,
-       d.brcid      AS patient_id,
-       d.viewdate   AS date,
+  NOTES: `SELECT d.doc_id     AS note_id,
+       d.patient_id AS patient_id,
+       d.doc_date   AS date,
        d.doc_type   AS note_type,
-       d.text       AS text
-FROM   attachments d
-WHERE  d.viewdate >= '2015-01-01'`,
+       d.doc_text   AS text
+FROM   clinical_documents d
+WHERE  d.doc_date >= '2015-01-01'`,
   MEDICATIONS: `SELECT m.record_id    AS record_id,
-       m.brcid        AS patient_id,
+       m.patient_id   AS patient_id,
        m.drug_name    AS medication,
        m.start_date   AS date,
        m.dose         AS dose
