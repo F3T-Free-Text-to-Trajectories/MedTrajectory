@@ -346,8 +346,7 @@ way. Frequent "Other" descriptors are candidates for the vocabulary.
 The *Data & pipeline* page shows, under the project's counts, the notes read and mentions found by each extractor
 (as recorded on them, e.g. `medspacy+rules-v1`), and warns when some notes were read by the rules extractor because
 medSpaCy or the LLM failed or could not be reached (`… (medspacy-fallback)`, `… (llm-fallback)`), or were read with
-another extraction type than the project's. The same is available at `GET /api/projects/{id}/extraction-summary`, and
-the synthetic-notes notebook prints its warnings after each export.
+another extraction type than the project's. The same is available at `GET /api/projects/{id}/extraction-summary`.
 
 ### Typographic apostrophes
 Notes typed in a word processor write "didn’t" rather than "didn't". Extraction reads a copy with plain apostrophes
