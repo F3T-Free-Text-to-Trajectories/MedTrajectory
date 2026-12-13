@@ -23,13 +23,20 @@ is service orchestration: scheduling, secrets and networking.
 
 ### Deployment
 
-![Architecture](docs/architecture.svg)
+![Deployment architecture](docs/architecture.svg)
+
+MedTrajectory runs as containers in three tiers. The web tier serves the UI; the application tier holds the API,
+the extraction workers (which scale out) and the optional medSpaCy service; the data tier holds the stores and
+their persistent volumes. The model server and the source databases sit outside the platform. The repository
+includes a Docker Compose set-up for a single machine and a Docker Swarm stack for a cluster
+(see [docs/DEPLOY-SWARM.md](docs/DEPLOY-SWARM.md)); the same images can run on another orchestrator.
 
 | Component | Technology | Role |
 |---|---|---|
 | `frontend` | React 18 + Vite, served by nginx | Responsive UI: cohort dashboard, patient timelines, documents, uploads, scope, ontology, users |
 | `api-service` | Spring Boot 3.5, Spring Security (JWT), Hibernate/JPA, Lombok | Users, projects and per-project access control, ontology, CSV upload, job tracking, analytics, exports, audit |
 | `extraction-service` | Spring Boot 3.5, Spring Kafka | Kafka worker that extracts medication information from notes (rules, medSpaCy, open LLM, or hybrid) |
+| `medspacy-service` | Python, FastAPI, medSpaCy | Optional. Medication certainty, side effects and response for medSpaCy extraction |
 | `medtraj-core` | Plain Java 21, no dependencies | Extraction engine and trajectory analytics (episodes, polypharmacy, treatment failure, cohort summaries) |
 | `medtraj-common` | Spring | OpenSearch document store, index mappings, pipeline events |
 | OpenSearch 2.19 | | **Primary store** for notes, extracted mentions and structured medication records |
