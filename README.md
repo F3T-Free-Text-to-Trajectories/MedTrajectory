@@ -56,7 +56,8 @@ open http://localhost:8088
 
 Sign in as `admin` with the `MEDTRAJ_ADMIN_PASSWORD` from `.env`. With `MEDTRAJ_DEMO_ENABLED=true`, the first start
 creates the project **"Demo: synthetic psychosis cohort"** and loads the synthetic dataset in `sample-data/`
-(80 simulated patients, about 2,000 notes and 2,400 prescription records). It also creates two demo accounts,
+(80 simulated patients, about 2,100 notes and 1,200 prescription records), with a small-number suppression
+threshold of 2. It also creates two demo accounts,
 `analyst` and `viewer`, with password `MEDTRAJ_DEMO_USER_PASSWORD`, so you can see how each role is restricted.
 Extraction of the demo notes takes about a minute; progress is shown on *Data & pipeline*.
 
@@ -393,8 +394,8 @@ The mentions export says how each mention is used. `trajectory_use` is one of: `
 `COPIED` (counted in the earlier note it was copied from), `NEGATED`, `HYPOTHETICAL`, `HISTORICAL` (no outcome to
 add), `NO_MATCHING_COURSE`, `RELAPSE_AFTER_NON_ADHERENCE` or `NO_EPISODE`. `episode_start` gives the start of the
 episode an `EXPOSURE` or `OUTCOME_ONLY` mention belongs to; with the patient and `concept_id` it identifies the row in
-the episodes export. The same rule builds the trajectories, so the two exports agree. On the demo data 12 of 297 episodes
-gain an outcome this way and no treatment pattern changes.
+the episodes export. The same rule builds the trajectories, so the two exports agree. On the demo data 28 of 301 episodes
+gain an outcome this way.
 
 ### Copied text: older notes and letters pasted into a note
 Clinicians often paste older notes, letters or email threads into a new note (for example a bundle of
@@ -495,8 +496,13 @@ mvn -pl extraction-service spring-boot:run
 cd frontend && npm install && npm run dev       # http://localhost:5173, proxies /api to :8080
 ```
 
-Regenerate the synthetic dataset with `python3 tools/generate_synthetic_data.py --patients 80 --seed 42`. About a
-quarter of its patients have correspondence that copies older text: a clinic letter, an amended copy a few days
+Regenerate the synthetic dataset with `python3 tools/generate_synthetic_data.py --patients 80 --seed 42`. A larger
+cohort (for example `--patients 400`) keeps these 80 patients unchanged and adds patients who follow UK prescribing
+patterns: the first antipsychotic is weighted towards aripiprazole, olanzapine and risperidone, and the next drug depends on why the last one stopped (aripiprazole after weight gain,
+sedation or raised prolactin; a sedating drug after akathisia; olanzapine or amisulpride after a poor response). They
+start up to 2024, with no records after November 2026, so the cohort views show clear pathways over calendar time.
+
+About a quarter of the 80 patients have correspondence that copies older text: a clinic letter, an amended copy a few days
 later, and a bundle that pastes the letter in with a forwarded email from an earlier date, one example of each case
 in *Copied text* above. Twelve patients also have a "Medication review" that lists their past treatment as dated
 lines under a "Current" line, built from their own prescribing records (among them SYN-0009, 0013 and 0015): its
@@ -512,6 +518,32 @@ timeline as "After stopping: …" (see *Stops of unknown date* above). Six more 
 current course showing a request to stop it and try another drug (SYN-0030, 0033), drugs named only in discussion
 (SYN-0040, 0047) or a labelled side effect the vocabulary lacks, recorded as "Other: …" (SYN-0052, 0053). Prescribing records follow a review
 every 8-12 weeks for tablets, with the dose changed only at reviews, and the depot's own interval for injections.
+
+For demos, **SYN-0013** has hand-written notes and records added to its simulated ones, so that one timeline shows
+most of this:
+* **Its simulated course:**
+  * olanzapine, switched to lurasidone for sedation;
+  * lurasidone, switched for lack of response;
+  * risperidone, then a paliperidone depot.
+* **Added within that course:**
+  * sedation settling after the olanzapine stop;
+  * akathisia on lurasidone, carried from the sentence before;
+  * a relapse recalled after the risperidone stop.
+* **Its story extended from September 2024:**
+  * paliperidone stops working despite confirmed adherence;
+  * clozapine is discussed, then refused, and amisulpride fails;
+  * clozapine starts in May 2025, long after the treatment-resistance criteria were met (clozapine delay);
+  * hypersalivation on clozapine, carried from the sentence before;
+  * aripiprazole augmentation (antipsychotic polypharmacy);
+  * a clinic letter, its amended copy four days later, and a bundle that pastes the letter in with an older
+    forwarded email;
+  * a typographic apostrophe;
+  * an "Other" side effect (night sweats);
+  * a request to stop clozapine and try cariprazine;
+  * olanzapine and clozapine named in discussion.
+
+The additions come last in the files, so every other ID is unchanged. `ShowcasePatientTest` checks that SYN-0013
+still shows all of this.
 
 ### Repository layout
 ```

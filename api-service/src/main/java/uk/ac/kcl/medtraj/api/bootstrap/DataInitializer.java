@@ -88,7 +88,7 @@ public class DataInitializer implements ApplicationRunner {
         projects.setScope(project.id(), scope);
         var s = project.settings();
         projects.updateSettings(project.id(), new ProjectDtos.SettingsDto(s.maxGapDays(), s.graceDays(),
-                s.polypharmacyMinOverlapDays(), s.psychotropicThreshold(), s.switchWindowDays(), s.minTrialsForTrs(), 5));
+                s.polypharmacyMinOverlapDays(), s.psychotropicThreshold(), s.switchWindowDays(), s.minTrialsForTrs(), 2));
 
         String demoPassword = props.getBootstrap().getDemoUserPassword();
         if (demoPassword != null && !demoPassword.isBlank()) {

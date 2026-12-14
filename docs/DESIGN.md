@@ -37,7 +37,7 @@
 * Database import was tested end to end against an H2 database standing in for a research database: connection admin and test, preview with column mapping, rejection of writes and unsafe URL options, notes and medication imports through extraction, append and replace modes (repeat imports overwrite by ID; replace removes only that kind; an import with no valid rows keeps existing data; concurrent imports are refused), and 403s for viewers. The SQL Server, PostgreSQL and MariaDB drivers are bundled but were not run against live servers here. The Oracle driver is not bundled (its licence is not GPL-compatible) and can be added to the API image's `/app/drivers`.
 
 ## Validation status (synthetic data)
-Running the rule-based engine over the bundled synthetic cohort (80 patients, 1,978 notes, 2,383 records; measured before 72 correspondence notes copying older text and 12 medication reviews with dated history lines were added, and before the prescribing records were thinned to 1,140):
+Running the rule-based engine over the bundled synthetic cohort as it then was (80 patients, 1,978 notes, 2,383 records; measured before 72 correspondence notes copying older text and 12 medication reviews with dated history lines were added, and before the prescribing records were thinned to 1,140):
 
 * It identifies **10 of 10 clozapine initiations**, with no false starts from mentions such as
   "clozapine was offered; he declined clozapine".

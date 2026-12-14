@@ -2463,3 +2463,31 @@ SYN-N002074,SYN-0040,2018-10-09,Progress note,"Seen for review. Remains on amisu
 SYN-N002075,SYN-0047,2018-12-26,Progress note,"Seen for review. Remains on amisulpride, taking it regularly. Asked about weight gain associated with zuclopenthixol and whether this is also associated with clozapine; information leaflets given. Mental state stable, no new risks identified. Plan: continue amisulpride and review in three months."
 SYN-N002076,SYN-0052,2020-06-15,Progress note,"Seen for review. Remains on clozapine, taking it regularly. Reports vivid dreams as a side effect of clozapine; reassured, to monitor. Mental state stable, no new risks identified. Plan: continue clozapine and review in three months."
 SYN-N002077,SYN-0053,2022-09-25,Progress note,"Seen for review. Remains on olanzapine, taking it regularly. Reports nasal congestion as a side effect of olanzapine; reassured, to monitor. Mental state stable, no new risks identified. Plan: continue olanzapine and review in three months."
+SYN-N002078,SYN-0013,2021-06-28,Progress note,"Seen for review. Remains on lurasidone, taking it regularly. Since stopping olanzapine the sedation has settled. No new risks identified."
+SYN-N002079,SYN-0013,2021-08-16,Pharmacy review,Taking lurasidone 74mg in the morning. Troubled by akathisia in the evenings.
+SYN-N002080,SYN-0013,2022-06-20,Progress note,"Seen for review. Remains on paliperidone, depot given on time. Relapsed after stopping risperidone and needed a brief admission. No new risks identified."
+SYN-N002081,SYN-0013,2024-09-30,CPA review,Persistent auditory hallucinations despite paliperidone 100mg. Depot given on time; adherence to paliperidone confirmed. Consider clozapine if no response to current treatment.
+SYN-N002082,SYN-0013,2024-10-28,CPA review,Poor response to paliperidone; ongoing paranoid delusions. Treatment resistant schizophrenia. Discussed clozapine; patient wishes to think about it.
+SYN-N002083,SYN-0013,2024-11-25,Outpatient letter,Clozapine was offered; he declined clozapine at this stage. Switched from paliperidone to amisulpride 400mg because of persistent psychotic symptoms.
+SYN-N002084,SYN-0013,2025-02-17,Progress note,"Partial response to amisulpride so far. No tremor, stiffness or akathisia."
+SYN-N002085,SYN-0013,2025-04-14,CPA review,No improvement in positive symptoms on amisulpride. Discussed clozapine again; he now agrees to go ahead.
+SYN-N002086,SYN-0013,2025-05-12,Ward review,"Amisulpride stopped. Clozapine titration commenced as an inpatient, target 400mg."
+SYN-N002087,SYN-0013,2025-06-23,Pharmacy review,Taking clozapine 300mg nocte. Troubled by hypersalivation at night. Hyoscine hydrobromide 300 micrograms nocte started.
+SYN-N002088,SYN-0013,2025-08-18,CPA review,"Good response to clozapine, mental state much improved."
+SYN-N002089,SYN-0013,2025-09-29,Clinic letter,"Dear Dr ZZZZZ, Thank you for asking me to see ZZZZZ in the outpatient clinic today. He is currently taking clozapine 400mg daily, which he takes regularly with support from his family. He reports some hypersalivation, which he finds manageable, and he says the voices are quieter than they were last month. There were no concerns about his risk to himself or to others. We agreed to continue clozapine at the same dose for now and to review him again in clinic in three months, with routine blood tests beforehand. Yours sincerely, ZZZZZ, Consultant Psychiatrist."
+SYN-N002090,SYN-0013,2025-10-03,Clinic letter,"Dear Dr ZZZZZ, Thank you for asking me to see ZZZZZ in the outpatient clinic today. He is currently taking clozapine 400mg daily, which he takes regularly with support from his family. He reports some hypersalivation, which he finds manageable, and he says the voices are quieter than they were last month. There were no concerns about his risk to himself or to others. We agreed to continue clozapine at the same dose for now and to review him again in clinic in three months, with routine blood tests beforehand. Yours sincerely, ZZZZZ, Consultant Psychiatrist. Addendum: blood test results were received today and are within the normal range."
+SYN-N002091,SYN-0013,2025-11-03,CPA review,Residual symptoms on clozapine. Aripiprazole 5mg added as augmentation.
+SYN-N002092,SYN-0013,2026-01-12,Progress note,"Continues clozapine 400mg and aripiprazole 5mg. Mental state stable. He’s back at the hearing voices group, and his mother says he’s sleeping better."
+SYN-N002093,SYN-0013,2026-03-09,Progress note,"Seen for review. Remains on clozapine, taking it regularly. Reports night sweats as a side effect of clozapine; reassured, to monitor."
+SYN-N002094,SYN-0013,2026-05-11,Progress note,"Seen for review. Remains on clozapine, taking it regularly. He is requesting to stop clozapine and try cariprazine, having read about it online; agreed to discuss this with the consultant before any change."
+SYN-N002095,SYN-0013,2026-07-13,Progress note,Asked about weight gain associated with olanzapine and whether this is also associated with clozapine; information leaflets given. Continues clozapine 400mg and aripiprazole 5mg.
+SYN-N002096,SYN-0013,2026-10-05,Correspondence,"Correspondence bundle received from the GP practice and uploaded for reference. Today he remains on clozapine and was seen briefly when he collected his prescription.
+
+Dear Dr ZZZZZ, Thank you for asking me to see ZZZZZ in the outpatient clinic today. He is currently taking clozapine 400mg daily, which he takes regularly with support from his family. He reports some hypersalivation, which he finds manageable, and he says the voices are quieter than they were last month. There were no concerns about his risk to himself or to others. We agreed to continue clozapine at the same dose for now and to review him again in clinic in three months, with routine blood tests beforehand. Yours sincerely, ZZZZZ, Consultant Psychiatrist.
+
+-----Original Message-----
+From: ZZZZZ
+Sent: 4 August 2025
+Subject: medication query
+He is taking clozapine 350mg at night and the hypersalivation is troubling him. Please advise."
+SYN-N002097,SYN-0013,2026-11-23,Progress note,"Mental state settled on clozapine. No tremor, stiffness or akathisia."

@@ -56,6 +56,32 @@ NOTE_TYPES = ["Progress note", "Outpatient letter", "Ward review", "CPA review",
               "Home treatment team note"]
 
 
+ORIGINAL_PATIENTS = 80
+DATA_EXTRACT = dt.date(2026, 11, 30)
+# first-line antipsychotics in early intervention services, roughly as prescribed in the UK
+FIRST_LINE_WEIGHTS = {"aripiprazole": 30, "olanzapine": 26, "risperidone": 20, "quetiapine": 14, "amisulpride": 10}
+# what is tried next, by why the last drug stopped: metabolic or sedating -> aripiprazole; raised prolactin ->
+# aripiprazole; akathisia or restlessness -> a sedating drug; lack of response -> olanzapine, amisulpride, risperidone
+NEXT_AFTER_EFFECT = {
+    "weight gain": {"aripiprazole": 6, "amisulpride": 2, "lurasidone": 2}, "increased appetite": {"aripiprazole": 6, "amisulpride": 2, "lurasidone": 2},
+    "raised cholesterol": {"aripiprazole": 6, "lurasidone": 3, "amisulpride": 1}, "sedation": {"aripiprazole": 6, "amisulpride": 2, "risperidone": 2},
+    "postural hypotension": {"aripiprazole": 5, "amisulpride": 3, "risperidone": 2},
+    "raised prolactin": {"aripiprazole": 7, "quetiapine": 2, "olanzapine": 1}, "galactorrhoea": {"aripiprazole": 7, "quetiapine": 3},
+    "amenorrhoea": {"aripiprazole": 7, "quetiapine": 3}, "sexual dysfunction": {"aripiprazole": 6, "quetiapine": 2, "olanzapine": 2},
+    "akathisia": {"quetiapine": 4, "olanzapine": 4, "risperidone": 2}, "restlessness": {"quetiapine": 4, "olanzapine": 4, "risperidone": 2},
+    "insomnia": {"olanzapine": 5, "quetiapine": 5}, "nausea": {"olanzapine": 4, "risperidone": 3, "quetiapine": 3},
+    "stiffness": {"aripiprazole": 5, "olanzapine": 3, "quetiapine": 2}, "tremor": {"aripiprazole": 5, "olanzapine": 3, "quetiapine": 2},
+    "acute dystonic reaction": {"aripiprazole": 5, "olanzapine": 3, "quetiapine": 2}}
+NEXT_AFTER_NO_RESPONSE = {"olanzapine": 35, "amisulpride": 30, "risperidone": 20, "aripiprazole": 15}
+
+
+def weighted(rng, weights, exclude=()):
+    options = [(d, w) for d, w in weights.items() if d not in exclude]
+    if not options:
+        return None
+    return rng.choices([d for d, _ in options], weights=[w for _, w in options])[0]
+
+
 def cap(s):
     return s[0].upper() + s[1:]
 
@@ -69,6 +95,9 @@ class Patient:
         self.records = []        # (date, raw string)
         self.structured = rng.random() < 0.65
         self.rx_rng = random.Random(f"records-{idx}")   # string seed: the same on every run
+        # patients after the first 80 follow UK prescribing patterns (weighted first line, switch by reason); the first
+        # 80 keep the uniform choices they were generated with, so their notes and records do not change
+        self.patterned = idx > ORIGINAL_PATIENTS
 
     def note(self, date, text, ntype=None):
         self.notes.append((date, ntype or self.rng.choice(NOTE_TYPES), text))
@@ -131,8 +160,10 @@ def simulate(p: Patient):
     failures_eff = 0
     adverse_count = 0
     on_lai = False
-    current = rng.choice(FIRST_LINE)
+    current = weighted(rng, FIRST_LINE_WEIGHTS) if p.patterned else rng.choice(FIRST_LINE)
     end_of_follow_up = p.start + dt.timedelta(days=rng.randint(700, 2600))
+    if p.patterned:                                   # no notes or records after the data extract
+        end_of_follow_up = min(end_of_follow_up, DATA_EXTRACT)
     p.note(date, f"First episode psychosis. Assessed by the early intervention service. "
                  f"Commenced {mention_name(rng, current)} {rng.choice(DOSES[current])} "
                  f"{rng.choice(['nocte', 'once daily', 'od', 'at night'])}. {filler(rng)}", "Initial assessment")
@@ -267,6 +298,10 @@ def simulate(p: Patient):
         elif outcome == "nonadherent":
             nxt = rng.choice(list(LAI.keys()))
             on_lai = True
+        elif p.patterned:
+            table = NEXT_AFTER_NO_RESPONSE if outcome == "none" else NEXT_AFTER_EFFECT.get(se, NEXT_AFTER_NO_RESPONSE)
+            nxt = weighted(rng, table, tried) or weighted(rng, NEXT_AFTER_NO_RESPONSE, tried) or "clozapine"
+            on_lai = False
         else:
             choices = [x for x in SECOND_LINE if x not in tried]
             nxt = rng.choice(choices) if choices else "clozapine"
@@ -544,6 +579,85 @@ def discussion_note(records, kind, rng):
     return note_d, "Progress note", text
 
 
+# SYN-0013, the patient used in demos, gets hand-written notes and records on top of its simulated ones so that one
+# timeline shows most of what MedTrajectory does. Within its simulated story (olanzapine, lurasidone, risperidone,
+# paliperidone depot): what followed the olanzapine stop, a side effect carried from the sentence before, and a relapse
+# recalled after the risperidone stop for non-adherence. Then its story is extended: paliperidone stops working
+# (treatment resistance), clozapine is refused, amisulpride fails, clozapine starts (clozapine delay) with
+# hypersalivation and aripiprazole augmentation (antipsychotic polypharmacy), a clinic letter with an amended copy and a
+# bundle that pastes it in with an older email, a typographic apostrophe, an "Other" side effect, a request to stop and
+# a drug named in discussion. Fixed text and dates, no random draws; added last, so every other note and record keeps
+# its ID.
+SHOWCASE_ID = "SYN-0013"
+SHOWCASE_LETTER = ("Dear Dr ZZZZZ, Thank you for asking me to see ZZZZZ in the outpatient clinic today. He is currently "
+                   "taking clozapine 400mg daily, which he takes regularly with support from his family. He reports some "
+                   "hypersalivation, which he finds manageable, and he says the voices are quieter than they were last "
+                   "month. There were no concerns about his risk to himself or to others. We agreed to continue clozapine "
+                   "at the same dose for now and to review him again in clinic in three months, with routine blood tests "
+                   "beforehand. Yours sincerely, ZZZZZ, Consultant Psychiatrist.")
+SHOWCASE_NOTES = [
+    ("2021-06-28", "Progress note", "Seen for review. Remains on lurasidone, taking it regularly. Since stopping "
+                                    "olanzapine the sedation has settled. No new risks identified."),
+    ("2021-08-16", "Pharmacy review", "Taking lurasidone 74mg in the morning. Troubled by akathisia in the evenings."),
+    ("2022-06-20", "Progress note", "Seen for review. Remains on paliperidone, depot given on time. Relapsed after "
+                                    "stopping risperidone and needed a brief admission. No new risks identified."),
+    ("2024-09-30", "CPA review", "Persistent auditory hallucinations despite paliperidone 100mg. Depot given on time; "
+                                 "adherence to paliperidone confirmed. Consider clozapine if no response to current "
+                                 "treatment."),
+    ("2024-10-28", "CPA review", "Poor response to paliperidone; ongoing paranoid delusions. Treatment resistant "
+                                 "schizophrenia. Discussed clozapine; patient wishes to think about it."),
+    ("2024-11-25", "Outpatient letter", "Clozapine was offered; he declined clozapine at this stage. Switched from "
+                                        "paliperidone to amisulpride 400mg because of persistent psychotic symptoms."),
+    ("2025-02-17", "Progress note", "Partial response to amisulpride so far. No tremor, stiffness or akathisia."),
+    ("2025-04-14", "CPA review", "No improvement in positive symptoms on amisulpride. Discussed clozapine again; he "
+                                 "now agrees to go ahead."),
+    ("2025-05-12", "Ward review", "Amisulpride stopped. Clozapine titration commenced as an inpatient, target 400mg."),
+    ("2025-06-23", "Pharmacy review", "Taking clozapine 300mg nocte. Troubled by hypersalivation at night. "
+                                      "Hyoscine hydrobromide 300 micrograms nocte started."),
+    ("2025-08-18", "CPA review", "Good response to clozapine, mental state much improved."),
+    ("2025-09-29", "Clinic letter", SHOWCASE_LETTER),
+    ("2025-10-03", "Clinic letter", SHOWCASE_LETTER + " Addendum: blood test results were received today and are "
+                                                      "within the normal range."),
+    ("2025-11-03", "CPA review", "Residual symptoms on clozapine. Aripiprazole 5mg added as augmentation."),
+    ("2026-01-12", "Progress note", "Continues clozapine 400mg and aripiprazole 5mg. Mental state stable. He’s back at "
+                                    "the hearing voices group, and his mother says he’s sleeping better."),
+    ("2026-03-09", "Progress note", "Seen for review. Remains on clozapine, taking it regularly. Reports night sweats as "
+                                    "a side effect of clozapine; reassured, to monitor."),
+    ("2026-05-11", "Progress note", "Seen for review. Remains on clozapine, taking it regularly. He is requesting to stop "
+                                    "clozapine and try cariprazine, having read about it online; agreed to discuss this "
+                                    "with the consultant before any change."),
+    ("2026-07-13", "Progress note", "Asked about weight gain associated with olanzapine and whether this is also "
+                                    "associated with clozapine; information leaflets given. Continues clozapine 400mg "
+                                    "and aripiprazole 5mg."),
+    ("2026-10-05", "Correspondence", "Correspondence bundle received from the GP practice and uploaded for reference. "
+                                     "Today he remains on clozapine and was seen briefly when he collected his "
+                                     "prescription.\n\n" + SHOWCASE_LETTER + "\n\n-----Original Message-----\n"
+                                     "From: ZZZZZ\nSent: 4 August 2025\nSubject: medication query\nHe is taking "
+                                     "clozapine 350mg at night and the hypersalivation is troubling him. Please "
+                                     "advise."),
+    ("2026-11-23", "Progress note", "Mental state settled on clozapine. No tremor, stiffness or akathisia."),
+]
+
+
+def showcase_records():
+    """Prescribing records added for SYN-0013's extended story: (date, raw). The depot monthly, tablets at a review
+    every 8-10 weeks, clozapine every 4 weeks (dispensed with blood monitoring), to the end of its existing records."""
+    out = []
+
+    def every(raw, first, last, days):
+        d, last = dt.date.fromisoformat(first), dt.date.fromisoformat(last)
+        while d <= last:
+            out.append((d, raw))
+            d += dt.timedelta(days=days)
+    every("Xeplion 100mg injection", "2024-09-03", "2024-11-20", 28)
+    every("Amisulpride 400mg tabs", "2024-11-27", "2025-05-08", 56)
+    every("Clozapine 300mg tablets", "2025-05-14", "2025-08-10", 28)
+    every("Clozapine 400mg tablets", "2025-08-13", "2027-09-15", 28)
+    every("Hyoscine hydrobromide 300 micrograms tablets", "2025-06-25", "2026-03-31", 70)
+    every("Aripiprazole 5mg tabs", "2025-11-05", "2027-09-15", 70)
+    return sorted(out)
+
+
 def hash_days(drug, d):
     return int(hashlib.sha256(f"{drug}{d.isoformat()}".encode()).hexdigest()[:6], 16)
 
@@ -558,7 +672,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     notes, meds = [], []
     for i in range(1, a.patients + 1):
-        start = dt.date(2016, 1, 1) + dt.timedelta(days=rng.randint(0, 1800))
+        # the first 80 start in 2016-2020 as before; later patients start up to 2024, so calendar views reach the present
+        start = dt.date(2016, 1, 1) + dt.timedelta(days=rng.randint(0, 1800 if i <= ORIGINAL_PATIENTS else 3200))
         p = Patient(i, random.Random(rng.random()), start)
         simulate(p)
         for d, t, text in sorted(p.notes, key=lambda x: x[0]):
@@ -608,6 +723,9 @@ def main():
                 discussed.append((pid, r[0].isoformat(), r[1], r[2])); need[kind] -= 1
                 break
     notes += discussed
+    # SYN-0013's hand-written additions, last, so every other note and record keeps its ID
+    notes += [(SHOWCASE_ID, d, t, x) for d, t, x in SHOWCASE_NOTES]
+    meds += [(SHOWCASE_ID, raw, d.isoformat()) for d, raw in showcase_records()]
     with open(os.path.join(a.out, "notes.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["note_id", "patient_id", "date", "note_type", "text"])
@@ -618,7 +736,7 @@ def main():
         w.writerows([f"SYN-M{i:06d}", *row] for i, row in enumerate(meds, 1))
     print(f"{a.patients} synthetic patients, {len(notes)} notes ({len(extra)} of them correspondence copying older "
           f"text, {len(reviews)} medication reviews with dated history lines, {len(after)} notes on what followed a stop, "
-          f"{len(discussed)} on requests, discussion and labelled side effects), "
+          f"{len(discussed)} on requests, discussion and labelled side effects), plus hand-written additions for {SHOWCASE_ID}, "
           f"{len(meds)} medication records -> {a.out}/")
 
 
