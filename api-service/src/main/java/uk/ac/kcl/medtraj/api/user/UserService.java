@@ -36,6 +36,7 @@ public class UserService {
         u.setEmail(r.email());
         u.setPasswordHash(passwordEncoder.encode(r.password()));
         u.setAdmin(r.admin());
+        u.setMappingReviewer(r.mappingReviewer());
         return UserDto.of(users.save(u));
     }
 
@@ -50,6 +51,7 @@ public class UserService {
             }
             u.setAdmin(r.admin());
         }
+        if (r.mappingReviewer() != null) u.setMappingReviewer(r.mappingReviewer());
         if (r.enabled() != null) {
             if (u.getId().equals(actingUser.getId()) && !r.enabled()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot disable your own account");

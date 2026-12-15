@@ -36,6 +36,7 @@
     <properties>
         <java.version>21</java.version>
         <commons-csv.version>1.12.0</commons-csv.version>
+        <hapi-fhir.version>8.12.1</hapi-fhir.version>
     </properties>
 
     <dependencyManagement>
@@ -54,6 +55,14 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-csv</artifactId>
                 <version>${commons-csv.version}</version>
+            </dependency>
+            <!-- HAPI FHIR (Apache 2.0): FHIR R4 model and JSON for the dictionary package and the FHIR export -->
+            <dependency>
+                <groupId>ca.uhn.hapi.fhir</groupId>
+                <artifactId>hapi-fhir-bom</artifactId>
+                <version>${hapi-fhir.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>

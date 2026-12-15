@@ -43,7 +43,7 @@ public class ProjectService {
     private ProjectDto toDto(Project p, ProjectRole role) {
         return new ProjectDto(p.getId(), p.getName(), p.getDescription(), p.getCreatedAt(), p.getCreatedBy(), role,
                 projects.countScope(p.getId()), p.getScopeVersion(), SettingsDto.of(p.getSettings()),
-                ProjectDtos.ExtractionDto.of(p.getExtraction()));
+                ProjectDtos.ExtractionDto.of(p.getExtraction()), p.getDictionaryVersion());
     }
 
     private Project load(Long id) {

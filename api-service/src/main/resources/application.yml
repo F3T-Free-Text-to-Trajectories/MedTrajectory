@@ -42,6 +42,14 @@ medtraj:
     enabled: ${COPIES_ENABLED:true}
     forward-days: ${COPIES_FORWARD_DAYS:30} # copied from a note at most this old: copy-forward, counts as fresh
     min-words: ${COPIES_MIN_WORDS:30}       # shortest copied stretch, in words
+  dictionary:                               # concept dictionary (docs/CONCEPT-DICTIONARY.md)
+    mappings:
+      enabled: ${DICTIONARY_MAPPINGS_ENABLED:false}  # packs, mapping review, releases, mapped exports
+  export:
+    fhir:
+      enabled: ${FHIR_EXPORT_ENABLED:false}          # FHIR R4 export of trajectories
+  fhir:
+    canonical-base: ${FHIR_CANONICAL_BASE:https://example.org/medtrajectory}  # replace before a public release
   opensearch:
     url: ${OPENSEARCH_URL:http://localhost:9200}
     username: ${OPENSEARCH_USERNAME:}

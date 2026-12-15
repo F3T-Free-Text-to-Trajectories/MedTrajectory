@@ -4,10 +4,40 @@ import { useAuth } from '../auth'
 import { useApi } from '../hooks'
 import { Badge, Card, ErrorBox, Spinner, Swatch } from '../components/ui'
 import { CLASS_LABELS, classColor, classLabel } from '../format'
+import { ConceptsTab, MappingsTab, ReleasesTab, useDictionaryFeatures } from './Dictionary'
 
 const EMPTY = { id: '', name: '', drugClass: 'ANTIPSYCHOTIC', subClass: '', atcCode: '', synonyms: '', active: true }
 
+const TABS = [['medications', 'Medications'], ['concepts', 'Concepts'], ['mappings', 'Mappings'], ['releases', 'Releases']]
+
 export default function Ontology() {
+  const features = useDictionaryFeatures()
+  const [tab, setTab] = useState('medications')
+  const tabs = TABS.filter(([k]) => features.mappingsEnabled || k === 'medications' || k === 'concepts')
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Medication ontology</h1>
+          <p className="muted">Shared catalogue of medications, side effects and outcomes. Each project selects its analysis scope from the medications;
+            {features.mappingsEnabled ? ' concepts are mapped to open terminologies and released for reuse.' : ' every concept has a stable ID.'}</p>
+        </div>
+      </div>
+      <nav className="tabs" aria-label="Ontology sections">
+        {tabs.map(([k, label]) => (
+          <a key={k} href={`#${k}`} className={tab === k ? 'active' : ''} aria-current={tab === k ? 'page' : undefined}
+             onClick={e => { e.preventDefault(); setTab(k) }}>{label}</a>
+        ))}
+      </nav>
+      {tab === 'medications' && <Medications />}
+      {tab === 'concepts' && <ConceptsTab features={features} />}
+      {tab === 'mappings' && features.mappingsEnabled && <MappingsTab />}
+      {tab === 'releases' && features.mappingsEnabled && <ReleasesTab />}
+    </div>
+  )
+}
+
+function Medications() {
   const { user } = useAuth()
   const { data, error, reload } = useApi('/ontology')
   const [filter, setFilter] = useState('')
@@ -19,17 +49,10 @@ export default function Ontology() {
     (!filter || [c.name, c.id, c.atcCode, ...c.synonyms].some(s => s && s.toLowerCase().includes(filter.toLowerCase())))), [data, filter, cls])
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Medication ontology</h1>
-          <p className="muted">Shared catalogue of medications, therapeutic classes, ATC codes and the names used to find them in text.
-            Each project selects its analysis scope from this list.</p>
-        </div>
-        {user.admin && <button className="btn btn-primary" onClick={() => setEditing({ ...EMPTY })}>Add medication</button>}
-      </div>
+    <div className="stack">
+      {user.admin && <div className="row-actions"><button className="btn btn-primary" onClick={() => setEditing({ ...EMPTY })}>Add medication</button></div>}
       {editing && <ConceptForm initial={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(true) }} />}
-      <Card>
+      <Card subtitle="Medications, therapeutic classes, ATC codes and the names used to find them in text.">
         <div className="filters">
           <input placeholder="Search name, brand or ATC code" value={filter} onChange={e => setFilter(e.target.value)} aria-label="Search ontology" />
           <select value={cls} onChange={e => setCls(e.target.value)} aria-label="Class">

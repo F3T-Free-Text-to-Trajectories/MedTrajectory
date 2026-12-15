@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.kcl.medtraj.api.audit.AuditService;
+import uk.ac.kcl.medtraj.api.dictionary.DictionaryService;
 import uk.ac.kcl.medtraj.api.ontology.OntologyService.ConceptDto;
 import uk.ac.kcl.medtraj.api.ontology.OntologyService.ConceptRequest;
 import uk.ac.kcl.medtraj.api.security.CurrentUserService;
@@ -28,6 +29,7 @@ public class OntologyController {
     private final OntologyService ontology;
     private final AuditService audit;
     private final CurrentUserService currentUser;
+    private final DictionaryService dictionary;
 
     @GetMapping
     public List<ConceptDto> list() {
@@ -44,6 +46,7 @@ public class OntologyController {
     @PreAuthorize("hasRole('ADMIN')")
     public ConceptDto create(@Valid @RequestBody ConceptRequest request) {
         ConceptDto c = ontology.create(request);
+        dictionary.syncConcepts();
         audit.record(currentUser.username(), null, "ONTOLOGY_CREATED", c.id());
         return c;
     }
@@ -52,6 +55,7 @@ public class OntologyController {
     @PreAuthorize("hasRole('ADMIN')")
     public ConceptDto update(@PathVariable String id, @Valid @RequestBody ConceptRequest request) {
         ConceptDto c = ontology.update(id, request);
+        dictionary.syncConcepts();
         audit.record(currentUser.username(), null, "ONTOLOGY_UPDATED", c.id());
         return c;
     }

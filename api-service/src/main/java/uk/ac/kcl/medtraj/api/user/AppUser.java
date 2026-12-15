@@ -40,6 +40,11 @@ public class AppUser {
     /** Global administrators manage users, the ontology and all projects. */
     private boolean admin;
 
+    /** Mapping reviewers (clinician-researchers) approve or reject concept-dictionary mappings. */
+    @org.hibernate.annotations.ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean mappingReviewer;
+
     private Instant createdAt = Instant.now();
 
     private Instant lastLoginAt;

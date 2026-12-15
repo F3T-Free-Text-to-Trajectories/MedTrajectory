@@ -126,6 +126,10 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MEDTRAJ_ADMIN_USERNAME: ${MEDTRAJ_ADMIN_USERNAME:-admin}
       MEDTRAJ_DEMO_ENABLED: ${MEDTRAJ_DEMO_ENABLED:-false}
+      # Concept dictionary and FHIR (docs/CONCEPT-DICTIONARY.md)
+      DICTIONARY_MAPPINGS_ENABLED: ${DICTIONARY_MAPPINGS_ENABLED:-false}
+      FHIR_EXPORT_ENABLED: ${FHIR_EXPORT_ENABLED:-false}
+      FHIR_CANONICAL_BASE: ${FHIR_CANONICAL_BASE:-https://example.org/medtrajectory}
       # The extraction defaults and model, shown to project owners choosing an extraction type
       EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
       EXTRACTION_HYBRID_BASE: ${EXTRACTION_HYBRID_BASE:-RULES}

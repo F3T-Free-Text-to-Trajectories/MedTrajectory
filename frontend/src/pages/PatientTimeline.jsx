@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { download } from '../api'
 import { useApi } from '../hooks'
+import { useDictionaryFeatures } from './Dictionary'
 import Timeline from '../components/Timeline'
 import { LinkedNote } from '../components/HighlightedText'
 import { Card, ErrorBox, Spinner, Stat, Swatch } from '../components/ui'
@@ -14,6 +16,8 @@ export default function PatientTimeline() {
   const [docId, setDocId] = useState(null)
   const [mentionStart, setMentionStart] = useState(null)   // which mention in the open note is selected
   const openDocument = (id, start = null) => { setDocId(id); setMentionStart(start) }
+  const features = useDictionaryFeatures()
+  const [exportError, setExportError] = useState(null)
 
   if (error) return <ErrorBox error={error} />
   if (!data) return <Spinner label="Building trajectory…" />
@@ -35,7 +39,10 @@ export default function PatientTimeline() {
                 m.trialsBeforeClozapine != null ? `after ${m.trialsBeforeClozapine} prior trial(s)` : null} />
       </div>
 
-      <Card title="Medication trajectory" subtitle="Hover any mark for details; click a note mention to show it in the source text.">
+      <Card title="Medication trajectory" subtitle="Hover any mark for details; click a note mention to show it in the source text."
+            actions={features.fhirExportEnabled && <button className="btn btn-ghost btn-sm" title="This trajectory as a FHIR R4 Bundle (no note text)"
+              onClick={() => download(`${base}/export/fhir/patient/${encodeURIComponent(patientId)}`, `${patientId}-fhir.json`).catch(setExportError)}>FHIR bundle</button>}>
+        <ErrorBox error={exportError} />
         <Timeline trajectory={tr} onOpenDocument={openDocument} selectedDocId={docId} selectedStart={mentionStart} />
       </Card>
 

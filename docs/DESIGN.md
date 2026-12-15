@@ -52,3 +52,6 @@ Accuracy must be measured against clinician-annotated notes, which is planned in
 2. Add dose-equivalence (e.g. chlorpromazine or DDD equivalents) to the ontology, so dose trajectories can be compared across drugs.
 3. Precompute trajectories in the pipeline (a Kafka Streams or batch job) so very large cohorts can be analysed.
 4. Add Flyway migrations, OpenSearch and Kafka TLS, and SSO (for example the institution's identity provider via OIDC) for deployment.
+5. Concept dictionary: done for open standards (dm+d, ChEBI, HPO, Mondo; ATC by reference), with mapped exports, open
+   releases and FHIR R4 (see [CONCEPT-DICTIONARY.md](CONCEPT-DICTIONARY.md)). Still to do: the first published release
+   with a DOI, UK Core validation of the FHIR export, and licensed packs (SNOMED CT, MedDRA, ICD, LOINC).

@@ -27,6 +27,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: No licensed terminology files committed
+        run: bash tools/check-no-licensed-terminology.sh
       - name: Maven verify
         run: mvn -B verify
       - name: Upload test reports

@@ -6,7 +6,7 @@ import { fmtDateTime } from '../format'
 
 export default function AdminUsers() {
   const { data, error, reload } = useApi('/admin/users')
-  const [form, setForm] = useState({ username: '', displayName: '', email: '', password: '', admin: false })
+  const [form, setForm] = useState({ username: '', displayName: '', email: '', password: '', admin: false, mappingReviewer: false })
   const [formError, setFormError] = useState(null)
   const [rowError, setRowError] = useState(null)
 
@@ -15,7 +15,7 @@ export default function AdminUsers() {
     setFormError(null)
     try {
       await api('/admin/users', { method: 'POST', body: { ...form, email: form.email || null } })
-      setForm({ username: '', displayName: '', email: '', password: '', admin: false })
+      setForm({ username: '', displayName: '', email: '', password: '', admin: false, mappingReviewer: false })
       reload(true)
     } catch (err) { setFormError(err) }
   }
@@ -42,11 +42,13 @@ export default function AdminUsers() {
                   {data.map(u => (
                     <tr key={u.id}>
                       <td>{u.displayName}<div className="muted small">{u.username}{u.email ? ` · ${u.email}` : ''}</div></td>
-                      <td>{u.admin ? <Badge tone="blue">Administrator</Badge> : <Badge>User</Badge>}</td>
+                      <td><div className="badges">{u.admin ? <Badge tone="blue">Administrator</Badge> : <Badge>User</Badge>}
+                        {u.mappingReviewer && <Badge tone="green" title="Approves or rejects concept-dictionary mappings">Mapping reviewer</Badge>}</div></td>
                       <td>{u.enabled ? <Badge tone="green">Active</Badge> : <Badge tone="red">Disabled</Badge>}</td>
                       <td className="small">{fmtDateTime(u.lastLoginAt)}</td>
                       <td className="num nowrap">
                         <button className="btn btn-ghost btn-sm" onClick={() => update(u.id, { admin: !u.admin })}>{u.admin ? 'Remove admin' : 'Make admin'}</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => update(u.id, { mappingReviewer: !u.mappingReviewer })}>{u.mappingReviewer ? 'Remove reviewer' : 'Make reviewer'}</button>
                         <button className="btn btn-ghost btn-sm" onClick={() => update(u.id, { enabled: !u.enabled })}>{u.enabled ? 'Disable' : 'Enable'}</button>
                         <button className="btn btn-ghost btn-sm" onClick={() => resetPassword(u.id)}>Reset password</button>
                       </td>
@@ -64,6 +66,7 @@ export default function AdminUsers() {
             <label>Email<input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label>
             <label>Initial password<input type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} required minLength={8} autoComplete="new-password" /></label>
             <label className="check"><input type="checkbox" checked={form.admin} onChange={e => setForm({ ...form, admin: e.target.checked })} />Administrator (manages users, ontology and all projects)</label>
+            <label className="check"><input type="checkbox" checked={form.mappingReviewer} onChange={e => setForm({ ...form, mappingReviewer: e.target.checked })} />Mapping reviewer (a clinician-researcher who approves concept-dictionary mappings)</label>
             <ErrorBox error={formError} />
             <div className="row-actions"><button className="btn btn-primary">Create user</button></div>
           </form>

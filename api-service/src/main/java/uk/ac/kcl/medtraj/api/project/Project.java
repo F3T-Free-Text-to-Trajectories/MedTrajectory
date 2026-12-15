@@ -63,6 +63,10 @@ public class Project {
     @Embedded
     private ExtractionSettings extraction = new ExtractionSettings();
 
+    /** The concept-dictionary release this project's mapped and FHIR exports use (null: none chosen). */
+    @Column(length = 30)
+    private String dictionaryVersion;
+
     /** Hibernate leaves an embedded value null when all its columns are null (every field at the default). */
     public ExtractionSettings getExtraction() {
         if (extraction == null) extraction = new ExtractionSettings();

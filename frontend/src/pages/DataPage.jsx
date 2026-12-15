@@ -7,6 +7,7 @@ import { fmtDateTime } from '../format'
 import { can } from './ProjectShell'
 import DatabaseImport from '../components/DatabaseImport'
 import { ImportButton, ImportModeChoice } from '../components/ImportMode'
+import { useDictionaryFeatures } from './Dictionary'
 
 // One label per job: while it runs, what it is doing; otherwise how it ended.
 const RUNNING_LABEL = {
@@ -30,6 +31,11 @@ export default function DataPage() {
   const extraction = useApi(`${base}/extraction-summary`)
   const running = jobs.data?.some(j => j.status === 'RUNNING' || j.status === 'QUEUED')
   const analyst = can(project, 'ANALYST')
+  const features = useDictionaryFeatures()
+  const releases = useApi(features.mappingsEnabled && project.dictionaryVersion ? '/dictionary/releases' : null, [features.mappingsEnabled])
+  const release = releases.data?.find(r => r.version === project.dictionaryVersion)
+  const mapSystems = release ? [...release.openSystems, ...release.localSystems] : []
+  const [mapTo, setMapTo] = useState('')
   const [acting, setActing] = useState(null)
   const [actionError, setActionError] = useState(null)
   async function act(job, action) {
@@ -158,14 +164,35 @@ export default function DataPage() {
         )}
       </Card>
       <Card title="Research-ready exports" subtitle="CSV files derived from the current scope and settings. Exports are audited.">
+        {features.mappingsEnabled && (
+          <div className="export-options small">
+            {project.dictionaryVersion ? <>
+              <label>Add mapped codes{' '}
+                <select value={mapTo} onChange={e => setMapTo(e.target.value)} aria-label="Map to">
+                  <option value="">None</option>
+                  {mapSystems.map(sys => <option key={sys} value={sys}>{sys}</option>)}
+                </select>
+              </label>
+              <span className="muted">from dictionary release {project.dictionaryVersion}; a mapped export comes as a .zip with a manifest, and its existing columns are unchanged.</span>
+            </> : <span className="muted">Choose a dictionary release in Settings to add mapped codes to exports.</span>}
+          </div>
+        )}
         <ul className="export-list">
           {exports.map(([kind, title, desc]) => (
             <li key={kind}>
               <div><b>{title}</b><div className="muted small">{desc}</div></div>
-              <button className="btn btn-ghost btn-sm" onClick={() =>
-                download(`${base}/export/${kind}.csv`, `project-${project.id}-${kind}.csv`).catch(setError)}>Download CSV</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => (mapTo
+                ? download(`${base}/export/${kind}.csv?map=${mapTo}`, `project-${project.id}-${kind}-${mapTo.toLowerCase()}.zip`)
+                : download(`${base}/export/${kind}.csv`, `project-${project.id}-${kind}.csv`)).catch(setError)}>{mapTo ? 'Download .zip' : 'Download CSV'}</button>
             </li>
           ))}
+          {features.fhirExportEnabled && (
+            <li>
+              <div><b>FHIR R4 (NDJSON)</b><div className="muted small">Every patient's medication statements, adverse events, observations and their provenance; notes appear by ID and date only, never their text</div></div>
+              <button className="btn btn-ghost btn-sm" onClick={() =>
+                download(`${base}/export/fhir.ndjson`, `project-${project.id}-fhir.ndjson`).catch(setError)}>Download NDJSON</button>
+            </li>
+          )}
         </ul>
       </Card>
     </div>

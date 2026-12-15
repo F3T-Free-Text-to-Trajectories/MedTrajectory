@@ -95,6 +95,10 @@ services:
       MEDTRAJ_ADMIN_PASSWORD: ${MEDTRAJ_ADMIN_PASSWORD:-}
       MEDTRAJ_DEMO_ENABLED: ${MEDTRAJ_DEMO_ENABLED:-true}
       MEDTRAJ_DEMO_USER_PASSWORD: ${MEDTRAJ_DEMO_USER_PASSWORD:-}
+      # Concept dictionary and FHIR (docs/CONCEPT-DICTIONARY.md)
+      DICTIONARY_MAPPINGS_ENABLED: ${DICTIONARY_MAPPINGS_ENABLED:-false}
+      FHIR_EXPORT_ENABLED: ${FHIR_EXPORT_ENABLED:-false}
+      FHIR_CANONICAL_BASE: ${FHIR_CANONICAL_BASE:-https://example.org/medtrajectory}
       # Encrypts stored database-connection passwords (falls back to the JWT secret when empty).
       MEDTRAJ_DATASOURCE_KEY: ${MEDTRAJ_DATASOURCE_KEY:-}
     depends_on:

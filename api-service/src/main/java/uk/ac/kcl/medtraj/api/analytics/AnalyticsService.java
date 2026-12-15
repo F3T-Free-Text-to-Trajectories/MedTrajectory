@@ -236,6 +236,21 @@ public class AnalyticsService {
         return ts;
     }
 
+    /** Every patient's trajectory with the project's current scope and settings (cached by data version). */
+    public List<PatientTrajectory> allTrajectories(Long projectId) {
+        return trajectories(projectId, projects.dataVersion(projectId), projects.scopeConcepts(projectId),
+                projects.config(projectId));
+    }
+
+    /** In-scope evidence (note mentions not copied from older notes, and structured records), optionally for one patient. */
+    public List<MedicationObservation> observations(Long projectId, String patientId) {
+        return data.observations(String.valueOf(projectId), projects.scopeConcepts(projectId), patientId);
+    }
+
+    public List<NoteSummary> patientDocuments(Long projectId, String patientId) {
+        return data.patientDocuments(String.valueOf(projectId), patientId);
+    }
+
     public void evict(Long projectId) {
         cohortCache.remove(projectId);
         trajectoryCache.remove(projectId);

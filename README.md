@@ -182,6 +182,23 @@ Each entry has its ATC code and brand and alternative names (e.g. *Zyprexa*, *Xe
 Administrators can edit it in the UI. Each project selects its **analysis scope** from it, and only
 in-scope medications are extracted and analysed.
 
+### Concept dictionary and FHIR
+Every medication, side effect and outcome value has a stable concept ID (`olanzapine`, `weight_gain`,
+`after_stop:side_effect_resolved`), listed on the *Concepts* tab of the medication ontology page. Two optional
+features build on it, both off by default and described in [docs/CONCEPT-DICTIONARY.md](docs/CONCEPT-DICTIONARY.md):
+
+* **Mappings** (`DICTIONARY_MAPPINGS_ENABLED=true`): an administrator loads each open terminology from the site's own
+  download (HPO, Mondo or ChEBI `.obo`, the dm+d VTM `.xml`, or a TSV), MedTrajectory proposes mappings by matching
+  labels, and mapping reviewers (clinician-researchers, set on the *Users* page) approve or reject them. A release
+  freezes the approved mappings; it can be downloaded as an open release (`concepts.tsv`, SSSOM mapping sets, a FHIR
+  package, attribution) for deposit with a DOI. A project that chooses a release can add mapped codes to its exports.
+* **FHIR export** (`FHIR_EXPORT_ENABLED=true`): a patient's trajectory as a FHIR R4 Bundle, or the whole project as
+  NDJSON: episodes as `MedicationStatement`, side effects as `AdverseEvent`, responses and findings after a stop as
+  `Observation`, each with a `Provenance` naming the notes it came from. Notes appear by ID, date and type only, never
+  their text.
+
+Set `FHIR_CANONICAL_BASE` to a permanent URL the project controls before publishing a release.
+
 ### Extraction: what is identified in each note
 For each in-scope medication mention:
 
@@ -478,6 +495,9 @@ used consistently in the exports.
 `episodes`, `patterns`, `polypharmacy`, `patients` (per-patient metrics) and `mentions`.
 The mentions export contains attributes and offsets but no note text; `copied_from_note` and `source_date`
 say when a mention comes from copied text (see *Copied text* above).
+With concept mappings switched on and a dictionary release chosen in the project's settings, any export can add
+mapped codes (`?map=HP`, `?map=DMD`, …): it then comes as a `.zip` with the CSV, whose existing columns are unchanged
+and followed by the mapped ones, and a `manifest.json` recording the releases used (see *Concept dictionary and FHIR*).
 
 ## Development
 
@@ -573,7 +593,14 @@ All endpoints are under `/api` and require a bearer token except `POST /api/auth
 | `GET /projects/{id}/patients`, `GET /projects/{id}/patients/{pid}/trajectory` | analyst |
 | `GET /projects/{id}/documents?q=&patientId=&status=`, `GET /projects/{id}/documents/{docId}` | analyst |
 | `GET /projects/{id}/export/{episodes,patterns,polypharmacy,patients,mentions}.csv` | analyst |
+| `GET /projects/{id}/export/{kind}.csv?map={system}` (mapped, `.zip`); `GET /projects/{id}/export/fhir/patient/{pid}`, `GET /projects/{id}/export/fhir.ndjson` | analyst (audited; mappings / FHIR flags) |
+| `PUT /projects/{id}/dictionary-release` | owner |
 | `GET /ontology`; `POST/PUT /ontology` | any user; admin to edit |
+| `GET /dictionary/features`, `GET /dictionary/concepts` | any user |
+| `GET /dictionary/systems`, `GET /dictionary/systems/{id}/codes?q=`, `GET /dictionary/mappings`, `GET /dictionary/releases`, `GET /dictionary/releases/{v}/open-release.zip`, `GET /dictionary/releases/{v}/fhir-package.tgz` | any user (mappings flag) |
+| `POST /dictionary/systems/{id}/pack`, `POST /dictionary/systems/{id}/propose`, `POST /dictionary/releases`, `PUT /dictionary/releases/{v}/doi` | admin |
+| `POST /dictionary/mappings` | admin or mapping reviewer |
+| `POST /dictionary/mappings/{id}/review` | mapping reviewer |
 | `GET/POST/PUT /admin/users` | admin |
 | `GET/POST/PUT/DELETE /admin/datasources`, `POST /admin/datasources/{id}/test` | admin |
 
@@ -619,7 +646,7 @@ The demo data in `sample-data/` is synthetic and is released under the same lice
 
 ### Third-party software
 MedTrajectory uses open-source libraries under GPL-3.0-compatible licences, among them Spring Boot, the Kafka and
-OpenSearch clients and Jackson (Apache-2.0), React, medSpaCy, spaCy, FastAPI, Lombok and the SQL Server JDBC driver
+OpenSearch clients, Jackson and HAPI FHIR (Apache-2.0), React, medSpaCy, spaCy, FastAPI, Lombok and the SQL Server JDBC driver
 (MIT), the PostgreSQL JDBC driver (BSD-2-Clause) and the MariaDB JDBC driver (LGPL-2.1). Each keeps its own licence.
 OpenSearch, Kafka, PostgreSQL and nginx run as separate services alongside MedTrajectory, under their own licences.
 
@@ -628,3 +655,5 @@ Not included:
   directly from a database*).
 * **Language models** (for LLM extraction or synthetic notes, e.g. MedGemma). They are downloaded and run separately,
   under their own terms.
+* **Terminologies** (HPO, Mondo, ChEBI, dm+d, and any licensed ones). Each site loads its own download, under that
+  terminology's licence; a CI check stops licensed distribution files being committed.

@@ -16,7 +16,7 @@ public final class ProjectDtos {
 
     public record ProjectDto(Long id, String name, String description, Instant createdAt, String createdBy,
                              ProjectRole myRole, long scopeSize, int scopeVersion, SettingsDto settings,
-                             ExtractionDto extraction) {
+                             ExtractionDto extraction, String dictionaryVersion) {
     }
 
     public record CreateProjectRequest(@NotBlank @Size(max = 200) String name, @Size(max = 2000) String description) {

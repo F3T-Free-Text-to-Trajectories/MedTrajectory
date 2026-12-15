@@ -6,6 +6,7 @@ import { useApi } from '../hooks'
 import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
 import { fmtDateTime } from '../format'
 import { can } from './ProjectShell'
+import { useDictionaryFeatures } from './Dictionary'
 
 const FIELDS = [
   ['maxGapDays', 'Maximum gap within an episode (days)', 'Observations further apart start a new episode.'],
@@ -20,11 +21,15 @@ const FIELDS = [
 export default function SettingsPage() {
   const { project, reloadProject } = useOutletContext()
   const owner = can(project, 'OWNER')
+  const features = useDictionaryFeatures()
   return (
     <div className="stack">
       <div className="grid-2">
         <AnalyticSettings project={project} editable={owner} onSaved={reloadProject} />
-        <ExtractionSettings project={project} editable={owner} onSaved={reloadProject} />
+        <div className="stack">
+          <ExtractionSettings project={project} editable={owner} onSaved={reloadProject} />
+          {features.mappingsEnabled && <DictionaryRelease project={project} editable={owner} onSaved={reloadProject} />}
+        </div>
       </div>
       <Members project={project} editable={owner} />
       {owner && <ProjectDetails project={project} onSaved={reloadProject} />}
@@ -239,6 +244,40 @@ function Audit({ project }) {
             </tbody>
           </table>
         </div>
+      )}
+    </Card>
+  )
+}
+
+/** The concept-dictionary release this project's mapped and FHIR exports use. */
+function DictionaryRelease({ project, editable, onSaved }) {
+  const releases = useApi('/dictionary/releases')
+  const [version, setVersion] = useState(project.dictionaryVersion || '')
+  const [msg, setMsg] = useState(null)
+  const [error, setError] = useState(null)
+  useEffect(() => setVersion(project.dictionaryVersion || ''), [project.dictionaryVersion])
+  const save = async e => {
+    e.preventDefault()
+    setError(null)
+    try {
+      await api(`/projects/${project.id}/dictionary-release`, { method: 'PUT', body: { version: version || null } })
+      setMsg(version ? `Mapped exports now use dictionary release ${version}.` : 'No dictionary release: exports carry MedTrajectory codes only.')
+      onSaved()
+    } catch (err) { setError(err) }
+  }
+  return (
+    <Card title="Concept dictionary" subtitle="The dictionary release used by mapped and FHIR exports. Move to a newer release deliberately: exports record which one they used.">
+      <ErrorBox error={releases.error || error} />
+      {!releases.data ? <Spinner /> : (
+        <form className="form" onSubmit={save}>
+          <label>Dictionary release
+            <select value={version} disabled={!editable} onChange={e => setVersion(e.target.value)}>
+              <option value="">None (MedTrajectory codes only)</option>
+              {releases.data.map(r => <option key={r.version} value={r.version}>{r.version} · {r.mappings} mappings{r.doi ? ` · ${r.doi}` : ''}</option>)}
+            </select>
+          </label>
+          {editable && <div className="row-actions"><button className="btn btn-primary">Save dictionary release</button>{msg && <span className="muted small">{msg}</span>}</div>}
+        </form>
       )}
     </Card>
   )

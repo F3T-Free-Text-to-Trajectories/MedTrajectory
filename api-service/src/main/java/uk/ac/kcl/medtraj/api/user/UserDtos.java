@@ -13,10 +13,10 @@ public final class UserDtos {
     }
 
     public record UserDto(Long id, String username, String displayName, String email, boolean admin,
-                          boolean enabled, Instant createdAt, Instant lastLoginAt) {
+                          boolean mappingReviewer, boolean enabled, Instant createdAt, Instant lastLoginAt) {
         public static UserDto of(AppUser u) {
             return new UserDto(u.getId(), u.getUsername(), u.getDisplayName(), u.getEmail(), u.isAdmin(),
-                    u.isEnabled(), u.getCreatedAt(), u.getLastLoginAt());
+                    u.isMappingReviewer(), u.isEnabled(), u.getCreatedAt(), u.getLastLoginAt());
         }
     }
 
@@ -32,12 +32,14 @@ public final class UserDtos {
             @Size(max = 200) String displayName,
             @Email @Size(max = 200) String email,
             @NotBlank @Size(min = 8, max = 200) String password,
-            boolean admin) {
+            boolean admin,
+            boolean mappingReviewer) {
     }
 
     public record UpdateUserRequest(@Size(max = 200) String displayName,
                                     @Email @Size(max = 200) String email,
                                     Boolean admin,
+                                    Boolean mappingReviewer,
                                     Boolean enabled,
                                     @Size(min = 8, max = 200) String password) {
     }
