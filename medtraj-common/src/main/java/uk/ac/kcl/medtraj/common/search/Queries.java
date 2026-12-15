@@ -66,9 +66,42 @@ public final class Queries {
             return this;
         }
 
+        /** A wildcard on a keyword field ("*" any characters, "?" one). */
+        public Bool wildcard(String field, String pattern) {
+            filter.addObject().put("wildcard", wildcardClause(field, pattern));
+            return this;
+        }
+
+        /** Matches if any of the given clauses matches (each built with {@link Queries#termClause} etc.). */
+        public Bool anyOf(ObjectNode... clauses) {
+            ObjectNode bool = filter.addObject().putObject("bool");
+            ArrayNode should = bool.putArray("should");
+            for (ObjectNode c : clauses) should.add(c);
+            bool.put("minimum_should_match", 1);
+            return this;
+        }
+
         public ObjectNode build() {
             return root;
         }
+    }
+
+    public static ObjectNode termClause(String field, Object value) {
+        ObjectNode n = F.objectNode();
+        n.putObject("term").put(field, value.toString());
+        return n;
+    }
+
+    public static ObjectNode wildcardClause(String field, String pattern) {
+        ObjectNode n = F.objectNode();
+        n.putObject(field).put("value", pattern);
+        return n;
+    }
+
+    public static ObjectNode wildcardQuery(String field, String pattern) {
+        ObjectNode n = F.objectNode();
+        n.set("wildcard", wildcardClause(field, pattern));
+        return n;
     }
 
     public static Bool project(Object projectId) {

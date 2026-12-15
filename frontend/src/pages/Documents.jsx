@@ -1,14 +1,20 @@
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import { useApi } from '../hooks'
 import { Badge, Card, ErrorBox, Pager, Spinner } from '../components/ui'
 import { fmtDate } from '../format'
 
-const STATUS_TONE = { DONE: 'green', PENDING: 'amber', FAILED: 'red' }
+const STATUS_TONE = { DONE: 'green', PENDING: 'amber', FAILED: 'red', FALLBACK: 'amber' }
+const STATUS_LABELS = { DONE: 'Extracted', PENDING: 'Pending', FAILED: 'Failed', FALLBACK: 'Fallback' }
+const STATUSES = { ...STATUS_LABELS, RETRY: 'Failed or fallback' }
+
+/** A note read by a fallback is extracted, but shown as "Fallback" so it stands out. */
+const statusOf = d => (d.extractionStatus === 'DONE' && d.fallback ? 'FALLBACK' : d.extractionStatus)
 
 export default function Documents() {
   const { project } = useOutletContext()
-  const [form, setForm] = useState({ q: '', patientId: '', status: '' })
+  const [searchParams] = useSearchParams()
+  const [form, setForm] = useState({ q: '', patientId: '', status: STATUSES[searchParams.get('status')] ? searchParams.get('status') : '' })
   const [filters, setFilters] = useState(form)
   const [page, setPage] = useState(0)
   const params = new URLSearchParams({ page, size: 25, ...filters })
@@ -23,9 +29,7 @@ export default function Documents() {
                onChange={e => setForm({ ...form, patientId: e.target.value })} aria-label="Patient ID" />
         <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} aria-label="Extraction status">
           <option value="">Any status</option>
-          <option value="DONE">Extracted</option>
-          <option value="PENDING">Pending</option>
-          <option value="FAILED">Failed</option>
+          {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
         <button className="btn btn-primary">Search</button>
       </form>
@@ -41,7 +45,8 @@ export default function Documents() {
                   <td><Link to={`/projects/${project.id}/patients/${encodeURIComponent(d.patientId)}`}>{d.patientId}</Link></td>
                   <td>{d.noteType}</td>
                   <td className="small snippet" dangerouslySetInnerHTML={{ __html: sanitizeHighlight(d.snippet) || '<span class="muted">–</span>' }} />
-                  <td><Badge tone={STATUS_TONE[d.extractionStatus] || 'neutral'}>{d.extractionStatus}</Badge></td>
+                  <td><Badge tone={STATUS_TONE[statusOf(d)] || 'neutral'} title={d.extractor || undefined}>{STATUS_LABELS[statusOf(d)] || d.extractionStatus}</Badge>
+                    {d.extractionStatus === 'FAILED' && d.error && <div className="muted small error-text" title={d.error}>{d.error}</div>}</td>
                   <td className="num">{d.mentionCount ?? '–'}</td>
                 </tr>
               ))}

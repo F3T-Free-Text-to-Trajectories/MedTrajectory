@@ -24,9 +24,34 @@ class ExtractionSummaryTest {
                         ExtractionSummary.Row::fallback, ExtractionSummary.Row::notes, ExtractionSummary.Row::mentions)
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("medspacy+rules-v1", "MEDSPACY", false, 980L, 4100L),
                         org.assertj.core.groups.Tuple.tuple("rules-v1 (medspacy-fallback)", "MEDSPACY", true, 20L, 75L));
-        assertThat(s.warnings()).extracting(ExtractionSummary.Warning::code).containsExactly("FALLBACK");
-        assertThat(s.warnings().get(0).message()).startsWith("20 notes (2%) were read by the rules extractor because medSpaCy");
+        assertThat(s.warnings()).extracting(ExtractionSummary.Warning::message).containsExactly("20 notes (2%) were read "
+                + "by a fallback because medSpaCy failed or could not be reached (75 mentions). Re-extract them once medSpaCy is working.");
     }
+
+    @Test
+    void hybridFallbacksAreHybridAndGroupedByWhatFailed() {
+        ExtractionSummary s = ExtractionSummary.of(
+                m("hybrid(medspacy+rules-v1+llm:medgemma)", 900, "medspacy+rules-v1 (llm-fallback)", 30,
+                        "hybrid(medspacy+rules-v1+llm:medgemma) (medspacy-fallback)", 1),
+                m("hybrid(medspacy+rules-v1+llm:medgemma)", 3000, "medspacy+rules-v1 (llm-fallback)", 90,
+                        "hybrid(medspacy+rules-v1+llm:medgemma) (medspacy-fallback)", 1), "HYBRID");
+        assertThat(s.extractors()).allMatch(r -> r.type().equals("HYBRID"));
+        assertThat(s.warnings()).extracting(ExtractionSummary.Warning::message).containsExactly(
+                "30 notes (3%) were read by a fallback because the LLM failed or could not be reached (90 mentions). "
+                        + "Re-extract them once the LLM is working.",
+                "1 note (<1%) was read by a fallback because medSpaCy failed or could not be reached (1 mention). "
+                        + "Re-extract it once medSpaCy is working.");
+    }
+
+    @Test
+    void labelsGiveTypeAndWhatFailed() {
+        assertThat(ExtractorLabel.of("rules-v1", null)).isEqualTo(new ExtractorLabel("RULES", false, null));
+        assertThat(ExtractorLabel.of("rules-v1 (llm-fallback)", "LLM")).isEqualTo(new ExtractorLabel("LLM", true, "the LLM"));
+        assertThat(ExtractorLabel.of("rules-v1 (llm-fallback)", "HYBRID").type()).isEqualTo("HYBRID");
+        assertThat(ExtractorLabel.of("medspacy+rules-v1 (medspacy-fallback) (llm-fallback)", null))
+                .isEqualTo(new ExtractorLabel("HYBRID", true, "medSpaCy and the LLM"));
+    }
+
 
     @Test
     void notesReadWithAnotherTypeThanTheProjectsAreReported() {

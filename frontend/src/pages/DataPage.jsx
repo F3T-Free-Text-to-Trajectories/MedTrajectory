@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { api, download } from '../api'
 import { useApi, usePolling } from '../hooks'
 import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
@@ -69,6 +69,9 @@ export default function DataPage() {
   const reprocess = async () => {
     try { await api(`${base}/reprocess`, { method: 'POST' }); jobs.reload() } catch (e) { setError(e) }
   }
+  const reprocessRetry = async () => {
+    try { await api(`${base}/reprocess?only=retry`, { method: 'POST' }); jobs.reload() } catch (e) { setError(e) }
+  }
 
   const exports = [
     ['episodes', 'Medication episodes', 'One row per exposure episode with dates, doses, responses and side effects'],
@@ -94,7 +97,9 @@ export default function DataPage() {
             <Badge tone="neutral">{stats.data.cancelledNotes} not extracted (cancelled)</Badge></span>}
         </div>
       )}
-      {extraction.data?.extractors?.length > 0 && <ExtractionStatus summary={extraction.data} />}
+      {extraction.data?.extractors?.length > 0 && <ExtractionStatus summary={extraction.data} failedNotes={stats.data?.failedNotes || 0}
+        documentsLink={`/projects/${project.id}/documents?status=RETRY`}
+        onRetry={can(project, 'OWNER') && !running && !pending ? reprocessRetry : null} />}
       <div className="grid-2">
         <Upload title="Clinical notes" path={`${base}/uploads/notes`} onDone={() => { jobs.reload(); stats.reload(true) }}
                 noun="notes" existing={stats.data?.notes}
@@ -202,8 +207,11 @@ export default function DataPage() {
 const TYPE_NAMES = { RULES: 'Rules', MEDSPACY: 'medSpaCy', LLM: 'LLM', HYBRID: 'Hybrid' }
 
 /** Notes read and mentions found by each extractor, and what needs attention (from /extraction-summary). */
-function ExtractionStatus({ summary }) {
+function ExtractionStatus({ summary, failedNotes, onRetry, documentsLink }) {
   const n = v => v.toLocaleString('en-GB')
+  const fallbackNotes = summary.extractors.filter(r => r.fallback).reduce((t, r) => t + r.notes, 0)
+  const retry = fallbackNotes + failedNotes
+  const what = [fallbackNotes > 0 && `${n(fallbackNotes)} fallback`, failedNotes > 0 && `${n(failedNotes)} failed`].filter(Boolean).join(', ')
   return (
     <Card title="Extraction" subtitle="Notes read and mentions found by each extractor, as recorded on them">
       <div className="table-scroll">
@@ -213,7 +221,7 @@ function ExtractionStatus({ summary }) {
             {summary.extractors.map(r => (
               <tr key={r.extractor}>
                 <td><code>{r.extractor}</code></td>
-                <td>{TYPE_NAMES[r.type] || r.type}{r.fallback && <> <Badge tone="amber">fallback to rules</Badge></>}</td>
+                <td>{TYPE_NAMES[r.type] || r.type}{r.fallback && <> <Badge tone="amber">Fallback</Badge></>}</td>
                 <td className="num">{n(r.notes)}</td>
                 <td className="num">{n(r.mentions)}</td>
               </tr>
@@ -223,8 +231,18 @@ function ExtractionStatus({ summary }) {
       </div>
       {summary.warnings.length > 0 && (
         <ul className="warnings">
-          {summary.warnings.map(w => <li key={w.code}>{w.message}</li>)}
+          {summary.warnings.map((w, i) => <li key={i}>{w.message}</li>)}
         </ul>
+      )}
+      {retry > 0 && (
+        <div className="row-actions">
+          <Link className="btn btn-ghost btn-sm" to={documentsLink}>View {retry === 1 ? 'this note' : `these ${n(retry)} notes`}</Link>
+          {onRetry && <ConfirmButton onConfirm={onRetry} className="btn btn-sm"
+            confirmText={`Re-extract the ${n(retry)} note${retry === 1 ? '' : 's'}: their mentions are replaced when extraction succeeds`}>
+            Re-extract {retry === 1 ? '1 note' : `${n(retry)} notes`}
+          </ConfirmButton>}
+          <span className="muted small">{what}{onRetry && '; check the extractor is working before re-extracting'}.</span>
+        </div>
       )}
     </Card>
   )

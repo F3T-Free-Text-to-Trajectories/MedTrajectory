@@ -332,17 +332,29 @@ public class IngestWorker {
     /** Re-queues every note in the project, e.g. after the medication scope changed. */
     @Async
     public void reprocess(String jobId, Long projectId, int scopeVersion) {
+        reprocess(jobId, projectId, scopeVersion, false);
+    }
+
+    /**
+     * Re-queues the project's notes: all of them, or with {@code retryOnly} only those read by a fallback (rules)
+     * because medSpaCy or the LLM failed, and those whose extraction failed. Each note's previous mentions are
+     * replaced when it is extracted successfully.
+     */
+    @Async
+    public void reprocess(String jobId, Long projectId, int scopeVersion, boolean retryOnly) {
         String projectKey = String.valueOf(projectId);
+        com.fasterxml.jackson.databind.node.ObjectNode selection = retryOnly
+                ? DocumentStore.notesToRetry(projectKey) : Queries.project(projectKey).build();
         try {
             jobs.startPhase(jobId, Phase.QUEUEING);
             // notes uploaded before copied-text detection have no fingerprints: add them first, so any note can be
             // found as the source of a copy
             long fp = store.backfillFingerprints(projectKey);
             if (fp > 0) jobs.note(jobId, fp + " note(s) fingerprinted for copied-text detection.");
-            store.markAllPending(projectKey, jobId);
+            store.markPending(selection, jobId);
             List<Queued> batch = new ArrayList<>();
             int[] total = {0};
-            client.scan(indices.notes(), Queries.project(projectKey).build(), List.of("docId"),
+            client.scan(indices.notes(), selection, List.of("docId"),
                     List.of("docId", "patientId"), 1000, hit -> {
                         JsonHit h = new JsonHit(hit.path("_source").path("docId").asText(),
                                 hit.path("_source").path("patientId").asText());
@@ -360,7 +372,9 @@ public class IngestWorker {
             jobs.addFailed(jobId, queue(jobId, projectKey, scopeVersion, batch));
             jobs.addSubmitted(jobId, batch.size());
             holdIfPaused(jobId, projectId, IngestionJob.Type.REPROCESS);
-            jobs.finishSubmission(jobId, total[0], 0, 0, total[0] + " note(s) re-queued for extraction.", Phase.EXTRACTING);
+            jobs.finishSubmission(jobId, total[0], 0, 0, total[0] + (retryOnly
+                    ? " note(s) that fell back to the rules or failed re-queued for extraction."
+                    : " note(s) re-queued for extraction."), Phase.EXTRACTING);
             jobs.completeIfDone(jobId);
         } catch (JobCancelled c) {
             long n = jobs.cancelNotes(IngestionJob.Type.REPROCESS, projectId, jobId);

@@ -19,7 +19,11 @@ export default function DocumentView() {
       </div>
       <Card title={`${n.noteType} · ${fmtDate(n.date)}`}
             subtitle={`Patient ${n.patientId}${n.sourceId ? ` · note ID ${n.sourceId}` : ''} · extracted by ${n.extractor || '–'}`}
-            actions={<Badge tone={n.extractionStatus === 'DONE' ? 'green' : n.extractionStatus === 'FAILED' ? 'red' : 'amber'}>{n.extractionStatus}</Badge>}>
+            actions={<Badge tone={n.extractionStatus === 'FAILED' ? 'red' : n.extractionStatus !== 'DONE' || n.fallback ? 'amber' : 'green'}>
+              {n.extractionStatus === 'DONE' ? (n.fallback ? 'Fallback' : 'Extracted') : n.extractionStatus === 'FAILED' ? 'Failed' : n.extractionStatus}</Badge>}>
+        {n.extractionStatus === 'FAILED' && n.error && (
+          <p className="warnings small">Extraction failed{n.mentionCount != null ? '; the mentions shown are from the last successful extraction' : ''}: <span className="error-text">{n.error}</span></p>
+        )}
         <div className="legend small">
           {Object.entries(CLASS_LABELS).map(([k, v]) => <span key={k}><Swatch color={CLASS_COLORS[k]} />{v}</span>)}
           <span><mark className="hl hl-se">side effect</mark></span>

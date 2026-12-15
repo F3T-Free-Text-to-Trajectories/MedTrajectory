@@ -9,6 +9,7 @@ import uk.ac.kcl.medtraj.api.datasource.DataSourceService;
 import uk.ac.kcl.medtraj.api.datasource.ExternalDataSource;
 import uk.ac.kcl.medtraj.api.datasource.JdbcPolicy;
 import uk.ac.kcl.medtraj.api.project.ProjectService;
+import uk.ac.kcl.medtraj.common.search.DocumentStore;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -30,6 +31,7 @@ public class IngestService {
     private final DataSourceService dataSources;
     private final uk.ac.kcl.medtraj.api.config.ApiProperties props;
     private final IngestionJobRepository jobRepository;
+    private final DocumentStore store;
 
     /** Unfinished jobs older than this are treated as abandoned (e.g. interrupted by a restart). */
     static final Duration STALE_AFTER = Duration.ofHours(48);
@@ -135,9 +137,17 @@ public class IngestService {
     }
 
     public JobDto reprocess(Long projectId, String user) {
+        return reprocess(projectId, user, false);
+    }
+
+    /** Re-extracts all notes, or with {@code retryOnly} only the notes a fallback read or whose extraction failed. */
+    public JobDto reprocess(Long projectId, String user, boolean retryOnly) {
         requireNoRunningImport(projectId, IngestionJob.Type.NOTES);
+        if (retryOnly && store.countNotes(DocumentStore.notesToRetry(String.valueOf(projectId))) == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No notes fell back to the rules or failed");
+        }
         IngestionJob job = jobs.create(projectId, IngestionJob.Type.REPROCESS, null, user);
-        worker.reprocess(job.getId(), projectId, projects.scopeVersion(projectId));
+        worker.reprocess(job.getId(), projectId, projects.scopeVersion(projectId), retryOnly);
         return JobDto.of(job);
     }
 

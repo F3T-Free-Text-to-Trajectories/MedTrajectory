@@ -22,13 +22,7 @@ public record ExtractionSummary(List<Row> extractors, List<Warning> warnings) {
 
     /** The extraction type an extractor name stands for: RULES, MEDSPACY, LLM or HYBRID. */
     static String typeOf(String extractor) {
-        String e = extractor == null ? "" : extractor.toLowerCase(Locale.ROOT);
-        if (e.contains("(medspacy-fallback)")) return "MEDSPACY";
-        if (e.contains("(llm-fallback)")) return e.startsWith("hybrid(") ? "HYBRID" : "LLM";
-        if (e.startsWith("hybrid(")) return "HYBRID";
-        if (e.startsWith("llm:")) return "LLM";
-        if (e.startsWith("medspacy+")) return "MEDSPACY";
-        return "RULES";
+        return ExtractorLabel.of(extractor, null).type();
     }
 
     private static final Map<String, String> TYPE_NAMES = Map.of("RULES", "rules", "MEDSPACY", "medSpaCy", "LLM", "LLM",
@@ -44,21 +38,31 @@ public record ExtractionSummary(List<Row> extractors, List<Warning> warnings) {
         notesByExtractor.forEach((k, v) -> counts.computeIfAbsent(k, x -> new long[2])[0] = v);
         mentionsByExtractor.forEach((k, v) -> counts.computeIfAbsent(k, x -> new long[2])[1] = v);
         List<Row> rows = new ArrayList<>();
-        counts.forEach((k, v) -> rows.add(new Row(k, typeOf(k), k.contains("fallback)"), v[0], v[1])));
+        counts.forEach((k, v) -> {
+            ExtractorLabel l = ExtractorLabel.of(k, configuredMode);
+            rows.add(new Row(k, l.type(), l.fallback(), v[0], v[1]));
+        });
         rows.sort((a, b) -> Long.compare(b.notes(), a.notes()));
 
         long allNotes = rows.stream().mapToLong(Row::notes).sum();
         List<Warning> warnings = new ArrayList<>();
-        for (String type : List.of("MEDSPACY", "LLM", "HYBRID")) {
-            long n = rows.stream().filter(r -> r.fallback() && r.type().equals(type)).mapToLong(Row::notes).sum();
-            long m = rows.stream().filter(r -> r.fallback() && r.type().equals(type)).mapToLong(Row::mentions).sum();
-            if (n == 0) continue;
-            String who = type.equals("MEDSPACY") ? "medSpaCy" : "the LLM";
-            warnings.add(new Warning("warning", "FALLBACK", String.format(Locale.ROOT,
-                    "%,d notes (%s) were read by the rules extractor because %s failed or could not be reached; their %,d "
-                    + "mentions are labelled by the rules, not by %s. Re-extract once %s is working.",
-                    n, pct(n, allNotes), who, m, who, who)));
+        // one warning per thing that failed: medSpaCy, the LLM, or both
+        Map<String, long[]> byFailure = new LinkedHashMap<>();
+        for (Row r : rows) {
+            if (!r.fallback()) continue;
+            long[] c = byFailure.computeIfAbsent(ExtractorLabel.of(r.extractor(), configuredMode).failed(), k -> new long[2]);
+            c[0] += r.notes();
+            c[1] += r.mentions();
         }
+        byFailure.forEach((failed, c) -> {
+            if (c[0] == 0) return;
+            boolean one = c[0] == 1;
+            warnings.add(new Warning("warning", "FALLBACK", String.format(Locale.ROOT,
+                    "%,d %s (%s) %s read by a fallback because %s failed or could not be reached (%,d mention%s). "
+                    + "Re-extract %s once %s %s working.",
+                    c[0], one ? "note" : "notes", pct(c[0], allNotes), one ? "was" : "were", failed, c[1],
+                    c[1] == 1 ? "" : "s", one ? "it" : "them", failed, failed.contains(" and ") ? "are" : "is")));
+        });
         Map<String, Long> byType = new LinkedHashMap<>();
         rows.stream().filter(r -> !r.fallback()).forEach(r -> byType.merge(r.type(), r.notes(), Long::sum));
         String expected = configuredMode == null || configuredMode.isBlank() ? null : configuredMode.toUpperCase(Locale.ROOT);

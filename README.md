@@ -362,9 +362,16 @@ way. Frequent "Other" descriptors are candidates for the vocabulary.
 
 ### Extraction status
 The *Data & pipeline* page shows, under the project's counts, the notes read and mentions found by each extractor
-(as recorded on them, e.g. `medspacy+rules-v1`), and warns when some notes were read by the rules extractor because
-medSpaCy or the LLM failed or could not be reached (`… (medspacy-fallback)`, `… (llm-fallback)`), or were read with
-another extraction type than the project's. The same is available at `GET /api/projects/{id}/extraction-summary`.
+(as recorded on them, e.g. `medspacy+rules-v1`). Notes read by a fallback, because medSpaCy or the LLM failed or
+could not be reached (`… (medspacy-fallback)`, `… (llm-fallback)`), are labelled *Fallback*, with a warning; so are
+notes read with another extraction type than the project's. What reads a fallback note depends on the type: the rules
+for medSpaCy and LLM projects; for a hybrid, the base alone when the LLM fails, and the rules when a medSpaCy base
+fails. The same is available at `GET /api/projects/{id}/extraction-summary`.
+
+*View these notes* opens the Documents page filtered to *Failed or fallback*; the status filter also offers *Failed*
+and *Fallback* on their own. A failed note shows why it failed and keeps its previous mentions until it is extracted
+successfully. Owners can *Re-extract* just these notes (`POST /api/projects/{id}/reprocess?only=retry`); each note's
+mentions are replaced when it succeeds.
 
 ### Typographic apostrophes
 Notes typed in a word processor write "didn’t" rather than "didn't". Extraction reads a copy with plain apostrophes

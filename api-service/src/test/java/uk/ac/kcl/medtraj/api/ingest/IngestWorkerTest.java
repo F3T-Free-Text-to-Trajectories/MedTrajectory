@@ -141,4 +141,36 @@ class IngestWorkerTest {
         verify(store).markNote(eq("7:A2"), eq(NoteDocument.FAILED), any(), any(), anyString());
         verify(jobs).addFailed("job", 1);
     }
+
+    @Test
+    void reprocessingForRetrySelectsOnlyFallbackAndFailedNotes() {
+        OpenSearchClient client = mock(OpenSearchClient.class);
+        Indices indices = mock(Indices.class);
+        when(indices.notes()).thenReturn("notes");
+        IngestWorker w = new IngestWorker(jobs, store, publisher, ontology, client, indices, new ApiProperties(),
+                mock(DataSourceService.class), projects);
+        w.reprocess("job", 7L, 1, true);
+        com.fasterxml.jackson.databind.node.ObjectNode expected = DocumentStore.notesToRetry("7");
+        verify(store).markPending(expected, "job");
+        verify(store, never()).markAllPending(anyString(), anyString());
+        verify(client).scan(eq("notes"), eq(expected), anyList(), anyList(), anyInt(), any());
+        // the project's notes whose extractor is marked as a fallback, or whose extraction failed
+        assertThat(expected.toString()).contains("\"projectId\":\"7\"")
+                .contains("{\"wildcard\":{\"extractor\":{\"value\":\"*-fallback)*\"}}}")
+                .contains("{\"term\":{\"extractionStatus\":\"FAILED\"}}")
+                .contains("\"minimum_should_match\":1");
+    }
+
+    @Test
+    void reprocessingAllNotesSelectsTheWholeProject() {
+        OpenSearchClient client = mock(OpenSearchClient.class);
+        Indices indices = mock(Indices.class);
+        when(indices.notes()).thenReturn("notes");
+        IngestWorker w = new IngestWorker(jobs, store, publisher, ontology, client, indices, new ApiProperties(),
+                mock(DataSourceService.class), projects);
+        w.reprocess("job", 7L, 1, false);
+        com.fasterxml.jackson.databind.node.ObjectNode all = uk.ac.kcl.medtraj.common.search.Queries.project("7").build();
+        verify(store).markPending(all, "job");
+        verify(client).scan(eq("notes"), eq(all), anyList(), anyList(), anyInt(), any());
+    }
 }

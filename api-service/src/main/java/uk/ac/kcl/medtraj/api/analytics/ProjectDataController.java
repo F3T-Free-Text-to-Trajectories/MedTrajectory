@@ -64,10 +64,16 @@ public class ProjectDataController {
     }
 
     @PostMapping("/reprocess")
-    public ResponseEntity<JobDto> reprocess(@PathVariable Long projectId) {
+    public ResponseEntity<JobDto> reprocess(@PathVariable Long projectId,
+                                            @RequestParam(required = false) String only) {
         ProjectAccess a = access.require(projectId, ProjectRole.OWNER);
-        JobDto job = ingest.reprocess(projectId, a.user().getUsername());
-        audit.record(a.user().getUsername(), projectId, "REPROCESS", "job " + job.id());
+        // only=retry: the notes that fell back to the rules or failed
+        boolean retryOnly = "retry".equalsIgnoreCase(only);
+        if (only != null && !retryOnly) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "only= accepts 'retry'");
+        }
+        JobDto job = ingest.reprocess(projectId, a.user().getUsername(), retryOnly);
+        audit.record(a.user().getUsername(), projectId, "REPROCESS", (retryOnly ? "fallback and failed notes, " : "") + "job " + job.id());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
     }
 

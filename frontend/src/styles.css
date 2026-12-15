@@ -314,3 +314,5 @@ h1 .badge { margin-left: 6px; }
 .pick-list li { padding: 2px 0; }
 .export-options { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .check input { flex-shrink: 0; }
+.error-text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+td .error-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

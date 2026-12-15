@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import uk.ac.kcl.medtraj.common.search.DocumentStore;
+import uk.ac.kcl.medtraj.common.search.NoteDocument;
 import uk.ac.kcl.medtraj.common.search.Indices;
 import uk.ac.kcl.medtraj.common.search.MedicationDocument;
 import uk.ac.kcl.medtraj.common.search.MentionDocument;
@@ -42,9 +43,17 @@ public class ProjectDataRepository {
                                  LocalDate lastDate) {
     }
 
+    /**
+     * A note without its text. {@code fallback}: a fallback read it because the configured extractor failed;
+     * {@code error}: why its last extraction failed, if it did.
+     */
     public record NoteSummary(String docId, String sourceId, String patientId, LocalDate date, String noteType, String extractionStatus,
-                              Integer mentionCount, String extractor, String snippet) {
+                              Integer mentionCount, String extractor, String snippet, boolean fallback, String error) {
     }
+
+    /** Documents filter values beyond the extraction statuses: notes read by a fallback, and those plus failed notes. */
+    public static final String READ_BY_FALLBACK = "FALLBACK";
+    public static final String NEEDS_REEXTRACTION = "RETRY";
 
     public record PageDto<T>(List<T> items, long total, int page, int size) {
     }
@@ -157,8 +166,15 @@ public class ProjectDataRepository {
 
     public PageDto<NoteSummary> documents(String projectKey, String patientId, String text, String status,
                                           int page, int size) {
-        Queries.Bool q = Queries.project(projectKey).term("patientId", blankToNull(patientId))
-                .term("extractionStatus", blankToNull(status)).match("text", text);
+        Queries.Bool q = Queries.project(projectKey).term("patientId", blankToNull(patientId)).match("text", text);
+        if (READ_BY_FALLBACK.equalsIgnoreCase(status)) {
+            q.wildcard("extractor", DocumentStore.FALLBACK_PATTERN);
+        } else if (NEEDS_REEXTRACTION.equalsIgnoreCase(status)) {
+            q.anyOf(Queries.wildcardQuery("extractor", DocumentStore.FALLBACK_PATTERN),
+                    Queries.termClause("extractionStatus", NoteDocument.FAILED));
+        } else {
+            q.term("extractionStatus", blankToNull(status));
+        }
         ObjectNode body = client.object();
         body.set("query", q.build());
         body.put("from", page * size);
@@ -186,7 +202,7 @@ public class ProjectDataRepository {
         List<NoteSummary> out = new ArrayList<>();
         client.scan(indices.notes(), Queries.project(projectKey).term("patientId", patientId).build(),
                 List.of("date", "docId"), List.of("docId", "sourceId", "patientId", "date", "noteType", "extractionStatus",
-                        "mentionCount", "extractor"), PAGE, hit -> out.add(toSummary(hit.path("_source"), null)));
+                        "mentionCount", "extractor", "error"), PAGE, hit -> out.add(toSummary(hit.path("_source"), null)));
         return out;
     }
 
@@ -265,7 +281,7 @@ public class ProjectDataRepository {
                 parseDate(s.path("date").asText(null)), s.path("noteType").asText(null),
                 s.path("extractionStatus").asText(null),
                 s.hasNonNull("mentionCount") ? s.get("mentionCount").asInt() : null,
-                s.path("extractor").asText(null), snippet);
+                s.path("extractor").asText(null), snippet, ExtractorLabel.isFallback(s.path("extractor").asText(null)), s.path("error").asText(null));
     }
 
     private static LocalDate parseDate(String s) {

@@ -201,8 +201,31 @@ public class DocumentStore {
      * messages still queued from earlier jobs are recognised as stale and skipped.
      */
     public void markAllPending(String projectId, String jobId) {
+        markPending(Queries.project(projectId).build(), jobId);
+    }
+
+    /** Matches every extractor label that records a fallback: "… (medspacy-fallback)", "… (llm-fallback)". */
+    public static final String FALLBACK_PATTERN = "*-fallback)*";
+
+    /**
+     * The notes of a project worth extracting again: those read by a fallback because the configured extractor failed
+     * or could not be reached (extractor recorded as, e.g., "rules-v1 (medspacy-fallback)"), and those whose
+     * extraction failed outright (which keep their previous mentions until they are extracted successfully).
+     */
+    public static ObjectNode notesToRetry(String projectId) {
+        return Queries.project(projectId).anyOf(
+                Queries.wildcardQuery("extractor", FALLBACK_PATTERN),
+                Queries.termClause("extractionStatus", NoteDocument.FAILED)).build();
+    }
+
+    public long countNotes(ObjectNode query) {
+        return client.count(indices.notes(), query);
+    }
+
+    /** As {@link #markAllPending}, for the notes a query selects. */
+    public void markPending(ObjectNode query, String jobId) {
         ObjectNode body = client.object();
-        body.set("query", Queries.project(projectId).build());
+        body.set("query", query);
         ObjectNode script = body.putObject("script").put("lang", "painless")
                 .put("source", "ctx._source.extractionStatus = 'PENDING'; ctx._source.jobId = params.job");
         script.putObject("params").put("job", jobId);
