@@ -79,4 +79,16 @@ class HttpMedSpacyClientTest {
         assertThat(bodies.get(2)).doesNotContain("\"concepts\"");
         assertThat(bodies.get(3)).contains("\"concepts\"");
     }
+
+    @Test
+    void longNotesGetALongerTimeout() {
+        uk.ac.kcl.medtraj.extraction.ExtractionProperties.Medspacy m = new uk.ac.kcl.medtraj.extraction.ExtractionProperties().getMedspacy();
+        org.assertj.core.api.Assertions.assertThat(m.timeoutFor(5_000)).isEqualTo(java.time.Duration.ofSeconds(30));
+        org.assertj.core.api.Assertions.assertThat(m.timeoutFor(120_000)).isEqualTo(java.time.Duration.ofSeconds(40));
+        org.assertj.core.api.Assertions.assertThat(m.timeoutFor(400_000)).isEqualTo(java.time.Duration.ofSeconds(70));
+        org.assertj.core.api.Assertions.assertThat(m.timeoutFor(2_013_579)).isEqualTo(java.time.Duration.ofSeconds(230));
+        HttpMedSpacyClient c = new HttpMedSpacyClient(org.springframework.web.client.RestClient.builder(),
+                new uk.ac.kcl.medtraj.extraction.ExtractionProperties(), new com.fasterxml.jackson.databind.ObjectMapper());
+        org.assertj.core.api.Assertions.assertThat(c.clientFor(5_000)).isSameAs(c.clientFor(99_999)).isNotSameAs(c.clientFor(100_000));
+    }
 }

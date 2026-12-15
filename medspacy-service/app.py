@@ -41,6 +41,12 @@ except Exception:  # pragma: no cover
     pass
 
 RULES_FILE = os.environ.get("MEDSPACY_RULES", os.path.join(os.path.dirname(__file__), "rules.json"))
+# medSpaCy's time grows with the square of a text's length (ConText compares every cue with every mention; the
+# sentence splitter is slow on long text): 100,000 characters take ~20 s, 400,000 ~320 s. A note longer than
+# LONG_NOTE_CHARS is therefore read in pieces of at most PIECE_CHARS characters, which keeps the time in proportion to
+# its length (400,000 characters: ~35 s) and within spaCy's 1,000,000-character limit. Shorter notes are read whole.
+LONG_NOTE_CHARS = int(os.environ.get("MEDSPACY_LONG_NOTE_CHARS", "120000"))
+PIECE_CHARS = int(os.environ.get("MEDSPACY_PIECE_CHARS", "25000"))
 CACHE_SIZE = int(os.environ.get("MEDSPACY_CACHE", "16"))
 
 with open(RULES_FILE, encoding="utf-8") as f:
@@ -317,26 +323,70 @@ def extract(req: ExtractRequest):
             raise HTTPException(status_code=409, detail="unknown scope_key: resend with concepts")
         entry = cache.put(req.scope_key, (build_pipeline(req.concepts), findings_pipeline(req.vocab) if req.vocab else None))
     nlp, findings, lock = entry
-    found = None
-    if findings is not None:
-        fnlp, flock = findings
-        with flock:
-            fdoc = fnlp(text)
-        found = []
-        for e in fdoc.ents:
-            if e.label_ not in ("SIDE_EFFECT", "RESPONSE"):
+    found = [] if findings is not None else None
+    out = []
+    # a long note is read piece by piece; every position returned is still a position in the whole note
+    for offset, piece in pieces(text, PIECE_CHARS if len(text) > LONG_NOTE_CHARS else len(text)):
+        piece_found = read_findings(findings, piece) if findings is not None else None
+        out.extend(shift(m, offset) for m in read_mentions(nlp, lock, piece, piece_found))
+        if piece_found is not None:
+            found.extend(shift(f, offset) for f in piece_found)
+    return ExtractResponse(mentions=out, findings=found)
+
+
+def pieces(text: str, limit: int):
+    """(offset, piece) pairs covering the text, each piece at most `limit` characters. A piece ends at a blank line
+    where there is one in its second half, otherwise at a line break, a sentence end or a space, so sentences, and with
+    them negation and history cues, are not cut. A text within the limit is one piece."""
+    if len(text) <= limit:
+        yield 0, text
+        return
+    start = 0
+    while start < len(text):
+        end = min(start + limit, len(text))
+        if end < len(text):
+            for sep in ("\n\n", "\n", ". ", " "):
+                i = text.rfind(sep, start + limit // 2, end)
+                if i != -1:
+                    end = i + len(sep)
+                    break
+        yield start, text[start:end]
+        start = end
+
+
+def shift(item, offset: int):
+    """A mention or finding with its positions moved from its piece to the whole note."""
+    if offset == 0:
+        return item
+    return item.model_copy(update={"start": item.start + offset, "end": item.end + offset,
+                                   "sentence_start": item.sentence_start + offset,
+                                   "sentence_end": item.sentence_end + offset})
+
+
+def read_findings(findings, text: str):
+    fnlp, flock = findings
+    with flock:
+        fdoc = fnlp(text)
+    found = []
+    for e in fdoc.ents:
+        if e.label_ not in ("SIDE_EFFECT", "RESPONSE"):
+            continue
+        f = finding_flags(e)
+        start, end, etext = e.start_char, e.end_char, e.text
+        if e._.finding_value == "OTHER":            # the descriptor only, e.g. "blood dyscrasia"
+            d = other_descriptor(e.text)
+            if d is None:
                 continue
-            f = finding_flags(e)
-            start, end, etext = e.start_char, e.end_char, e.text
-            if e._.finding_value == "OTHER":            # the descriptor only, e.g. "blood dyscrasia"
-                d = other_descriptor(e.text)
-                if d is None:
-                    continue
-                start, etext = e.start_char + d[0], d[1]
-                end = start + len(etext)
-            found.append(Finding(kind="side_effect" if e.label_ == "SIDE_EFFECT" else "response", value=e._.finding_value,
-                                 start=start, end=end, text=etext, sentence_start=e.sent.start_char,
-                                 sentence_end=e.sent.end_char, section=e._.section_category, **f))
+            start, etext = e.start_char + d[0], d[1]
+            end = start + len(etext)
+        found.append(Finding(kind="side_effect" if e.label_ == "SIDE_EFFECT" else "response", value=e._.finding_value,
+                             start=start, end=end, text=etext, sentence_start=e.sent.start_char,
+                             sentence_end=e.sent.end_char, section=e._.section_category, **f))
+    return found
+
+
+def read_mentions(nlp, lock, text: str, found):
+    """found: the findings of the same text (same positions), or None."""
     with lock:
         doc = nlp(text)
     out = []
@@ -352,7 +402,7 @@ def extract(req: ExtractRequest):
             hypothetical=bool(e._.is_hypothetical),
             historical=(bool(e._.is_historical) or section in HISTORICAL_SECTIONS) and not has_current_anchor(e),
             family=(bool(e._.is_family) and is_about_family(e)) or section in FAMILY_SECTIONS, uncertain=bool(e._.is_uncertain)))
-    return ExtractResponse(mentions=out, findings=found)
+    return out
 
 
 def scope_key(concepts: List[Concept]) -> str:

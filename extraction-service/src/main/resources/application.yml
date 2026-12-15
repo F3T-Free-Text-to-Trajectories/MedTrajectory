@@ -48,6 +48,7 @@ medtraj:
     medspacy:
       base-url: ${MEDSPACY_URL:http://localhost:8090}
       timeout: ${MEDSPACY_TIMEOUT:30s}
+      timeout-per-100k-chars: ${MEDSPACY_TIMEOUT_PER_100K_CHARS:10s}   # added per 100,000 characters of a long note
 
 management:
   endpoints:

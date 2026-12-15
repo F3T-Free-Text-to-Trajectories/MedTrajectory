@@ -46,7 +46,15 @@ public class ExtractionProperties {
     public static class Medspacy {
         /** Base URL of the medspacy-service, e.g. http://medspacy-service:8090 */
         private String baseUrl = "http://localhost:8090";
+        /** How long to wait for a note of up to 100,000 characters. */
         private Duration timeout = Duration.ofSeconds(30);
+        /** Added for each further 100,000 characters: long notes take longer (a 2,000,000-character note: 230 s). */
+        private Duration timeoutPer100kChars = Duration.ofSeconds(10);
+
+        /** The timeout for a note of this many characters: timeout + timeoutPer100kChars x (length / 100,000). */
+        public Duration timeoutFor(int length) {
+            return timeout.plus(timeoutPer100kChars.multipliedBy(Math.max(0, length) / 100_000));
+        }
     }
 
     @Data

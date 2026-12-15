@@ -33,16 +33,27 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class HttpMedSpacyClient implements MedSpacyClient {
 
-    private final RestClient http;
+    private final RestClient.Builder builder;
+    private final ExtractionProperties.Medspacy props;
     private final ObjectMapper mapper;
     private final Set<String> sentScopes = ConcurrentHashMap.newKeySet();
+    /** One client per timeout: notes are grouped by length in 100,000-character steps, so there are only a few. */
+    private final Map<Duration, RestClient> clients = new ConcurrentHashMap<>();
 
     public HttpMedSpacyClient(RestClient.Builder builder, ExtractionProperties props, ObjectMapper mapper) {
+        this.builder = builder.clone();
+        this.props = props.getMedspacy();
         this.mapper = mapper;
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(10));
-        factory.setReadTimeout(props.getMedspacy().getTimeout());
-        this.http = builder.clone().baseUrl(props.getMedspacy().getBaseUrl()).requestFactory(factory).build();
+    }
+
+    /** The client for a note of this length: longer notes get a longer read timeout (see Medspacy#timeoutFor). */
+    RestClient clientFor(int length) {
+        return clients.computeIfAbsent(props.timeoutFor(length), t -> {
+            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+            factory.setConnectTimeout(Duration.ofSeconds(10));
+            factory.setReadTimeout(t);
+            return builder.clone().baseUrl(props.getBaseUrl()).requestFactory(factory).build();
+        });
     }
 
     /** MedTrajectory's side-effect and response vocabulary, sent with each scope so medSpaCy matches the same terms. */
@@ -86,7 +97,7 @@ public class HttpMedSpacyClient implements MedSpacyClient {
             }
             body.set("vocab", mapper.valueToTree(VOCAB));
         }
-        return http.post().uri("/extract").contentType(MediaType.APPLICATION_JSON).body(body.toString())
+        return clientFor(text.length()).post().uri("/extract").contentType(MediaType.APPLICATION_JSON).body(body.toString())
                 .retrieve().body(String.class);
     }
 

@@ -198,3 +198,50 @@ def test_a_labelled_side_effect_the_vocabulary_lacks_is_an_other_finding():
     other = [f for f in r["findings"] if f["value"] == "OTHER"]
     assert [(f["text"], f["negated"]) for f in other] == [("blood dyscrasia", False)]
     assert r["findings"][0]["start"] == "Developed one side effect (".__len__()
+
+
+def test_pieces_cover_the_text_and_end_at_natural_breaks():
+    text = ("Para one has a sentence. And another one.\n\n" * 50) + ("word " * 400) + "end"
+    ps = list(A.pieces(text, 300))
+    assert "".join(p for _, p in ps) == text                       # nothing lost or repeated
+    assert all(len(p) <= 300 for _, p in ps)
+    assert all(text[o:o + len(p)] == p for o, p in ps)              # offsets are positions in the whole text
+    assert ps[0][1].endswith("\n\n")                                # a blank line where there is one
+    assert all(p.endswith(" ") for _, p in ps[:-1] if "\n" not in p)  # otherwise a space, never mid-word
+    assert list(A.pieces("short", 300)) == [(0, "short")]
+
+
+def test_a_note_over_the_limit_is_read_in_pieces_with_the_same_results(monkeypatch):
+    para = ("Past psychiatric history: treated with Olanzapine.\n\nPlan: consider clozapine. "
+            "Denies taking zyprexa. Mother was on clozapine.\n\n")
+    text = para * 40
+    whole = client.post("/extract", json={"scope_key": KEY, "text": text, "concepts": CONCEPTS}).json()["mentions"]
+    monkeypatch.setattr(A, "LONG_NOTE_CHARS", 1000)
+    monkeypatch.setattr(A, "PIECE_CHARS", 500)
+    split = client.post("/extract", json={"scope_key": KEY, "text": text, "concepts": CONCEPTS}).json()["mentions"]
+    assert len(list(A.pieces(text, 500))) > 1
+    assert split == whole
+    assert all(text[m["start"]:m["end"]] == m["text"] for m in split)
+
+
+def test_findings_of_a_split_note_keep_their_positions(monkeypatch):
+    para = "Sedation on olanzapine, now improved.\n\nDenies weight gain on clozapine.\n\n"
+    text = para * 30
+    body = {"scope_key": "findings-split", "text": text, "concepts": FX, "vocab": VOCAB}
+    whole = client.post("/extract", json=body).json()
+    monkeypatch.setattr(A, "LONG_NOTE_CHARS", 1000)
+    monkeypatch.setattr(A, "PIECE_CHARS", 400)
+    split = client.post("/extract", json=body).json()
+    assert split == whole
+    assert split["findings"] and all(text[f["start"]:f["end"]] == f["text"] for f in split["findings"])
+
+
+def test_notes_up_to_the_long_note_limit_are_read_whole(monkeypatch):
+    calls = []
+    real = A.pieces
+    monkeypatch.setattr(A, "pieces", lambda text, limit: calls.append(limit) or real(text, limit))
+    monkeypatch.setattr(A, "LONG_NOTE_CHARS", 1000)
+    monkeypatch.setattr(A, "PIECE_CHARS", 300)
+    run("Started olanzapine. " * 50)            # exactly 1,000 characters: whole
+    run("Started olanzapine. " * 51)            # 1,020: in pieces
+    assert calls == [1000, 300]
