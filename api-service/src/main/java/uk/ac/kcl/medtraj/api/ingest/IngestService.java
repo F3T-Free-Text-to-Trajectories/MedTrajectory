@@ -146,7 +146,7 @@ public class IngestService {
         if (retryOnly && store.countNotes(DocumentStore.notesToRetry(String.valueOf(projectId))) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No notes fell back to the rules or failed");
         }
-        IngestionJob job = jobs.create(projectId, IngestionJob.Type.REPROCESS, null, user);
+        IngestionJob job = jobs.create(projectId, IngestionJob.Type.REPROCESS, null, user, retryOnly ? IngestionJob.RETRY : null);
         worker.reprocess(job.getId(), projectId, projects.scopeVersion(projectId), retryOnly);
         return JobDto.of(job);
     }

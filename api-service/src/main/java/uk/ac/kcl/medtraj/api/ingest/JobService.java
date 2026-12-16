@@ -33,7 +33,13 @@ public class JobService {
 
     @Transactional
     public IngestionJob create(Long projectId, IngestionJob.Type type, String fileName, String user) {
+        return create(projectId, type, fileName, user, null);
+    }
+
+    /** @param selection for a reprocess, which notes it covers (see {@link IngestionJob#getSelection()}) */
+    public IngestionJob create(Long projectId, IngestionJob.Type type, String fileName, String user, String selection) {
         IngestionJob j = new IngestionJob();
+        j.setSelection(selection);
         j.setProjectId(projectId);
         j.setType(type);
         j.setFileName(fileName);

@@ -17,11 +17,12 @@ public record JobDto(String id,
                      String message,
                      String createdBy,
                      Instant createdAt,
-                     Instant completedAt) {
+                     Instant completedAt,
+                     String selection) {
 
     public static JobDto of(IngestionJob j) {
         return new JobDto(j.getId(), j.getProjectId(), j.getType(), j.getStatus(), j.getPhase(), j.getFileName(),
                 j.getTotalRecords(), j.getSubmitted(), j.getProcessed(), j.getFailed(), j.getRejectedRows(), j.getUnmappedRecords(),
-                j.getMessage(), j.getCreatedBy(), j.getCreatedAt(), j.getCompletedAt());
+                j.getMessage(), j.getCreatedBy(), j.getCreatedAt(), j.getCompletedAt(), j.getSelection());
     }
 }

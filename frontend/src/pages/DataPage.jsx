@@ -136,7 +136,7 @@ export default function DataPage() {
                   return (
                     <tr key={j.id}>
                       <td className="nowrap">{fmtDateTime(j.createdAt)}<div className="muted small">{j.createdBy}</div></td>
-                      <td>{j.type.toLowerCase()}</td>
+                      <td>{jobType(j)}</td>
                       <td className="small">{j.fileName || '–'}</td>
                       <td className="nowrap"><Badge tone={STATUS_TONE[j.status]}>{statusLabel(j)}</Badge></td>
                       <td style={{ minWidth: 160 }}>
@@ -207,6 +207,12 @@ export default function DataPage() {
 const TYPE_NAMES = { RULES: 'Rules', MEDSPACY: 'medSpaCy', LLM: 'LLM', HYBRID: 'Hybrid' }
 
 /** Notes read and mentions found by each extractor, and what needs attention (from /extraction-summary). */
+/** "notes", "medications", "reprocess (all notes)" or "reprocess (failed or fallback)". */
+function jobType(j) {
+  if (j.type !== 'REPROCESS') return j.type.toLowerCase()
+  return j.selection === 'RETRY' ? 'reprocess (failed or fallback)' : 'reprocess (all notes)'
+}
+
 function ExtractionStatus({ summary, failedNotes, onRetry, documentsLink }) {
   const n = v => v.toLocaleString('en-GB')
   const fallbackNotes = summary.extractors.filter(r => r.fallback).reduce((t, r) => t + r.notes, 0)

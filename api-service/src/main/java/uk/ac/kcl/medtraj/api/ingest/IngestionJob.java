@@ -56,6 +56,13 @@ public class IngestionJob {
     @Column(length = 300)
     private String fileName;
 
+    /** For a reprocess: which notes it re-extracts. Null: all of the project's notes. */
+    @Column(length = 20)
+    private String selection;
+
+    /** {@link #selection}: the notes read by a fallback or whose extraction failed. */
+    public static final String RETRY = "RETRY";
+
     /** Records accepted for processing. */
     private int totalRecords;
 
