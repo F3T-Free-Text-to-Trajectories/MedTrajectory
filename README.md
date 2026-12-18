@@ -257,7 +257,7 @@ The extractor calls any OpenAI-compatible `/v1/chat/completions` endpoint with t
    LLM_API_KEY=                               # only if vLLM was started with --api-key
    ```
    Then redeploy with `./deploy/swarm-deploy.sh`, or `docker compose up -d extraction-service`.
-3. **Size the load.** The server receives up to `EXTRACTION_CONCURRENCY × EXTRACTION_REPLICAS` requests at once (3 × 2 = 6 by default). vLLM batches them; raise either setting if the GPU has headroom.
+3. **Size the load.** `LLM_PARALLEL_REQUESTS` (default 6) is how many requests the server receives at once, all extraction replicas together; vLLM batches them, so raise it if the GPU has headroom (e.g. `LLM_PARALLEL_REQUESTS=30` on an A100). Each replica takes an equal share and extracts that many notes at once; the API gives the notes queue at least that many partitions when it starts, so set the value for both services (the stack files pass it to both) and restart the API first. Only the LLM's load rises: medSpaCy calls stay at `EXTRACTION_CONCURRENCY` per replica, and `EXTRACTION_REPLICAS` must match the number of extraction replicas actually running. Lowering it later leaves the extra partitions in place, which is harmless.
 4. **Check it is being used.** Each note's page shows "extracted by …".
    - `llm:google/medgemma-27b-text-it`, or `hybrid(…+llm:…)`, means the model was used.
    - A label ending in `(llm-fallback)` means the model call failed and rules were used for that note. Look at the extraction-service logs; the usual causes are a timeout or an unreachable host.

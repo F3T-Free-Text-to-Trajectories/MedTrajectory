@@ -42,6 +42,7 @@ medtraj:
     enabled: ${COPIES_ENABLED:true}
     forward-days: ${COPIES_FORWARD_DAYS:30} # copied from a note at most this old: copy-forward, counts as fresh
     min-words: ${COPIES_MIN_WORDS:30}       # shortest copied stretch, in words
+  llm-parallel-requests: ${LLM_PARALLEL_REQUESTS:6}   # sizes the notes queue (partitions) for the extraction service
   dictionary:                               # concept dictionary (docs/CONCEPT-DICTIONARY.md)
     mappings:
       enabled: ${DICTIONARY_MAPPINGS_ENABLED:false}  # packs, mapping review, releases, mapped exports

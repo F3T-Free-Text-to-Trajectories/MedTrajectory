@@ -126,6 +126,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       MEDTRAJ_ADMIN_USERNAME: ${MEDTRAJ_ADMIN_USERNAME:-admin}
       MEDTRAJ_DEMO_ENABLED: ${MEDTRAJ_DEMO_ENABLED:-false}
+      LLM_PARALLEL_REQUESTS: ${LLM_PARALLEL_REQUESTS:-6}   # sizes the notes queue for the extraction service
       # Concept dictionary and FHIR (docs/CONCEPT-DICTIONARY.md)
       DICTIONARY_MAPPINGS_ENABLED: ${DICTIONARY_MAPPINGS_ENABLED:-false}
       FHIR_EXPORT_ENABLED: ${FHIR_EXPORT_ENABLED:-false}
@@ -182,6 +183,8 @@ services:
       LLM_MAX_CHARS: ${LLM_MAX_CHARS:-6000}
       LLM_JSON_MODE: ${LLM_JSON_MODE:-true}
       LLM_SYSTEM_ROLE: ${LLM_SYSTEM_ROLE:-true}
+      LLM_PARALLEL_REQUESTS: ${LLM_PARALLEL_REQUESTS:-6}   # LLM requests at once, all replicas together
+      EXTRACTION_REPLICAS: ${EXTRACTION_REPLICAS:-2}       # to share LLM_PARALLEL_REQUESTS between replicas
       LLM_API_KEY: ${LLM_API_KEY:-}
       MEDSPACY_URL: http://medspacy-service:8090
       MEDSPACY_TIMEOUT: ${MEDSPACY_TIMEOUT:-30s}

@@ -28,11 +28,14 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
     private final ExtractionProperties.Llm cfg;
     private final ObjectMapper mapper;
     private final LlmCallStats stats;
+    /** Caps this replica's open LLM requests at its share of LLM_PARALLEL_REQUESTS. */
+    private final java.util.concurrent.Semaphore slots;
 
     public OpenAiCompatibleLlmClient(RestClient.Builder builder, ExtractionProperties props, ObjectMapper mapper) {
         this.cfg = props.getLlm();
         this.mapper = mapper;
         this.stats = new LlmCallStats(60_000, cfg.getModel());
+        this.slots = new java.util.concurrent.Semaphore(props.llmRequestsPerReplica(), true);
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(10));
         factory.setReadTimeout(cfg.getTimeout());
@@ -58,6 +61,12 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
             messages.addObject().put("role", "user").put("content", systemPrompt + "\n\n" + userPrompt);
         }
 
+        try {
+            slots.acquire();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting for an LLM request slot", e);
+        }
         long t0 = System.nanoTime();
         String response;
         try {
@@ -75,6 +84,8 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
         } catch (RuntimeException e) {
             stats.failure(ms(t0));
             throw e;
+        } finally {
+            slots.release();
         }
         try {
             JsonNode res = mapper.readTree(response);

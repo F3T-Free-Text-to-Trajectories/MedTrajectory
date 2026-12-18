@@ -40,6 +40,26 @@ public class ExtractionProperties {
 
     private Llm llm = new Llm();
 
+    /** Notes each replica extracts at once (EXTRACTION_CONCURRENCY); also how many medSpaCy calls it makes at once. */
+    private int concurrency = 3;
+
+    /** How many extraction-service replicas run (EXTRACTION_REPLICAS), to share LLM_PARALLEL_REQUESTS between them. */
+    private int replicas = 2;
+
+    /** LLM requests this replica may have open at once: its share of LLM_PARALLEL_REQUESTS, rounded up. */
+    public int llmRequestsPerReplica() {
+        int r = Math.max(1, replicas);
+        return Math.max(1, (llm.getParallelRequests() + r - 1) / r);
+    }
+
+    /**
+     * Notes this replica works on at once: enough for its LLM share, and never fewer than {@link #concurrency}.
+     * Raising LLM_PARALLEL_REQUESTS adds note workers, but medSpaCy calls stay capped at {@link #concurrency}.
+     */
+    public int noteWorkersPerReplica() {
+        return Math.max(Math.max(1, concurrency), llmRequestsPerReplica());
+    }
+
     private Medspacy medspacy = new Medspacy();
 
     @Data
@@ -75,5 +95,10 @@ public class ExtractionProperties {
          * templates reject it); the instructions are then sent at the start of the user message instead.
          */
         private boolean systemRole = true;
+        /**
+         * LLM requests open at once across all extraction replicas (LLM_PARALLEL_REQUESTS). Each replica takes an
+         * equal share; the notes queue gets at least this many partitions so enough notes can be extracted at once.
+         */
+        private int parallelRequests = 6;
     }
 }

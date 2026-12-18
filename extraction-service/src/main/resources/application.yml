@@ -35,6 +35,7 @@ medtraj:
     mode: ${EXTRACTION_MODE:RULES}
     hybrid-base: ${EXTRACTION_HYBRID_BASE:RULES}
     concurrency: ${EXTRACTION_CONCURRENCY:3}
+    replicas: ${EXTRACTION_REPLICAS:2}           # to share LLM_PARALLEL_REQUESTS between replicas
     api-base-url: ${API_BASE_URL:http://localhost:8080}
     service-token: ${MEDTRAJ_SERVICE_TOKEN:}
     llm:
@@ -45,6 +46,7 @@ medtraj:
       max-chars: ${LLM_MAX_CHARS:6000}
       json-mode: ${LLM_JSON_MODE:true}
       system-role: ${LLM_SYSTEM_ROLE:true}
+      parallel-requests: ${LLM_PARALLEL_REQUESTS:6}   # LLM requests open at once across all replicas
     medspacy:
       base-url: ${MEDSPACY_URL:http://localhost:8090}
       timeout: ${MEDSPACY_TIMEOUT:30s}

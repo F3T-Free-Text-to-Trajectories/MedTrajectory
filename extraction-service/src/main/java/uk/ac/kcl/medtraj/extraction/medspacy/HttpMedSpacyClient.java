@@ -39,11 +39,14 @@ public class HttpMedSpacyClient implements MedSpacyClient {
     private final Set<String> sentScopes = ConcurrentHashMap.newKeySet();
     /** One client per timeout: notes are grouped by length in 100,000-character steps, so there are only a few. */
     private final Map<Duration, RestClient> clients = new ConcurrentHashMap<>();
+    /** Caps this replica's medSpaCy calls at EXTRACTION_CONCURRENCY, however many notes it extracts at once. */
+    private final java.util.concurrent.Semaphore slots;
 
     public HttpMedSpacyClient(RestClient.Builder builder, ExtractionProperties props, ObjectMapper mapper) {
         this.builder = builder.clone();
         this.props = props.getMedspacy();
         this.mapper = mapper;
+        this.slots = new java.util.concurrent.Semaphore(Math.max(1, props.getConcurrency()), true);
     }
 
     /** The client for a note of this length: longer notes get a longer read timeout (see Medspacy#timeoutFor). */
@@ -97,8 +100,18 @@ public class HttpMedSpacyClient implements MedSpacyClient {
             }
             body.set("vocab", mapper.valueToTree(VOCAB));
         }
-        return clientFor(text.length()).post().uri("/extract").contentType(MediaType.APPLICATION_JSON).body(body.toString())
-                .retrieve().body(String.class);
+        try {
+            slots.acquire();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting for a medSpaCy slot", e);
+        }
+        try {
+            return clientFor(text.length()).post().uri("/extract").contentType(MediaType.APPLICATION_JSON).body(body.toString())
+                    .retrieve().body(String.class);
+        } finally {
+            slots.release();
+        }
     }
 
     private MedSpacyResult parseResult(String response, String text) {

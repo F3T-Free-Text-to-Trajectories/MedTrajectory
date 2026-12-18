@@ -110,4 +110,41 @@ class OpenAiCompatibleLlmClientTest {
         props.getLlm().setBaseUrl("http://127.0.0.1:1/v1");
         new LlmStartupCheck(props, RestClient.builder(), mapper).check();   // logs "not reachable", does not throw
     }
+
+    @Test
+    void neverMoreLlmRequestsOpenThanThisReplicasShare() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger open = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger most = new java.util.concurrent.atomic.AtomicInteger();
+        HttpServer slow = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        slow.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(8));
+        slow.createContext("/", ex -> {
+            most.accumulateAndGet(open.incrementAndGet(), Math::max);
+            try {
+                Thread.sleep(150);
+            } catch (InterruptedException ignored) {
+            }
+            open.decrementAndGet();
+            byte[] b = "{\"choices\":[{\"message\":{\"content\":\"{}\"}}]}".getBytes(StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(200, b.length);
+            try (OutputStream os = ex.getResponseBody()) {
+                os.write(b);
+            }
+        });
+        slow.start();
+        try {
+            ExtractionProperties p = new ExtractionProperties();
+            p.getLlm().setBaseUrl("http://127.0.0.1:" + slow.getAddress().getPort());
+            p.getLlm().setParallelRequests(4);
+            p.setReplicas(2);                                   // this replica's share: 2
+            OpenAiCompatibleLlmClient c = new OpenAiCompatibleLlmClient(RestClient.builder(), p, new ObjectMapper());
+            java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(6);
+            java.util.List<java.util.concurrent.Future<String>> fs = new java.util.ArrayList<>();
+            for (int i = 0; i < 6; i++) fs.add(pool.submit(() -> c.complete("s", "u")));
+            for (java.util.concurrent.Future<String> f : fs) f.get();
+            pool.shutdown();
+            assertThat(most.get()).isEqualTo(2);
+        } finally {
+            slow.stop(0);
+        }
+    }
 }

@@ -60,7 +60,7 @@ public class ExtractionService {
     Sleeper sleeper = Thread::sleep;
 
     @KafkaListener(topics = Topics.DOCUMENTS_INGESTED, groupId = "extraction-service",
-            concurrency = "${medtraj.extraction.concurrency:3}")
+            concurrency = "#{@extractionThreads.noteWorkers()}")
     public void onDocument(String payload) {
         DocumentIngestedEvent event;
         try {
