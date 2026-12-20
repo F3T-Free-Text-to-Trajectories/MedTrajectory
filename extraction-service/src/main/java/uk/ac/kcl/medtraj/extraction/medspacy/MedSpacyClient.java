@@ -14,4 +14,9 @@ public interface MedSpacyClient {
     default MedSpacyResult analyse(String text, Collection<OntologyConcept> scope) {
         return new MedSpacyResult(extract(text, scope), null);
     }
+
+    /** As above, with the side-effect and response vocabulary to match; clients without findings support ignore it. */
+    default MedSpacyResult analyse(String text, Collection<OntologyConcept> scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
+        return analyse(text, scope);
+    }
 }

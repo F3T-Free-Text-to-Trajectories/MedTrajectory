@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import uk.ac.kcl.medtraj.core.model.OntologyConcept;
-import uk.ac.kcl.medtraj.core.nlp.ClinicalLexicons;
 import uk.ac.kcl.medtraj.extraction.ExtractionProperties;
 
 import java.nio.charset.StandardCharsets;
@@ -59,13 +58,23 @@ public class HttpMedSpacyClient implements MedSpacyClient {
         });
     }
 
-    /** MedTrajectory's side-effect and response vocabulary, sent with each scope so medSpaCy matches the same terms. */
-    private static final Map<String, List<Map<String, String>>> VOCAB = Map.of(
-            "side_effects", ClinicalLexicons.SIDE_EFFECTS.entries().stream()
-                    .map(e -> Map.of("value", e.value(), "regex", e.regex())).toList(),
-            "responses", ClinicalLexicons.RESPONSES.entries().stream()
-                    .map(e -> Map.of("value", e.value().name(), "regex", e.regex())).toList());
-    private static final String VOCAB_HASH = sha256(VOCAB.get("side_effects").toString() + VOCAB.get("responses")).substring(0, 12);
+    /**
+     * The side-effect and response vocabulary in the service's format, with a hash of its content: sent with each scope
+     * so medSpaCy matches the same terms, and part of the scope key so a changed vocabulary is sent again.
+     */
+    private record VocabPayload(Map<String, List<Map<String, String>>> body, String hash) {
+        static VocabPayload of(uk.ac.kcl.medtraj.core.nlp.Vocabulary v) {
+            Map<String, List<Map<String, String>>> body = Map.of(
+                    "side_effects", v.sideEffects().entries().stream()
+                            .map(e -> Map.of("value", e.value(), "regex", e.regex())).toList(),
+                    "responses", v.responses().entries().stream()
+                            .map(e -> Map.of("value", e.value().name(), "regex", e.regex())).toList());
+            return new VocabPayload(body, sha256(body.get("side_effects").toString() + body.get("responses")).substring(0, 12));
+        }
+    }
+
+    /** Built once per vocabulary version. */
+    private final Map<String, VocabPayload> vocabPayloads = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Override
     public List<MedSpacyHit> extract(String text, Collection<OntologyConcept> scope) {
@@ -74,20 +83,26 @@ public class HttpMedSpacyClient implements MedSpacyClient {
 
     @Override
     public MedSpacyResult analyse(String text, Collection<OntologyConcept> scope) {
-        String key = scopeKey(scope) + ":" + VOCAB_HASH;
+        return analyse(text, scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary.BUILT_IN);
+    }
+
+    @Override
+    public MedSpacyResult analyse(String text, Collection<OntologyConcept> scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocabulary) {
+        VocabPayload vocab = vocabPayloads.computeIfAbsent(vocabulary.version(), k -> VocabPayload.of(vocabulary));
+        String key = scopeKey(scope) + ":" + vocab.hash();
         boolean withScope = !sentScopes.contains(key);
         String response;
         try {
-            response = post(text, scope, key, withScope);
+            response = post(text, scope, key, withScope, vocab);
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode() != HttpStatus.CONFLICT || withScope) throw e;
-            response = post(text, scope, key, true);
+            response = post(text, scope, key, true, vocab);
         }
         sentScopes.add(key);
         return parseResult(response, text);
     }
 
-    private String post(String text, Collection<OntologyConcept> scope, String key, boolean withScope) {
+    private String post(String text, Collection<OntologyConcept> scope, String key, boolean withScope, VocabPayload vocab) {
         ObjectNode body = mapper.createObjectNode();
         body.put("scope_key", key);
         body.put("text", text);
@@ -98,7 +113,7 @@ public class HttpMedSpacyClient implements MedSpacyClient {
                 ArrayNode syn = n.putArray("synonyms");
                 c.synonyms().forEach(syn::add);
             }
-            body.set("vocab", mapper.valueToTree(VOCAB));
+            body.set("vocab", mapper.valueToTree(vocab.body()));
         }
         try {
             slots.acquire();

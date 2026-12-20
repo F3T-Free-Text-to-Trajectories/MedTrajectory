@@ -91,4 +91,41 @@ class HttpMedSpacyClientTest {
                 new uk.ac.kcl.medtraj.extraction.ExtractionProperties(), new com.fasterxml.jackson.databind.ObjectMapper());
         org.assertj.core.api.Assertions.assertThat(c.clientFor(5_000)).isSameAs(c.clientFor(99_999)).isNotSameAs(c.clientFor(100_000));
     }
+
+    /** A new vocabulary version is a new scope key, so the service gets the changed terms with the scope again. */
+    @Test
+    void aChangedVocabularyIsSentAgain() throws Exception {
+        List<String> bodies = new ArrayList<>();
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/extract", ex -> {
+            bodies.add(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] out = "{\"mentions\":[]}".getBytes();
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            ex.sendResponseHeaders(200, out.length);
+            ex.getResponseBody().write(out);
+            ex.close();
+        });
+        server.start();
+        ExtractionProperties props = new ExtractionProperties();
+        props.getMedspacy().setBaseUrl("http://127.0.0.1:" + server.getAddress().getPort());
+        HttpMedSpacyClient c = new HttpMedSpacyClient(RestClient.builder(), props, new ObjectMapper());
+        List<OntologyConcept> scope = List.of(new OntologyConcept("olanzapine", "Olanzapine", null, null, null, List.of()));
+        uk.ac.kcl.medtraj.core.nlp.Vocabulary v1 = uk.ac.kcl.medtraj.core.nlp.Vocabulary.of("1",
+                uk.ac.kcl.medtraj.core.nlp.Vocabulary.builtInSideEffects(), uk.ac.kcl.medtraj.core.nlp.Vocabulary.builtInResponses());
+        List<uk.ac.kcl.medtraj.core.nlp.Vocabulary.Term> more = new ArrayList<>(uk.ac.kcl.medtraj.core.nlp.Vocabulary.builtInSideEffects());
+        more.add(new uk.ac.kcl.medtraj.core.nlp.Vocabulary.Term("Hiccups", "hiccups?"));
+        uk.ac.kcl.medtraj.core.nlp.Vocabulary v2 = uk.ac.kcl.medtraj.core.nlp.Vocabulary.of("2", more,
+                uk.ac.kcl.medtraj.core.nlp.Vocabulary.builtInResponses());
+
+        c.analyse("On olanzapine.", scope, v1);
+        c.analyse("On olanzapine.", scope, v1);
+        c.analyse("On olanzapine.", scope, v2);
+        assertThat(bodies.get(0)).contains("\"vocab\"").doesNotContain("Hiccups");
+        assertThat(bodies.get(1)).doesNotContain("\"vocab\"");
+        assertThat(bodies.get(2)).contains("\"vocab\"").contains("Hiccups");
+        // the built-in vocabulary gives the same key as before this change, so a running service keeps its cache
+        String key = new ObjectMapper().readTree(bodies.get(0)).path("scope_key").asText();
+        c.analyse("On olanzapine.", scope);
+        assertThat(new ObjectMapper().readTree(bodies.get(3)).path("scope_key").asText()).isEqualTo(key);
+    }
 }

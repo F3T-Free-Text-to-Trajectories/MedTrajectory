@@ -25,17 +25,30 @@ import java.security.MessageDigest;
 public class InternalController {
 
     private final ProjectService projects;
+    private final uk.ac.kcl.medtraj.api.vocabulary.VocabularyService vocabulary;
     private final ApiProperties props;
 
     @GetMapping("/projects/{projectId}/scope")
     public ScopeSnapshot scope(@PathVariable Long projectId,
                                @RequestHeader(value = "X-Service-Token", required = false) String token) {
+        requireServiceToken(token);
+        return new ScopeSnapshot(String.valueOf(projectId), projects.scopeVersion(projectId),
+                projects.scopeConcepts(projectId), projects.extractionChoice(projectId));
+    }
+
+    /** The side-effect and response vocabulary the extractors match, with its version. */
+    @GetMapping("/vocabulary")
+    public uk.ac.kcl.medtraj.common.pipeline.VocabularySnapshot vocabulary(
+            @RequestHeader(value = "X-Service-Token", required = false) String token) {
+        requireServiceToken(token);
+        return vocabulary.snapshot();
+    }
+
+    private void requireServiceToken(String token) {
         String expected = props.getSecurity().getServiceToken();
         if (expected == null || expected.isBlank() || token == null
                 || !MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
-        return new ScopeSnapshot(String.valueOf(projectId), projects.scopeVersion(projectId),
-                projects.scopeConcepts(projectId), projects.extractionChoice(projectId));
     }
 }

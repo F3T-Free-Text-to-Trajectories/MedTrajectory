@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { useApi } from '../hooks'
-import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
+import { Badge, Card, ConfirmButton, Dialog, ErrorBox, Spinner } from '../components/ui'
 import { fmtDateTime } from '../format'
 
 const EXAMPLES = {
@@ -16,8 +16,9 @@ const EMPTY = { id: null, name: '', description: '', jdbcUrl: '', username: '', 
 export default function AdminDataSources() {
   const { data, error, reload } = useApi('/admin/datasources')
   const projects = useApi('/projects')
-  const [form, setForm] = useState(EMPTY)
+  const [form, setForm] = useState(null)              // null: no form open
   const [formError, setFormError] = useState(null)
+  const [listError, setListError] = useState(null)
   const [tests, setTests] = useState({})
   const [saving, setSaving] = useState(false)
 
@@ -35,7 +36,7 @@ export default function AdminDataSources() {
     try {
       if (form.id) await api(`/admin/datasources/${form.id}`, { method: 'PUT', body })
       else await api('/admin/datasources', { method: 'POST', body })
-      setForm(EMPTY)
+      setForm(null)
       reload(true)
     } catch (err) { setFormError(err) } finally { setSaving(false) }
   }
@@ -47,7 +48,7 @@ export default function AdminDataSources() {
     } catch (err) { setTests(t => ({ ...t, [id]: { ok: false, message: err.message } })) }
   }
   const remove = async id => {
-    try { await api(`/admin/datasources/${id}`, { method: 'DELETE' }); if (form.id === id) setForm(EMPTY); reload(true) } catch (err) { setFormError(err) }
+    try { await api(`/admin/datasources/${id}`, { method: 'DELETE' }); if (form?.id === id) setForm(null); reload(true) } catch (err) { setListError(err) }
   }
   const toggleProject = pid => setForm(f => ({
     ...f, projectIds: f.projectIds.includes(pid) ? f.projectIds.filter(x => x !== pid) : [...f.projectIds, pid]
@@ -59,9 +60,10 @@ export default function AdminDataSources() {
       <div className="page-head"><div><h1>Database connections</h1>
         <p className="muted">Register research databases that analysts can import notes and medication records from with SQL.
           Each connection is only offered to the projects you select. Use a read-only database account.</p></div></div>
-      <div className="grid-2-1">
+      <div className="row-actions"><button className="btn btn-primary" onClick={() => { setFormError(null); setForm(EMPTY) }}>Add connection</button></div>
+      <div className="stack">
         <Card title="Connections">
-          <ErrorBox error={error} />
+          <ErrorBox error={error || listError} />
           {!data ? <Spinner /> : data.length === 0 ? <p className="muted">No connections yet.</p> : (
             <div className="table-scroll">
               <table className="table">
@@ -70,7 +72,7 @@ export default function AdminDataSources() {
                   {data.map(d => {
                     const t = tests[d.id]
                     return (
-                      <tr key={d.id} className={form.id === d.id ? 'active' : ''}>
+                      <tr key={d.id} className={form?.id === d.id ? 'active' : ''}>
                         <td>
                           <b>{d.name}</b>
                           <div className="muted small mono-wrap">{d.jdbcUrl}</div>
@@ -96,8 +98,7 @@ export default function AdminDataSources() {
             </div>
           )}
         </Card>
-        <Card title={form.id ? `Edit ${form.name}` : 'New connection'}
-              actions={form.id && <button className="btn btn-ghost btn-sm" onClick={() => setForm(EMPTY)}>New instead</button>}>
+        {form && <Dialog title={form.id ? `Edit ${form.name}` : 'New connection'} onClose={() => setForm(null)}>
           <form className="form" onSubmit={save}>
             <label>Name<input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required maxLength={200} placeholder="Research database" /></label>
             <label>Description <span className="muted small">shown to analysts</span>
@@ -120,10 +121,13 @@ export default function AdminDataSources() {
             </fieldset>
             <label className="check"><input type="checkbox" checked={form.enabled} onChange={e => setForm({ ...form, enabled: e.target.checked })} />Enabled</label>
             <ErrorBox error={formError} />
-            <div className="row-actions"><button className="btn btn-primary" disabled={saving}>{form.id ? 'Save changes' : 'Add connection'}</button></div>
+            <div className="row-actions">
+              <button className="btn btn-primary" disabled={saving}>{form.id ? 'Save changes' : 'Add connection'}</button>
+              <button type="button" className="btn btn-ghost" onClick={() => setForm(null)}>Cancel</button>
+            </div>
             <p className="muted small">Passwords are encrypted at rest and never shown again. Imports run read-only and accept a single SELECT (or WITH … SELECT) statement.</p>
           </form>
-        </Card>
+        </Dialog>}
       </div>
     </div>
   )

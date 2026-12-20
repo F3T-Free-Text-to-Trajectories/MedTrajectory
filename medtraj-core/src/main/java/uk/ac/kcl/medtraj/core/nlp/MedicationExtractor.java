@@ -20,4 +20,12 @@ public interface MedicationExtractor {
      * @param scope matcher built from the project's in-scope ontology concepts only
      */
     List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope);
+
+    /**
+     * As {@link #extract(ClinicalNote, ConceptMatcher)}, matching side effects and responses with {@code vocab}
+     * (the deployment's vocabulary) instead of the built-in one. Extractors that match no vocabulary ignore it.
+     */
+    default List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope, Vocabulary vocab) {
+        return extract(note, scope);
+    }
 }

@@ -52,11 +52,16 @@ public final class OtherSideEffects {
      * {@code Other: ...}. Descriptors overlapping a drug ({@code drugs}) are left out.
      */
     public static List<Hit<String>> find(String text, int from, int to, List<Span> drugs) {
+        return find(text, from, to, drugs, ClinicalLexicons.SIDE_EFFECTS);
+    }
+
+    /** As {@link #find(String, int, int, List)}, with the given side-effect vocabulary. */
+    public static List<Hit<String>> find(String text, int from, int to, List<Span> drugs, Lexicon<String> known) {
         List<Hit<String>> out = new ArrayList<>();
         for (Pattern p : List.of(IN_BRACKETS, LISTED, NAMED_AS)) {
             Matcher m = p.matcher(text).region(from, to);
             while (m.find()) {
-                describe(text, m.start(1), m.end(1), drugs).ifPresent(h -> {
+                describe(text, m.start(1), m.end(1), drugs, known).ifPresent(h -> {
                     if (!h.value().startsWith(PREFIX)) return;                         // the vocabulary finds its own
                     if (out.stream().noneMatch(o -> o.span().overlaps(h.span()))) out.add(h);
                 });
@@ -70,13 +75,18 @@ public final class OtherSideEffects {
      * left out: its vocabulary name, or {@code Other: ...}. Empty when it names a drug ({@code drugs}) or no effect.
      */
     public static Optional<Hit<String>> describe(String text, int start, int end, List<Span> drugs) {
+        return describe(text, start, end, drugs, ClinicalLexicons.SIDE_EFFECTS);
+    }
+
+    /** As {@link #describe(String, int, int, List)}, with the given side-effect vocabulary. */
+    public static Optional<Hit<String>> describe(String text, int start, int end, List<Span> drugs, Lexicon<String> vocabulary) {
         Span d = trim(text, start, end);
         if (d == null || drugs.stream().anyMatch(x -> x.overlaps(d))) return Optional.empty();
         // a known side effect among the words is that one ("side effects such as weight gain")
-        List<Hit<String>> known = ClinicalLexicons.SIDE_EFFECTS.findAll(text, d.start(), d.end());
+        List<Hit<String>> known = vocabulary.findAll(text, d.start(), d.end());
         if (!known.isEmpty()) return Optional.of(known.get(0));
         String words = text.substring(d.start(), d.end());
-        return name(words).map(n -> new Hit<>(n, d.start(), d.end(), words));
+        return name(words, vocabulary).map(n -> new Hit<>(n, d.start(), d.end(), words));
     }
 
     /**
@@ -84,9 +94,14 @@ public final class OtherSideEffects {
      * {@code Other: words}; empty when the words name no effect.
      */
     public static Optional<String> name(String words) {
+        return name(words, ClinicalLexicons.SIDE_EFFECTS);
+    }
+
+    /** As {@link #name(String)}, with the given side-effect vocabulary. */
+    public static Optional<String> name(String words, Lexicon<String> vocabulary) {
         if (words == null) return Optional.empty();
         String w = words.strip().replaceAll("[ \\t]+", " ");
-        List<Hit<String>> known = ClinicalLexicons.SIDE_EFFECTS.findAll(w);
+        List<Hit<String>> known = vocabulary.findAll(w);
         if (!known.isEmpty() && known.get(0).end() - known.get(0).start() >= w.length() - 2) {
             return Optional.of(known.get(0).value());
         }

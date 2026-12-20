@@ -248,6 +248,9 @@ Configuration (`.env` or the stack file):
 
 ## 10. Open questions
 
+- Side effects and outcomes managed in Postgres like medications, with system concepts and admin-editable
+  phrases: design agreed in [EDITABLE-CONCEPTS.md](EDITABLE-CONCEPTS.md), not yet built.
+
 - Confirm the licences of ChEBI and OAE before their first release.
 - Whether CRIS structured prescribing is coded with dm+d; if so, dm+d mappings also make the join with structured
   records direct.

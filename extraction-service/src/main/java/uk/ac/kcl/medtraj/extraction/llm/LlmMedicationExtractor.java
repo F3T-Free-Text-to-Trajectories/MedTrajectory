@@ -12,7 +12,6 @@ import uk.ac.kcl.medtraj.core.model.MedicationMention;
 import uk.ac.kcl.medtraj.core.model.OntologyConcept;
 import uk.ac.kcl.medtraj.core.model.ResponseCategory;
 import uk.ac.kcl.medtraj.core.model.SideEffectFinding;
-import uk.ac.kcl.medtraj.core.nlp.ClinicalLexicons;
 import uk.ac.kcl.medtraj.core.nlp.OtherSideEffects;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher.ConceptHit;
@@ -109,14 +108,19 @@ public class LlmMedicationExtractor implements MedicationExtractor {
 
     @Override
     public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope) {
+        return extract(note, scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary.BUILT_IN);
+    }
+
+    @Override
+    public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
         if (scope.isEmpty() || note.text().isBlank()) return List.of();
         // Skip the model call when no in-scope medication is named at all.
         if (scope.find(note.text()).isEmpty()) return List.of();
         try {
-            return extractWithModel(note, scope);
+            return extractWithModel(note, scope, vocab);
         } catch (Exception e) {
             WARN.warn("LLM call failed for note {} ({}); using rule-based fallback for it", note.docId(), e.toString());
-            return fallback.extract(note, scope).stream().map(m -> {
+            return fallback.extract(note, scope, vocab).stream().map(m -> {
                 MedicationMention.Builder b = m.toBuilder();
                 b.extractor = m.extractor() + " (llm-fallback)";
                 return b.build();
@@ -125,6 +129,11 @@ public class LlmMedicationExtractor implements MedicationExtractor {
     }
 
     List<MedicationMention> extractWithModel(ClinicalNote note, ConceptMatcher scope) throws Exception {
+        return extractWithModel(note, scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary.BUILT_IN);
+    }
+
+    /** The model's reading of the note; side-effect names are mapped onto {@code vocab}. */
+    List<MedicationMention> extractWithModel(ClinicalNote note, ConceptMatcher scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) throws Exception {
         String text = note.text();
         List<MedicationMention> out = new ArrayList<>();
         Map<String, Integer> occurrence = new HashMap<>();
@@ -135,7 +144,7 @@ public class LlmMedicationExtractor implements MedicationExtractor {
             JsonNode root = mapper.readTree(stripFences(content));
             JsonNode items = root.isArray() ? root : root.path("medications");
             for (JsonNode item : items) {
-                ground(item, text, chunk, scope, occurrence).ifPresent(out::add);
+                ground(item, text, chunk, scope, occurrence, vocab).ifPresent(out::add);
             }
         }
         return out;
@@ -156,6 +165,11 @@ public class LlmMedicationExtractor implements MedicationExtractor {
     /** Converts one model item into a mention anchored in the note text, or empty if it cannot be grounded. */
     Optional<MedicationMention> ground(JsonNode item, String text, Span chunk, ConceptMatcher scope,
                                        Map<String, Integer> occurrence) {
+        return ground(item, text, chunk, scope, occurrence, uk.ac.kcl.medtraj.core.nlp.Vocabulary.BUILT_IN);
+    }
+
+    Optional<MedicationMention> ground(JsonNode item, String text, Span chunk, ConceptMatcher scope,
+                                       Map<String, Integer> occurrence, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
         String drug = item.path("drug").asText("");
         Optional<OntologyConcept> concept = scope.normaliseDrug(drug);
         if (concept.isEmpty()) return Optional.empty();
@@ -207,17 +221,18 @@ public class LlmMedicationExtractor implements MedicationExtractor {
             String name = se.isTextual() ? se.asText() : se.path("name").asText("");
             if (name.isBlank()) continue;
             boolean negated = se.path("negated").asBoolean(false);
-            b.sideEffects.add(groundSideEffect(text, evidence, name, negated));
+            b.sideEffects.add(groundSideEffect(text, evidence, name, negated, vocab));
         }
         b.confidence = 0.85;
         b.extractor = name();
         return Optional.of(b.build());
     }
 
-    private static SideEffectFinding groundSideEffect(String text, Span evidence, String name, boolean negated) {
-        List<Hit<String>> canon = ClinicalLexicons.SIDE_EFFECTS.findAll(name);
+    private static SideEffectFinding groundSideEffect(String text, Span evidence, String name, boolean negated,
+                                                      uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
+        List<Hit<String>> canon = vocab.sideEffects().findAll(name);
         // one the vocabulary does not know is recorded as the rules and medSpaCy record it: "Other: blood dyscrasia"
-        String canonical = canon.isEmpty() ? OtherSideEffects.name(name).orElse(OtherSideEffects.PREFIX + name.trim().toLowerCase(Locale.ROOT))
+        String canonical = canon.isEmpty() ? OtherSideEffects.name(name, vocab.sideEffects()).orElse(OtherSideEffects.PREFIX + name.trim().toLowerCase(Locale.ROOT))
                 : canon.get(0).value();
         String evidenceText = text.substring(evidence.start(), evidence.end()).toLowerCase(Locale.ROOT);
         int i = evidenceText.indexOf(name.trim().toLowerCase(Locale.ROOT));
@@ -226,7 +241,7 @@ public class LlmMedicationExtractor implements MedicationExtractor {
             return new SideEffectFinding(canonical, text.substring(s, s + name.trim().length()), s,
                     s + name.trim().length(), negated);
         }
-        List<Hit<String>> inText = ClinicalLexicons.SIDE_EFFECTS.findAll(text, evidence.start(), evidence.end()).stream()
+        List<Hit<String>> inText = vocab.sideEffects().findAll(text, evidence.start(), evidence.end()).stream()
                 .filter(h -> h.value().equals(canonical)).toList();
         if (!inText.isEmpty()) {
             Hit<String> h = inText.get(0);

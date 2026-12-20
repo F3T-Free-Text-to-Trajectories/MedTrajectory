@@ -53,6 +53,8 @@ Run these on a **manager** node with a checkout of the repository.
 docker node ls
 docker node update --label-add medtraj.data=true <node-name>   # holds the data volumes (good disk and memory)
 docker node update --label-add medtraj.web=true <node-name>    # exposes the UI on port 8088 (can be the same node)
+# On a single-node swarm, put both labels on the one node:
+#   docker node update --label-add medtraj.data=true --label-add medtraj.web=true <node-name>
 
 # 2. Settings
 cp deploy/stack.env.example deploy/stack.env
@@ -91,6 +93,22 @@ The first start takes 2–3 minutes: OpenSearch initialises, and the API creates
 schema and seeds the ontology. Before the services are ready, a few restarts of `api-service`,
 `extraction-service` or `frontend` are normal, because Swarm does not order start-up; each one retries
 until its dependencies are up. Then open `http://<web-node>:8088` (the node labelled `medtraj.web=true`) and sign in as `admin`.
+
+### If a service does not come up
+
+The deploy script stops before deploying when `deploy/stack.env` still has the placeholder Docker Hub
+namespace, has Windows line endings, or no node carries the labels. It also warns about settings that
+deploy but work badly: medSpaCy needed by the extraction mode but `MEDSPACY_REPLICAS=0`, the example
+Ollama address left in `LLM_BASE_URL`, more note workers than queue partitions, or many replicas on one node.
+
+| What you see | Cause and fix |
+|---|---|
+| `invalid reference format` | An image name is malformed. Check `DOCKERHUB_NAMESPACE` and `API_IMAGE` in `deploy/stack.env`; `docker stack config -c docker-stack.yml \| grep image:` shows what Docker will pull. |
+| `frontend` at `0/1`, its tasks ending `Complete` again and again | The health check fails, so Swarm replaces a working container. If your `docker-stack.yml` predates December 2026 its check uses `http://localhost/`, which can resolve to IPv6 while nginx listens on IPv4: change it to `http://127.0.0.1/` and run the deploy script again. |
+| `medspacy-service` at `0/0` | `MEDSPACY_REPLICAS=0` in `deploy/stack.env`, or a `docker-stack.yml` from before December 2026, when medSpaCy was off by default (its line reads `${MEDSPACY_REPLICAS:-0}`). |
+| Every note shows `Fallback` | The extractor's service is unreachable: medSpaCy not running, or `LLM_BASE_URL`/`LLM_MODEL` wrong. `docker service logs medtraj_extraction-service` names the failing call. |
+
+`docker service ps <service> --no-trunc` shows why each task stopped.
 
 ## Choosing which node exposes the UI
 

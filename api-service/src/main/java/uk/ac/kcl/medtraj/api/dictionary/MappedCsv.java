@@ -6,7 +6,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.csv.CSVRecord;
-import uk.ac.kcl.medtraj.core.model.ConceptIds;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -45,6 +44,7 @@ public final class MappedCsv {
     }
 
     public static void append(Reader in, Writer out, ReleaseSnapshot snap, String systemId) throws IOException {
+        Map<String, String> sideEffectIds = snap.sideEffectIdsByLabel();
         ReleaseSnapshot.CodeSystemInfo system = snap.system(systemId)
                 .orElseThrow(() -> new IllegalArgumentException("Release " + snap.version() + " has no system " + systemId));
         Map<String, ReleaseSnapshot.Mapping> primary = snap.primaryMappings(system.id());
@@ -83,12 +83,12 @@ public final class MappedCsv {
                     if (s.list()) {
                         List<String> codes = new ArrayList<>();
                         for (String item : value.isEmpty() ? new String[0] : value.split("\\|", -1)) {
-                            ReleaseSnapshot.Mapping m = primary.get(conceptId(s.kind(), item));
+                            ReleaseSnapshot.Mapping m = primary.get(conceptId(sideEffectIds, s.kind(), item));
                             codes.add(m == null ? "" : system.curie(m.code()));
                         }
                         row.add(String.join("|", codes));
                     } else {
-                        ReleaseSnapshot.Mapping m = primary.get(conceptId(s.kind(), value));
+                        ReleaseSnapshot.Mapping m = primary.get(conceptId(sideEffectIds, s.kind(), value));
                         row.add(m == null ? "" : system.curie(m.code()));
                         row.add(m == null ? "" : m.codeLabel());
                         row.add(m == null ? "" : ConceptMapping.Predicate.valueOf(m.predicate()).curie());
@@ -101,10 +101,10 @@ public final class MappedCsv {
         }
     }
 
-    /** Side effects are exported by label ("Weight gain"); medications by concept ID. */
-    private static String conceptId(String kind, String value) {
+    /** Side effects are exported by label ("Weight gain"), looked up in the release; medications by concept ID. */
+    private static String conceptId(Map<String, String> sideEffectIds, String kind, String value) {
         if (value == null || value.isBlank()) return "";
-        return "SIDE_EFFECT".equals(kind) ? String.valueOf(ConceptIds.sideEffectOrNull(value)) : value;
+        return "SIDE_EFFECT".equals(kind) ? String.valueOf(sideEffectIds.get(value)) : value;
     }
 
     /** What a mapped export used, so it can be reproduced (written next to the CSV as manifest.json). */

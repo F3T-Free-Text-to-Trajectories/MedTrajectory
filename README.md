@@ -26,7 +26,7 @@ is service orchestration: scheduling, secrets and networking.
 ![Deployment architecture](docs/architecture.svg)
 
 MedTrajectory runs as containers in three tiers. The web tier serves the UI; the application tier holds the API,
-the extraction workers (which scale out) and the optional medSpaCy service; the data tier holds the stores and
+the extraction workers and the medSpaCy service (both scale out); the data tier holds the stores and
 their persistent volumes. The model server and the source databases sit outside the platform. The repository
 includes a Docker Compose set-up for a single machine and a Docker Swarm stack for a cluster
 (see [docs/DEPLOY-SWARM.md](docs/DEPLOY-SWARM.md)); the same images can run on another orchestrator.
@@ -36,7 +36,7 @@ includes a Docker Compose set-up for a single machine and a Docker Swarm stack f
 | `frontend` | React 18 + Vite, served by nginx | Responsive UI: cohort dashboard, patient timelines, documents, uploads, scope, ontology, users |
 | `api-service` | Spring Boot 3.5, Spring Security (JWT), Hibernate/JPA, Lombok | Users, projects and per-project access control, ontology, CSV upload, job tracking, analytics, exports, audit |
 | `extraction-service` | Spring Boot 3.5, Spring Kafka | Kafka worker that extracts medication information from notes (rules, medSpaCy, open LLM, or hybrid) |
-| `medspacy-service` | Python, FastAPI, medSpaCy | Optional. Medication certainty, side effects and response for medSpaCy extraction |
+| `medspacy-service` | Python, FastAPI, medSpaCy | Medication certainty, side effects and response for medSpaCy extraction, the default (2 replicas; `MEDSPACY_REPLICAS=0` turns it off) |
 | `medtraj-core` | Plain Java 21, no dependencies | Extraction engine and trajectory analytics (episodes, polypharmacy, treatment failure, cohort summaries) |
 | `medtraj-common` | Spring | OpenSearch document store, index mappings, pipeline events |
 | OpenSearch 2.19 | | **Primary store** for notes, extracted mentions and structured medication records |
@@ -46,7 +46,7 @@ includes a Docker Compose set-up for a single machine and a Docker Swarm stack f
 
 ## Quick start
 
-Requires Docker with Compose v2 and about 4 GB of free memory.
+Requires Docker with Compose v2 and about 4 GB of free memory, plus up to 1 GB for each medSpaCy replica (2 by default).
 
 ```bash
 cp .env.example .env          # change the secrets
@@ -59,7 +59,7 @@ creates the project **"Demo: synthetic psychosis cohort"** and loads the synthet
 (80 simulated patients, about 2,100 notes and 1,200 prescription records), with a small-number suppression
 threshold of 2. It also creates two demo accounts,
 `analyst` and `viewer`, with password `MEDTRAJ_DEMO_USER_PASSWORD`, so you can see how each role is restricted.
-Extraction of the demo notes takes about a minute; progress is shown on *Data & pipeline*.
+Extraction of the demo notes takes about 2 minutes; progress is shown on *Data & pipeline*.
 
 To deploy on a **Docker Swarm** using the images CI publishes to Docker Hub, see
 [docs/DEPLOY-SWARM.md](docs/DEPLOY-SWARM.md) (`docker-stack.yml`, `deploy/swarm-deploy.sh`).
@@ -215,13 +215,13 @@ For each in-scope medication mention:
 
 Every result keeps character offsets and the evidence sentence, so it can be checked against the source note in the UI.
 
-The mode is configurable. `EXTRACTION_MODE` sets the deployment default, which is `RULES` if it is not set, and
+The mode is configurable. `EXTRACTION_MODE` sets the deployment default, which is `MEDSPACY` if it is not set, and
 each project can choose its own (see *Project-level extraction settings*). Every mode needs the rules; `MEDSPACY`,
 or a medSpaCy hybrid base, also needs the medSpaCy service, and `LLM` and `HYBRID` need a model server.
 
 | `EXTRACTION_MODE` | How it works |
 |---|---|
-| `RULES` | A transparent, deterministic extractor. The lexicons are in `ClinicalLexicons.java`, so clinicians and lived-experience advisors can review exactly what is matched. It handles coordinated lists, switch "from/to" phrasing, causal "due to …" links and NegEx-style negation. A side effect reported in a sentence that names no drug goes to the drug of the sentence before, unless it is denied. |
+| `RULES` | A transparent, deterministic extractor. The lexicons are in `ClinicalLexicons.java`, so clinicians and lived-experience advisors can review exactly what is matched. Side effects and responses are copied at start-up into the deployment's vocabulary in Postgres, which every extraction type matches and administrators extend on *Ontology → Side effects* and *Responses* (new side effects, more phrases, built-in patterns switched off); each note records the vocabulary version it was read with (docs/EDITABLE-CONCEPTS.md). It handles coordinated lists, switch "from/to" phrasing, causal "due to …" links and NegEx-style negation. A side effect reported in a sentence that names no drug goes to the drug of the sentence before, unless it is denied. |
 | `LLM` | An open-weight model through any OpenAI-compatible endpoint (Ollama, vLLM, llama.cpp). Only the parts of a note that name an in-scope drug are sent, in chunks of up to 6,000 characters (`LLM_MAX_CHARS`). The model returns strict JSON, and each item is grounded back in the note: the drug is normalised to the project scope, and the evidence and offsets are located in the text. Items that cannot be grounded are dropped, and a drug the model does not report is not recorded. A side effect outside the vocabulary is recorded as "Other: …". Every mention gets a confidence of 0.85. If the model call fails, the whole note is read by the rules (`(llm-fallback)`). |
 | `HYBRID` | A base extractor and the LLM both read the note. The base is the rules or medSpaCy (as in `MEDSPACY`), set for the deployment with `EXTRACTION_HYBRID_BASE` (`RULES` if not set) or per project with the *Hybrid base* setting. For a mention both find (the same drug in the same sentence), the base's spans are kept, and so are its dose, frequency and route; the LLM's are used only where the base found none. The LLM's reading is taken for certainty (when it is not current), action (when it is more than a plain mention), response, adherence and stop reason, and the side effects of both are combined. A mention only the base finds keeps the base's reading; one only the LLM finds is added. If the LLM call fails, the note keeps the base's result (`(llm-fallback)`); if the medSpaCy base fails, the rules are used (`(medspacy-fallback)`). |
 | `MEDSPACY` | [medSpaCy](https://github.com/medspacy/medspacy) (the `medspacy-service`) and the rules both read the note. medSpaCy decides each mention's certainty (ConText: negated, historical, hypothetical; Sectionizer: past-medication, family-history and allergy sections; PyRuSH sentences), and drops mentions about someone else. For a mention both find, the rules supply dose, frequency, route, action, adherence and stop reason. A mention only medSpaCy finds is recorded as a plain mention with medSpaCy's certainty; one only the rules find (e.g. a very short synonym medSpaCy's tokeniser misses) keeps the rules' reading. Side effects and treatment response come from medSpaCy's findings instead of the rules: each goes to the nearest drug in its sentence or, if its sentence names none, to the single drug of the sentence before (not when it is denied); someone else's, uncertain and conditional findings are left out. No GPU or model is needed. If the service cannot be reached, the note is read by the rules (`(medspacy-fallback)`). |
@@ -281,8 +281,7 @@ Side effects and response phrases come from the same lists the rules use (`Clini
 
 The same applies when medSpaCy is the base of the `HYBRID` mode; the model's side effects and response are then added to these.
 
-* **Compose:** set `EXTRACTION_MODE=MEDSPACY` in `.env`, then `docker compose --profile medspacy up -d --build medspacy-service extraction-service`.
-* **Swarm:** in `deploy/stack.env` set `EXTRACTION_MODE=MEDSPACY` and `MEDSPACY_REPLICAS=1` (to use medSpaCy as the base of `HYBRID` instead, set `EXTRACTION_MODE=HYBRID` and `EXTRACTION_HYBRID_BASE=MEDSPACY`), then `./deploy/swarm-deploy.sh`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
+* **It is the default.** `EXTRACTION_MODE=MEDSPACY` unless set otherwise, and the medSpaCy service runs with 2 replicas by default (`MEDSPACY_REPLICAS`; `0` turns it off for deployments that use only the rules or an LLM). `docker compose up -d` and `./deploy/swarm-deploy.sh` start it. To use medSpaCy as the base of `HYBRID` instead, set `EXTRACTION_MODE=HYBRID` and `EXTRACTION_HYBRID_BASE=MEDSPACY`. The image `medtraj-medspacy-service` is built by the same GitHub Actions workflow.
 * **Check it is being used.** Each note's page shows `medspacy+rules`. A label ending in `(medspacy-fallback)` means the service could not be reached and rules were used for that note.
 * **Tune the context rules** in `medspacy-service/rules.json`: extra ConText phrases (e.g. "to be considered", "previously tried") and section headings (e.g. "Drug history:"), added to medSpaCy's defaults. Edit and rebuild, or mount your own copy and point `MEDSPACY_RULES` at it.
 * **Long notes:** medSpaCy's time grows with the square of a note's length (about 20 s for 100,000 characters, over 5 minutes for 400,000), and spaCy refuses a text over 1,000,000 characters. So a note over `MEDSPACY_LONG_NOTE_CHARS` (default 120,000) is read in pieces of at most `MEDSPACY_PIECE_CHARS` (default 25,000), each ending at a blank line, a line break, a sentence end or a space, so no sentence is cut; positions are reported in the whole note, and the results are the same as reading it whole (400,000 characters: about 35 s; 2,000,000: about 3 minutes). Shorter notes are read whole, as before. A piece starts without the section heading above it, so a mention just after a split has no section. The extraction service waits `MEDSPACY_TIMEOUT` (30 s) plus `MEDSPACY_TIMEOUT_PER_100K_CHARS` (10 s) for every 100,000 characters: 40 s at 120,000 characters, 230 s at 2,000,000.
@@ -295,7 +294,7 @@ Each project can choose its own extraction type under *Settings & members → Ex
 
 Anything left blank uses the deployment defaults (`EXTRACTION_MODE`, `EXTRACTION_HYBRID_BASE`). The model and its server (`LLM_*`) are set once for the deployment, and every project with an LLM or hybrid type uses it.
 
-Saving applies to notes extracted from then on. To apply it to notes already processed, re-run extraction on *Data & pipeline*. Each note records the extractor that produced it, e.g. `hybrid(medspacy+rules-v1+llm:google/medgemma-27b-text-it)`. medSpaCy types need the medSpaCy service running (`MEDSPACY_REPLICAS=1`).
+Saving applies to notes extracted from then on. To apply it to notes already processed, re-run extraction on *Data & pipeline*. Each note records the extractor that produced it, e.g. `hybrid(medspacy+rules-v1+llm:google/medgemma-27b-text-it)`. medSpaCy types use the medSpaCy service, which runs by default (`MEDSPACY_REPLICAS=2`).
 
 #### Comparing extraction set-ups (evaluation runner)
 
@@ -604,6 +603,8 @@ All endpoints are under `/api` and require a bearer token except `POST /api/auth
 | `GET /projects/{id}/export/{kind}.csv?map={system}` (mapped, `.zip`); `GET /projects/{id}/export/fhir/patient/{pid}`, `GET /projects/{id}/export/fhir.ndjson` | analyst (audited; mappings / FHIR flags) |
 | `PUT /projects/{id}/dictionary-release` | owner |
 | `GET /ontology`; `POST/PUT /ontology` | any user; admin to edit |
+| `GET /vocabulary` (side effects and responses with their patterns, and the vocabulary version) | any user |
+| `POST /vocabulary/side-effects`; `PUT/DELETE /vocabulary/concepts/{id}`, `PUT /vocabulary/concepts/{id}/active`, `POST /vocabulary/concepts/{id}/phrases`; `PUT /vocabulary/phrases/{id}/active`, `DELETE /vocabulary/phrases/{id}` | admin (audited) |
 | `GET /dictionary/features`, `GET /dictionary/concepts` | any user |
 | `GET /dictionary/systems`, `GET /dictionary/systems/{id}/codes?q=`, `GET /dictionary/mappings`, `GET /dictionary/releases`, `GET /dictionary/releases/{v}/open-release.zip`, `GET /dictionary/releases/{v}/fhir-package.tgz` | any user (mappings flag) |
 | `POST /dictionary/systems/{id}/pack`, `POST /dictionary/systems/{id}/propose`, `POST /dictionary/releases`, `PUT /dictionary/releases/{v}/doi` | admin |

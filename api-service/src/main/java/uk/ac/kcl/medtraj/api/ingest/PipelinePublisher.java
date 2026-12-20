@@ -20,6 +20,7 @@ public class PipelinePublisher {
 
     private final KafkaTemplate<String, String> kafka;
     private final ObjectMapper mapper;
+    private final uk.ac.kcl.medtraj.api.vocabulary.VocabularyService vocabulary;
 
     public record Queued(String docId, String patientId) {
     }
@@ -36,8 +37,9 @@ public class PipelinePublisher {
     /** As {@link #publish}, returning the ids of the documents that could not be queued. */
     public List<String> publishFailures(String jobId, String projectId, int scopeVersion, List<Queued> docs) {
         List<CompletableFuture<SendResult<String, String>>> futures = new ArrayList<>();
+        int vocabularyVersion = vocabulary.version();
         for (Queued d : docs) {
-            String payload = toJson(new DocumentIngestedEvent(jobId, projectId, d.docId(), scopeVersion));
+            String payload = toJson(new DocumentIngestedEvent(jobId, projectId, d.docId(), scopeVersion, vocabularyVersion));
             futures.add(kafka.send(Topics.DOCUMENTS_INGESTED, d.patientId(), payload));
         }
         List<String> failed = new ArrayList<>();

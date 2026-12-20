@@ -22,7 +22,7 @@ class ExtractorRegistryTest {
         public String modelName() { return "google/medgemma-27b-text-it"; }
     };
 
-    private final ExtractionProperties props = new ExtractionProperties();
+    private final ExtractionProperties props = rulesDeployment();
     private final MedicationExtractor rules = new RuleBasedMedicationExtractor();
     private final ExtractorRegistry registry = new ExtractorRegistry(props, MODEL, (t, s) -> List.of(), rules);
 
@@ -46,5 +46,12 @@ class ExtractorRegistryTest {
         ClinicalNote note = new ClinicalNote("d", "p", LocalDate.of(2024, 1, 1), "Event", "Started olanzapine 10mg.");
         assertThat(registry.forChoice(new ExtractionChoice("HYBRID", null)).extract(note, scope))
                 .singleElement().satisfies(m -> assertThat(m.extractor()).isEqualTo("hybrid(rules-v1+llm:google/medgemma-27b-text-it)"));
+    }
+
+    /** A deployment whose default is the rules (the default extractor passed in below). */
+    private static ExtractionProperties rulesDeployment() {
+        ExtractionProperties p = new ExtractionProperties();
+        p.setMode(ExtractionProperties.Mode.RULES);
+        return p;
     }
 }

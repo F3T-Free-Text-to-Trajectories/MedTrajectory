@@ -64,7 +64,7 @@ medtraj:
       datasource-key: ${MEDTRAJ_DATASOURCE_KEY:}
     # The extraction service's defaults, shown to project owners choosing an extraction type
     extraction:
-      default-mode: ${EXTRACTION_MODE:RULES}
+      default-mode: ${EXTRACTION_MODE:MEDSPACY}
       default-hybrid-base: ${EXTRACTION_HYBRID_BASE:RULES}
       model: ${LLM_MODEL:}
     ingest:

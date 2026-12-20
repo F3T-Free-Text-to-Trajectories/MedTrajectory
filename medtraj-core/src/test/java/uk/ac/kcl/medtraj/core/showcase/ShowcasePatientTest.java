@@ -18,9 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The sample dataset's demo patient, SYN-0013, still shows what it is there to demo when read by the rules and the
  * post-extraction steps (as in the extraction service, without copy detection, which SampleDataCopiesTest covers).
  */
-class ShowcasePatientTest {
+public class ShowcasePatientTest {
 
-    static List<List<String>> csv(Path p) throws Exception {
+    public static List<List<String>> csv(Path p) throws Exception {
         List<List<String>> out = new ArrayList<>();
         try (Reader r = Files.newBufferedReader(p)) {
             List<String> row = new ArrayList<>(); StringBuilder cell = new StringBuilder(); boolean q = false, header = true; int c;
@@ -36,7 +36,7 @@ class ShowcasePatientTest {
         return out;
     }
 
-    static List<OntologyConcept> ontology() throws Exception {
+    public static List<OntologyConcept> ontology() throws Exception {
         String j = Files.readString(Path.of("..", "api-service", "src", "main", "resources", "ontology", "psychotropics.json"));
         List<OntologyConcept> out = new ArrayList<>();
         Matcher m = Pattern.compile("\\{[^{}]*\\}").matcher(j);

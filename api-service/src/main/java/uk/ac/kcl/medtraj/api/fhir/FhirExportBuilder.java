@@ -64,6 +64,7 @@ public final class FhirExportBuilder {
 
     private final String base;
     private final ReleaseSnapshot snap;
+    private final Map<String, String> sideEffectIds;
     private final Long projectId;
     private final Instant recorded;
     private final Map<String, Map<String, ReleaseSnapshot.Mapping>> exact = new HashMap<>();
@@ -73,8 +74,18 @@ public final class FhirExportBuilder {
     }
 
     public FhirExportBuilder(String canonicalBase, ReleaseSnapshot snap, Long projectId, Instant recorded) {
+        this(canonicalBase, snap, projectId, recorded, builtInSideEffectIds());
+    }
+
+    /**
+     * @param liveSideEffectIds side-effect ids by label from the deployment's vocabulary, used when no dictionary
+     *                          release was chosen ({@code snap} null); with a release, its own concepts are used
+     */
+    public FhirExportBuilder(String canonicalBase, ReleaseSnapshot snap, Long projectId, Instant recorded,
+                             Map<String, String> liveSideEffectIds) {
         this.base = canonicalBase;
         this.snap = snap;
+        this.sideEffectIds = snap != null ? snap.sideEffectIdsByLabel() : liveSideEffectIds;
         this.projectId = projectId;
         this.recorded = recorded;
         if (snap != null) {
@@ -330,8 +341,16 @@ public final class FhirExportBuilder {
 
     // ------------------------------------------------------------------ codings
 
+    private static Map<String, String> builtInSideEffectIds() {
+        Map<String, String> out = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (uk.ac.kcl.medtraj.core.nlp.Vocabulary.Term t : uk.ac.kcl.medtraj.core.nlp.Vocabulary.builtInSideEffects()) {
+            out.putIfAbsent(t.value(), ConceptIds.sideEffect(t.value()));
+        }
+        return out;
+    }
+
     private CodeableConcept sideEffectConcept(String name) {
-        String id = ConceptIds.sideEffectOrNull(name);
+        String id = name == null ? null : sideEffectIds.get(name);
         CodeableConcept cc = new CodeableConcept().setText(name);
         if (id != null) {
             cc.addCoding(new Coding(FhirTerminology.codeSystemUrl(base, "SIDE_EFFECT"), id, name).setVersion(version()));

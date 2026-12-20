@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 export function Spinner({ label = 'Loading…' }) {
   return <div className="spinner" role="status"><span className="spinner-dot" />{label}</div>
@@ -32,6 +32,37 @@ export function Card({ title, subtitle, actions, children, className = '' }) {
       )}
       {children}
     </section>
+  )
+}
+
+/**
+ * A form or detail opened in front of the page, so the list behind it keeps its place. Uses the browser's modal
+ * <dialog>: the keyboard stays inside it, Esc closes it, and on closing the cursor goes back to the button that opened
+ * it. The cursor starts in the first field; a long form scrolls inside the dialog.
+ */
+export function Dialog({ title, onClose, children, wide = false }) {
+  const ref = useRef(null)
+  const titleId = useId()
+  useEffect(() => {
+    const d = ref.current
+    const opener = document.activeElement
+    if (!d.open) d.showModal()
+    d.querySelector('.dialog-body input:not([type=hidden]):not([disabled]), .dialog-body select, .dialog-body textarea')
+      ?.focus()
+    return () => {
+      if (d.open) d.close()
+      if (opener && opener.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [])
+  return (
+    <dialog ref={ref} className={`dialog${wide ? ' dialog-wide' : ''}`} aria-labelledby={titleId}
+            onCancel={e => { e.preventDefault(); onClose() }}>
+      <header className="dialog-head">
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Close</button>
+      </header>
+      <div className="dialog-body">{children}</div>
+    </dialog>
   )
 }
 

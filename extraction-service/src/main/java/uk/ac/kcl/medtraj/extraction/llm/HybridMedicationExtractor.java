@@ -43,10 +43,15 @@ public class HybridMedicationExtractor implements MedicationExtractor {
 
     @Override
     public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope) {
-        List<MedicationMention> ruleMentions = rules.extract(note, scope);
+        return extract(note, scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary.BUILT_IN);
+    }
+
+    @Override
+    public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
+        List<MedicationMention> ruleMentions = rules.extract(note, scope, vocab);
         List<MedicationMention> llmMentions;
         try {
-            llmMentions = llm.extractWithModel(note, scope);
+            llmMentions = llm.extractWithModel(note, scope, vocab);
         } catch (Exception e) {
             WARN.warn("LLM call failed for note {} ({}); using {} for it", note.docId(), rootMessage(e), rules.name());
             return ruleMentions.stream().map(m -> relabel(m, rules.name() + fallbackSuffix(m) + " (llm-fallback)")).toList();

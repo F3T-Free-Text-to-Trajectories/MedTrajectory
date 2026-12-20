@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -31,6 +32,7 @@ class ExtractionServiceTest {
 
     private final DocumentStore store = mock(DocumentStore.class);
     private final ScopeCache scopes = mock(ScopeCache.class);
+    private final VocabularyCache vocabularies = mock(VocabularyCache.class);
     @SuppressWarnings("unchecked")
     private final KafkaTemplate<String, String> kafka = mock(KafkaTemplate.class);
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
@@ -44,10 +46,13 @@ class ExtractionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ExtractionService(store, scopes, new uk.ac.kcl.medtraj.extraction.ExtractorRegistry(
+        service = new ExtractionService(store, scopes, vocabularies, new uk.ac.kcl.medtraj.extraction.ExtractorRegistry(
                 new uk.ac.kcl.medtraj.extraction.ExtractionProperties(), null, null, new RuleBasedMedicationExtractor()), kafka, mapper,
                 new uk.ac.kcl.medtraj.common.copies.CopyDetector(store, new uk.ac.kcl.medtraj.common.copies.CopyDetectionProperties()));
         service.sleeper = sleeps::add;
+        // the deployment's vocabulary, at version 7 (the built-in terms)
+        when(vocabularies.get(anyInt())).thenReturn(uk.ac.kcl.medtraj.core.nlp.Vocabulary.of("7",
+                uk.ac.kcl.medtraj.core.nlp.Vocabulary.builtInSideEffects(), uk.ac.kcl.medtraj.core.nlp.Vocabulary.builtInResponses()));
         when(store.getNote("doc")).thenReturn(new NoteDocument("1", "doc", "doc", "p1", LocalDate.of(2021, 1, 1), "Note",
                 "Started olanzapine 10mg nocte.", "job", NoteDocument.PENDING, null, null, null, null, null));
     }
@@ -62,7 +67,7 @@ class ExtractionServiceTest {
 
         assertThat(sleeps).containsExactly(2_000L, 4_000L);
         verify(store).replaceMentions(any(), argThat(m -> m.size() == 1), any());
-        verify(store).markNote(eq("doc"), eq(NoteDocument.DONE), anyString(), eq(1), isNull());
+        verify(store).markNote(eq("doc"), eq(NoteDocument.DONE), anyString(), eq(1), isNull(), eq(7));   // read with vocabulary v7
         verify(store, never()).markNote(anyString(), eq(NoteDocument.FAILED), anyString(), any(), anyString());
         verify(kafka).send(eq(Topics.PIPELINE_EVENTS), eq("job"), contains("\"EXTRACTED\""));
     }
@@ -107,6 +112,7 @@ class ExtractionServiceTest {
         }
         verify(store, never()).replaceMentions(any(), any(), any());
         verify(store, never()).markNote(anyString(), anyString(), any(), any(), any());
+        verify(store, never()).markNote(anyString(), anyString(), any(), any(), any(), any());
         verify(kafka, never()).send(anyString(), anyString(), anyString());
     }
 }

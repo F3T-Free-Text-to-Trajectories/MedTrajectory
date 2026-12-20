@@ -185,9 +185,16 @@ public class DocumentStore {
     }
 
     public void markNote(String docId, String status, String extractor, Integer mentionCount, String error) {
+        markNote(docId, status, extractor, mentionCount, error, null);
+    }
+
+    /** As above, also recording the version of the side-effect and response vocabulary the note was read with. */
+    public void markNote(String docId, String status, String extractor, Integer mentionCount, String error,
+                         Integer vocabularyVersion) {
         ObjectNode body = client.object();
         ObjectNode doc = body.putObject("doc");
         doc.put("extractionStatus", status);
+        if (vocabularyVersion != null) doc.put("vocabularyVersion", vocabularyVersion);
         if (extractor != null) doc.put("extractor", extractor);
         if (mentionCount != null) doc.put("mentionCount", mentionCount);
         if (error != null) doc.put("error", error.length() > 2000 ? error.substring(0, 2000) : error);
@@ -220,6 +227,10 @@ public class DocumentStore {
 
     public long countNotes(ObjectNode query) {
         return client.count(indices.notes(), query);
+    }
+
+    public long countMentions(ObjectNode query) {
+        return client.count(indices.mentions(), query);
     }
 
     /** As {@link #markAllPending}, for the notes a query selects. */

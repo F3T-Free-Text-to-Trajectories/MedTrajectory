@@ -45,11 +45,16 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
 
     @Override
     public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope) {
-        List<MedicationMention> ruleMentions = rules.extract(note, scope);
+        return extract(note, scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary.BUILT_IN);
+    }
+
+    @Override
+    public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
+        List<MedicationMention> ruleMentions = rules.extract(note, scope, vocab);
         List<MedSpacyHit> hits;
         List<MedSpacyFinding> findings;
         try {
-            MedSpacyResult r = client.analyse(note.text(), scope.concepts());
+            MedSpacyResult r = client.analyse(note.text(), scope.concepts(), vocab);
             hits = r.hits();
             findings = r.findings();
         } catch (Exception e) {
@@ -79,7 +84,7 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
             if (!used.contains(r)) out.add(relabel(r, name()));
         }
         out.sort((a, b) -> Integer.compare(a.start(), b.start()));
-        return findings == null ? out : applyFindings(note.text(), out, hits, findings);
+        return findings == null ? out : applyFindings(note.text(), out, hits, findings, vocab);
     }
 
     // ------------------------------------------------------------------ side effects and response from medSpaCy
@@ -99,6 +104,11 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
      */
     List<MedicationMention> applyFindings(String text, List<MedicationMention> mentions, List<MedSpacyHit> hits,
                                           List<MedSpacyFinding> findings) {
+        return applyFindings(text, mentions, hits, findings, uk.ac.kcl.medtraj.core.nlp.Vocabulary.BUILT_IN);
+    }
+
+    List<MedicationMention> applyFindings(String text, List<MedicationMention> mentions, List<MedSpacyHit> hits,
+                                          List<MedSpacyFinding> findings, uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
         List<MedicationMention.Builder> bs = new ArrayList<>();
         int[][] sent = new int[mentions.size()][];
         for (int i = 0; i < mentions.size(); i++) {
@@ -114,7 +124,7 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
         List<uk.ac.kcl.medtraj.core.nlp.Span> drugs = mentions.stream()
                 .map(m -> new uk.ac.kcl.medtraj.core.nlp.Span(m.start(), m.end())).toList();
         for (MedSpacyFinding raw : findings) {
-            MedSpacyFinding f = named(text, raw, drugs);
+            MedSpacyFinding f = named(text, raw, drugs, vocab);
             if (f == null || f.family() || f.uncertain() || f.hypothetical()) continue;
             ResponseCategory response = null;
             if (!f.isSideEffect()) {
@@ -157,9 +167,10 @@ public class MedSpacyMedicationExtractor implements MedicationExtractor {
      * name as the rules give it ("Other: blood dyscrasia", or the vocabulary's name); null when the words name a drug
      * or no effect. Other findings are returned as they are.
      */
-    private static MedSpacyFinding named(String text, MedSpacyFinding f, List<uk.ac.kcl.medtraj.core.nlp.Span> drugs) {
+    private static MedSpacyFinding named(String text, MedSpacyFinding f, List<uk.ac.kcl.medtraj.core.nlp.Span> drugs,
+                                         uk.ac.kcl.medtraj.core.nlp.Vocabulary vocab) {
         if (!"OTHER".equals(f.value())) return f;
-        return uk.ac.kcl.medtraj.core.nlp.OtherSideEffects.describe(text, f.start(), f.end(), drugs)
+        return uk.ac.kcl.medtraj.core.nlp.OtherSideEffects.describe(text, f.start(), f.end(), drugs, vocab.sideEffects())
                 .map(h -> new MedSpacyFinding("side_effect", h.value(), h.start(), h.end(), h.text(), f.sentenceStart(),
                         f.sentenceEnd(), f.section(), f.negated(), f.hypothetical(), f.historical(), f.family(), f.uncertain()))
                 .orElse(null);

@@ -23,7 +23,7 @@ public class ExtractionProperties {
         MEDSPACY
     }
 
-    private Mode mode = Mode.RULES;
+    private Mode mode = Mode.MEDSPACY;
 
     /** What HYBRID combines with the LLM: the rules alone, or medSpaCy for context plus the rules. */
     public enum HybridBase { RULES, MEDSPACY }

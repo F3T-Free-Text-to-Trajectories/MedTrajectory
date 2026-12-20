@@ -5,7 +5,6 @@
 #
 # Optional profiles:
 #   --profile llm      runs Ollama for LLM / hybrid extraction (set EXTRACTION_MODE=HYBRID in .env)
-#   --profile medspacy runs the medSpaCy service (set EXTRACTION_MODE=MEDSPACY in .env)
 #   --profile tools  runs OpenSearch Dashboards (:5601) and Kafka UI (:8090) to inspect data and the pipeline
 
 name: medtraj
@@ -78,7 +77,7 @@ services:
       dockerfile: docker/java-service.Dockerfile
       args: { MODULE: api-service }
     environment:
-      EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-MEDSPACY}
       EXTRACTION_HYBRID_BASE: ${EXTRACTION_HYBRID_BASE:-RULES}
       LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
       DB_URL: jdbc:postgresql://postgres:5432/medtraj
@@ -126,7 +125,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       API_BASE_URL: http://api-service:8080
       MEDTRAJ_SERVICE_TOKEN: ${MEDTRAJ_SERVICE_TOKEN}
-      EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-MEDSPACY}
       EXTRACTION_HYBRID_BASE: ${EXTRACTION_HYBRID_BASE:-RULES}
       EXTRACTION_CONCURRENCY: ${EXTRACTION_CONCURRENCY:-3}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
@@ -152,10 +151,13 @@ services:
     depends_on:
       api-service: { condition: service_healthy }
 
-  # ---------------------------------------------------------------- optional
+  # medSpaCy: the default extraction (EXTRACTION_MODE=MEDSPACY); 2 replicas by default (MEDSPACY_REPLICAS; 0 = off)
   medspacy-service:
     build: ./medspacy-service
-    profiles: ["medspacy"]
+    deploy:
+      replicas: ${MEDSPACY_REPLICAS:-2}
+
+  # ---------------------------------------------------------------- optional
 
   ollama:
     image: ollama/ollama:latest

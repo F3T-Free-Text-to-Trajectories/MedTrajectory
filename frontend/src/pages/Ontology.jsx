@@ -2,18 +2,21 @@ import { useMemo, useState } from 'react'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useApi } from '../hooks'
-import { Badge, Card, ErrorBox, Spinner, Swatch } from '../components/ui'
+import { Badge, Card, Dialog, ErrorBox, Spinner, Swatch } from '../components/ui'
 import { CLASS_LABELS, classColor, classLabel } from '../format'
 import { ConceptsTab, MappingsTab, ReleasesTab, useDictionaryFeatures } from './Dictionary'
+import { VocabularyTab } from './Vocabulary'
 
 const EMPTY = { id: '', name: '', drugClass: 'ANTIPSYCHOTIC', subClass: '', atcCode: '', synonyms: '', active: true }
 
-const TABS = [['medications', 'Medications'], ['concepts', 'Concepts'], ['mappings', 'Mappings'], ['releases', 'Releases']]
+const TABS = [['medications', 'Medications'], ['side-effects', 'Side effects'], ['responses', 'Responses'], ['concepts', 'Concepts'],
+  ['mappings', 'Mappings'], ['releases', 'Releases']]
+const ALWAYS = ['medications', 'side-effects', 'responses', 'concepts']
 
 export default function Ontology() {
   const features = useDictionaryFeatures()
   const [tab, setTab] = useState('medications')
-  const tabs = TABS.filter(([k]) => features.mappingsEnabled || k === 'medications' || k === 'concepts')
+  const tabs = TABS.filter(([k]) => features.mappingsEnabled || ALWAYS.includes(k))
   return (
     <div className="page">
       <div className="page-head">
@@ -30,6 +33,8 @@ export default function Ontology() {
         ))}
       </nav>
       {tab === 'medications' && <Medications />}
+      {tab === 'side-effects' && <VocabularyTab kind="SIDE_EFFECT" />}
+      {tab === 'responses' && <VocabularyTab kind="RESPONSE" />}
       {tab === 'concepts' && <ConceptsTab features={features} />}
       {tab === 'mappings' && features.mappingsEnabled && <MappingsTab />}
       {tab === 'releases' && features.mappingsEnabled && <ReleasesTab />}
@@ -102,7 +107,7 @@ function ConceptForm({ initial, onClose, onSaved }) {
     } catch (err) { setError(err) }
   }
   return (
-    <Card title={isNew ? 'Add medication' : `Edit ${initial.name}`} actions={<button className="btn btn-ghost btn-sm" onClick={onClose}>Close</button>}>
+    <Dialog title={isNew ? 'Add medication' : `Edit ${initial.name}`} onClose={onClose} wide>
       <form className="form form-grid" onSubmit={submit}>
         <label>Name<input value={c.name} onChange={e => setC({ ...c, name: e.target.value })} required /></label>
         {isNew && <label>Identifier (optional)<input value={c.id} placeholder="derived from name" pattern="[a-z0-9_-]{2,100}"
@@ -119,8 +124,11 @@ function ConceptForm({ initial, onClose, onSaved }) {
         </label>
         <label className="check"><input type="checkbox" checked={c.active} onChange={e => setC({ ...c, active: e.target.checked })} />Active</label>
         <ErrorBox error={error} />
-        <div className="row-actions span-2"><button className="btn btn-primary">{isNew ? 'Add medication' : 'Save changes'}</button></div>
+        <div className="row-actions span-2">
+          <button className="btn btn-primary">{isNew ? 'Add medication' : 'Save changes'}</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+        </div>
       </form>
-    </Card>
+    </Dialog>
   )
 }

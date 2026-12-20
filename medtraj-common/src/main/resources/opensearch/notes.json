@@ -40,6 +40,9 @@
       "mentionCount": {
         "type": "integer"
       },
+      "vocabularyVersion": {
+        "type": "integer"
+      },
       "error": {
         "type": "text",
         "index": false

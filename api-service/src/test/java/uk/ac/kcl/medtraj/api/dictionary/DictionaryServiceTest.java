@@ -34,9 +34,11 @@ class DictionaryServiceTest {
     @org.springframework.context.annotation.Configuration
     @org.springframework.boot.autoconfigure.EnableAutoConfiguration
     @org.springframework.boot.autoconfigure.domain.EntityScan(basePackageClasses = {DictionaryConcept.class,
-            MedicationConcept.class, Project.class, AppUser.class})
+            MedicationConcept.class, Project.class, AppUser.class,
+            uk.ac.kcl.medtraj.api.vocabulary.VocabularyConcept.class})
     @org.springframework.data.jpa.repository.config.EnableJpaRepositories(basePackageClasses = {
-            DictionaryConceptRepository.class, MedicationConceptRepository.class, ProjectRepository.class})
+            DictionaryConceptRepository.class, MedicationConceptRepository.class, ProjectRepository.class,
+            uk.ac.kcl.medtraj.api.vocabulary.VocabularyConceptRepository.class})
     static class Config {
     }
 
@@ -48,6 +50,9 @@ class DictionaryServiceTest {
     @Autowired MedicationConceptRepository medications;
     @Autowired ProjectRepository projects;
     @Autowired JdbcTemplate jdbc;
+    @Autowired uk.ac.kcl.medtraj.api.vocabulary.VocabularyConceptRepository vocabularyConcepts;
+    @Autowired uk.ac.kcl.medtraj.api.vocabulary.VocabularyPhraseRepository vocabularyPhrases;
+    @Autowired uk.ac.kcl.medtraj.api.vocabulary.VocabularyStateRepository vocabularyStates;
 
     DictionaryService service;
 
@@ -74,7 +79,7 @@ class DictionaryServiceTest {
         ObjectMapper json = new ObjectMapper().registerModule(new JavaTimeModule())
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         service = new DictionaryService(concepts, systems, codes, mappings, releases, medications, projects,
-                new DictionaryProperties(true, true, "https://example.org/medtrajectory"), jdbc, json);
+                new DictionaryProperties(true, true, "https://example.org/medtrajectory"), jdbc, json, vocabulary());
         MedicationConcept olz = new MedicationConcept();
         olz.setId("olanzapine");
         olz.setName("Olanzapine");
@@ -173,5 +178,11 @@ class DictionaryServiceTest {
 
     static ByteArrayInputStream in(String s) {
         return new ByteArrayInputStream(s.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private uk.ac.kcl.medtraj.api.vocabulary.VocabularyService vocabulary() {
+        var v = new uk.ac.kcl.medtraj.api.vocabulary.VocabularyService(vocabularyConcepts, vocabularyPhrases, vocabularyStates);
+        v.seed();
+        return v;
     }
 }

@@ -52,6 +52,7 @@ public class ExtractionService {
 
     private final DocumentStore store;
     private final ScopeCache scopes;
+    private final VocabularyCache vocabularies;
     private final ExtractorRegistry extractors;
     private final KafkaTemplate<String, String> kafka;
     private final ObjectMapper mapper;
@@ -119,7 +120,8 @@ public class ExtractionService {
         String text = NoteText.forAnalysis(note.text());
         ClinicalNote analysed = note.toClinicalNote();
         analysed = new ClinicalNote(analysed.docId(), analysed.patientId(), analysed.date(), analysed.noteType(), text);
-        List<MedicationMention> mentions = extractor.extract(analysed, scope.matcher());
+        uk.ac.kcl.medtraj.core.nlp.Vocabulary vocabulary = vocabularies.get(event.vocabularyVersion());
+        List<MedicationMention> mentions = extractor.extract(analysed, scope.matcher(), vocabulary);
         // Then, whichever extractor read the note (README: Medication histories and allergies, Requests and drugs named
         // for comparison, Stops of unknown date):
         mentions = MedicationHistory.labelHistory(mentions, text, note.date());   // dated history lines: historical
@@ -132,7 +134,8 @@ public class ExtractionService {
         uk.ac.kcl.medtraj.common.copies.CopyDetector.Analysis copied = analyseCopies(note);
         store.replaceMentions(note, mentions, m -> copied.originOf(m.start(), m.end()));
         String extractorName = mentions.isEmpty() ? extractor.name() : mentions.get(0).extractor();
-        store.markNote(note.docId(), NoteDocument.DONE, extractorName, mentions.size(), null);
+        store.markNote(note.docId(), NoteDocument.DONE, extractorName, mentions.size(), null,
+                VocabularyCache.versionOf(vocabulary));
         recheckLaterCopies(note);
         report(event, PipelineEvent.Status.EXTRACTED, mentions.size(), null);
     }

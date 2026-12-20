@@ -32,7 +32,7 @@ medtraj:
     password: ${OPENSEARCH_PASSWORD:}
     index-prefix: ${OPENSEARCH_INDEX_PREFIX:medtraj}
   extraction:
-    mode: ${EXTRACTION_MODE:RULES}
+    mode: ${EXTRACTION_MODE:MEDSPACY}
     hybrid-base: ${EXTRACTION_HYBRID_BASE:RULES}
     concurrency: ${EXTRACTION_CONCURRENCY:3}
     replicas: ${EXTRACTION_REPLICAS:2}           # to share LLM_PARALLEL_REQUESTS between replicas

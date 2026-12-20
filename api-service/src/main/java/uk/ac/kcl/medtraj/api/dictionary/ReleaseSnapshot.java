@@ -41,6 +41,16 @@ public record ReleaseSnapshot(String version, Instant createdAt, String canonica
     /** Preference when a concept has more than one mapping to a system: exact first, related last. */
     private static final List<String> PREFERENCE = List.of("EXACT", "CLOSE", "NARROW", "BROAD", "RELATED");
 
+    /**
+     * Side-effect concept ids by label, case-insensitively: mentions record a side effect by its label ("Weight gain").
+     * "Other: ..." findings and side effects added after this release have none.
+     */
+    public Map<String, String> sideEffectIdsByLabel() {
+        Map<String, String> out = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Concept c : concepts) if ("SIDE_EFFECT".equals(c.kind())) out.putIfAbsent(c.label(), c.id());
+        return out;
+    }
+
     public Optional<CodeSystemInfo> system(String id) {
         return systems.stream().filter(s -> s.id().equalsIgnoreCase(id)).findFirst();
     }

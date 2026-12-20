@@ -13,4 +13,6 @@ public interface ConceptMappingRepository extends JpaRepository<ConceptMapping, 
     List<ConceptMapping> findBySystemId(String systemId);
 
     boolean existsByConceptIdAndSystemIdAndCode(String conceptId, String systemId, String code);
+
+    boolean existsByConceptId(String conceptId);
 }

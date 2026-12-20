@@ -114,7 +114,9 @@ services:
   api-service:
     # API_IMAGE defaults to ${DOCKERHUB_NAMESPACE}/medtraj-api-service:${MEDTRAJ_VERSION} (deploy/stack.env); set it to
     # an image built FROM that one to add a JDBC driver MedTrajectory does not bundle (README: Oracle).
-    image: ${API_IMAGE:?set API_IMAGE in deploy/stack.env (deploy/swarm-deploy.sh sets the default)}
+    # The message after :? must not contain a hyphen: newer Docker reads "-" there as a default and uses the text after
+    # it as the image name. deploy/swarm-deploy.sh sets API_IMAGE when deploy/stack.env does not.
+    image: ${API_IMAGE:?set API_IMAGE in deploy/stack.env}
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/medtraj
       DB_USERNAME: medtraj
@@ -132,7 +134,7 @@ services:
       FHIR_EXPORT_ENABLED: ${FHIR_EXPORT_ENABLED:-false}
       FHIR_CANONICAL_BASE: ${FHIR_CANONICAL_BASE:-https://example.org/medtrajectory}
       # The extraction defaults and model, shown to project owners choosing an extraction type
-      EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-MEDSPACY}
       EXTRACTION_HYBRID_BASE: ${EXTRACTION_HYBRID_BASE:-RULES}
       LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
       JAVA_OPTS: -XX:MaxRAMPercentage=75
@@ -174,7 +176,7 @@ services:
       COPIES_MIN_WORDS: ${COPIES_MIN_WORDS:-30}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       API_BASE_URL: http://api-service:8080
-      EXTRACTION_MODE: ${EXTRACTION_MODE:-RULES}
+      EXTRACTION_MODE: ${EXTRACTION_MODE:-MEDSPACY}
       EXTRACTION_HYBRID_BASE: ${EXTRACTION_HYBRID_BASE:-RULES}
       EXTRACTION_CONCURRENCY: ${EXTRACTION_CONCURRENCY:-3}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
@@ -206,13 +208,14 @@ services:
       resources:
         limits: { memory: 1G }
 
-  # medSpaCy for EXTRACTION_MODE=MEDSPACY, or HYBRID with EXTRACTION_HYBRID_BASE=MEDSPACY. Off (0 replicas) unless MEDSPACY_REPLICAS is set.
+  # medSpaCy: the default extraction (EXTRACTION_MODE=MEDSPACY) and the hybrid base option. 2 replicas by default;
+  # MEDSPACY_REPLICAS=0 turns it off for deployments that use only the rules or an LLM.
   medspacy-service:
     image: ${DOCKERHUB_NAMESPACE}/medtraj-medspacy-service:${MEDTRAJ_VERSION:-latest}
     networks: [backend]
     deploy:
       <<: *app-update
-      replicas: ${MEDSPACY_REPLICAS:-0}
+      replicas: ${MEDSPACY_REPLICAS:-2}
       resources:
         limits: { memory: 1G }
 
@@ -227,7 +230,8 @@ services:
         mode: host
     networks: [frontend]
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost/ || exit 1"]
+      # 127.0.0.1, not localhost: where Docker has IPv6, localhost resolves to ::1 first, but nginx listens on IPv4 only
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5

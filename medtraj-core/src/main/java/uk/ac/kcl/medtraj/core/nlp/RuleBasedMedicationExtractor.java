@@ -56,6 +56,11 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
 
     @Override
     public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope) {
+        return extract(note, scope, Vocabulary.BUILT_IN);
+    }
+
+    @Override
+    public List<MedicationMention> extract(ClinicalNote note, ConceptMatcher scope, Vocabulary vocab) {
         String text = note.text();
         List<MedicationMention.Builder> all = new ArrayList<>();
         MedicationMention.Builder carry = null;
@@ -67,12 +72,12 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
                 // Outcome described in the sentence after an unambiguous mention
                 // ("Started olanzapine 10mg. Has since gained 6kg in weight.").
                 if (carry != null && !TextSegmenter.paragraphBreakBetween(text, carryEnd, sentence.start())) {
-                    attachCarriedOutcomes(text, sentence, carry);
+                    attachCarriedOutcomes(text, sentence, carry, vocab);
                 }
                 carry = null;
                 continue;
             }
-            List<MedicationMention.Builder> builders = processSentence(text, sentence, hits);
+            List<MedicationMention.Builder> builders = processSentence(text, sentence, hits, vocab);
             all.addAll(builders);
             boolean single = builders.size() == 1 && (builders.get(0).certainty == Certainty.CURRENT
                     || builders.get(0).certainty == Certainty.HISTORICAL);
@@ -85,21 +90,21 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
     // ------------------------------------------------------------------------------------
 
     /** The vocabulary's side effects in the sentence, and those the note labels as side effects ("Other: ..."). */
-    private static List<Hit<String>> sideEffectHits(String text, Span s, List<Span> drugs) {
-        List<Hit<String>> all = new ArrayList<>(SIDE_EFFECTS.findAll(text, s.start(), s.end()));
-        for (Hit<String> o : OtherSideEffects.find(text, s.start(), s.end(), drugs)) {
+    private static List<Hit<String>> sideEffectHits(String text, Span s, List<Span> drugs, Vocabulary vocab) {
+        List<Hit<String>> all = new ArrayList<>(vocab.sideEffects().findAll(text, s.start(), s.end()));
+        for (Hit<String> o : OtherSideEffects.find(text, s.start(), s.end(), drugs, vocab.sideEffects())) {
             if (all.stream().noneMatch(h -> h.span().overlaps(o.span()))) all.add(o);
         }
         all.sort(java.util.Comparator.comparingInt(Hit::start));
         return all;
     }
 
-    private List<MedicationMention.Builder> processSentence(String text, Span s, List<ConceptHit> hits) {
+    private List<MedicationMention.Builder> processSentence(String text, Span s, List<ConceptHit> hits, Vocabulary vocab) {
         SentenceContext ctx = new SentenceContext(text, s, hits);
 
         // Side effects (with negation); used both for attachment and to suppress action cues
         // inside them ("increased appetite" is not a dose increase).
-        List<Hit<String>> seHits = sideEffectHits(text, s, hits.stream().map(ConceptHit::span).toList());
+        List<Hit<String>> seHits = sideEffectHits(text, s, hits.stream().map(ConceptHit::span).toList(), vocab);
 
         // Actions
         List<Hit<MedicationAction>> actionHits = ACTIONS.findAll(text, s.start(), s.end()).stream()
@@ -213,7 +218,7 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
         }
 
         // Treatment response (conditional phrases such as "if no response" are not documented responses)
-        for (Hit<ResponseCategory> r : RESPONSES.findAll(text, s.start(), s.end())) {
+        for (Hit<ResponseCategory> r : vocab.responses().findAll(text, s.start(), s.end())) {
             if (isConditional(text, s, r.span())) continue;
             MedicationMention.Builder b = ctx.outcomeTarget(r.span());
             if (b != null && rank(r.value()) > rank(b.response)) b.response = r.value();
@@ -338,7 +343,7 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
         if (cmp != 0) b.action = cmp > 0 ? MedicationAction.INCREASE : MedicationAction.DECREASE;
     }
 
-    private static void attachCarriedOutcomes(String text, Span s, MedicationMention.Builder carry) {
+    private static void attachCarriedOutcomes(String text, Span s, MedicationMention.Builder carry, Vocabulary vocab) {
         boolean used = false;
         // "...reduce her citalopram. She reduced the dose from 60 mg to 40 mg.": the dose of the drug just mentioned
         if (carry.dose == null && DOSE_REFERENCE.matcher(text.substring(s.start(), s.end())).find()) {
@@ -355,12 +360,12 @@ public final class RuleBasedMedicationExtractor implements MedicationExtractor {
                 used = true;
             }
         }
-        for (Hit<String> se : sideEffectHits(text, s, List.of())) {
+        for (Hit<String> se : sideEffectHits(text, s, List.of(), vocab)) {
             if (NegationDetector.isNegated(text, s, se.span())) continue;
             carry.sideEffects.add(new SideEffectFinding(se.value(), se.text(), se.start(), se.end(), false));
             used = true;
         }
-        for (Hit<ResponseCategory> r : RESPONSES.findAll(text, s.start(), s.end())) {
+        for (Hit<ResponseCategory> r : vocab.responses().findAll(text, s.start(), s.end())) {
             if (isConditional(text, s, r.span())) continue;
             if (rank(r.value()) > rank(carry.response)) carry.response = r.value();
             used = true;

@@ -23,8 +23,6 @@ import uk.ac.kcl.medtraj.api.project.Project;
 import uk.ac.kcl.medtraj.api.project.ProjectRepository;
 import uk.ac.kcl.medtraj.api.user.AppUser;
 import uk.ac.kcl.medtraj.core.model.ConceptIds;
-import uk.ac.kcl.medtraj.core.nlp.ClinicalLexicons;
-import uk.ac.kcl.medtraj.core.nlp.Lexicon;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -60,6 +58,7 @@ public class DictionaryService {
     private final DictionaryProperties props;
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
+    private final uk.ac.kcl.medtraj.api.vocabulary.VocabularyService vocabulary;
 
     /** The open terminologies MedTrajectory binds to (section 4). Licensed packs (Appendix A) are not built in. */
     static final List<CodeSystemEntry> BUILT_IN = List.of(
@@ -160,8 +159,17 @@ public class DictionaryService {
         for (ConceptIds.Generated g : ConceptIds.generated()) {
             if (!existing.containsKey(g.id())) {
                 concepts.save(concept(g.id(), Kind.valueOf(g.kind()), g.label(), g.valueSet()));
+                existing.put(g.id(), null);
                 added++;
             }
+        }
+        // side effects and responses added to the vocabulary (Postgres) beyond the code's
+        for (uk.ac.kcl.medtraj.api.vocabulary.VocabularyConcept v : vocabulary.concepts()) {
+            if (existing.containsKey(v.getId())) continue;
+            boolean response = v.getKind() == uk.ac.kcl.medtraj.api.vocabulary.VocabularyConcept.Kind.RESPONSE;
+            concepts.save(concept(v.getId(), response ? Kind.OUTCOME : Kind.SIDE_EFFECT, v.getLabel(),
+                    response ? ConceptIds.ValueSet.RESPONSE.id() : null));
+            added++;
         }
         if (added > 0) log.info("Concept dictionary: added {} concepts", added);
         return added;
@@ -286,13 +294,14 @@ public class DictionaryService {
         }
         Map<String, MedicationConcept> meds = medications.findAll().stream()
                 .collect(Collectors.toMap(MedicationConcept::getId, Function.identity()));
+        Map<String, List<String>> plainPhrases = vocabulary.plainPhrases();
         int proposed = 0;
         for (DictionaryConcept concept : concepts.findByKind(s.getAppliesTo())) {
             if (concept.getStatus() != DictionaryConcept.Status.ACTIVE) continue;
             String label = normalise(concept.getLabel());
             Map<String, Predicate> found = new java.util.LinkedHashMap<>();
             Map<String, TerminologyCode> codeOf = new HashMap<>();
-            for (String term : termsOf(concept, meds.get(concept.getId()))) {
+            for (String term : termsOf(concept, meds.get(concept.getId()), plainPhrases.getOrDefault(concept.getId(), List.of()))) {
                 String t = normalise(term);
                 boolean conceptLabel = t.equals(label);
                 for (TerminologyCode c : byLabel.getOrDefault(t, List.of())) {
@@ -330,17 +339,13 @@ public class DictionaryService {
         return a.ordinal() <= b.ordinal() ? a : b;
     }
 
-    /** The names a concept goes by: its label, the parts of "A / B" labels, medication synonyms, plain lexicon cues. */
-    static List<String> termsOf(DictionaryConcept c, MedicationConcept med) {
+    /** The names a concept goes by: its label, the parts of "A / B" labels, medication synonyms, plain vocabulary phrases. */
+    static List<String> termsOf(DictionaryConcept c, MedicationConcept med, List<String> phrases) {
         Set<String> terms = new LinkedHashSet<>();
         terms.add(c.getLabel());
         if (c.getLabel().contains("/")) for (String part : c.getLabel().split("/")) terms.add(part.trim());
         if (med != null) terms.addAll(med.getSynonyms());
-        if (c.getKind() == Kind.SIDE_EFFECT) {
-            for (Lexicon.Entry<String> e : ClinicalLexicons.SIDE_EFFECTS.entries()) {
-                if (e.value().equals(c.getLabel()) && e.regex().matches("[a-z0-9 '\\-]+")) terms.add(e.regex());
-            }
-        }
+        if (c.getKind() == Kind.SIDE_EFFECT) terms.addAll(phrases);
         terms.removeIf(String::isBlank);
         return List.copyOf(terms);
     }

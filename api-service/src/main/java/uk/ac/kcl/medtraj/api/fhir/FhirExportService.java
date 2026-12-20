@@ -31,6 +31,7 @@ public class FhirExportService {
     private final AnalyticsService analytics;
     private final DictionaryService dictionary;
     private final DictionaryProperties props;
+    private final uk.ac.kcl.medtraj.api.vocabulary.VocabularyService vocabulary;
 
     public Bundle patientBundle(Long projectId, String patientId) {
         PatientTrajectory t = analytics.allTrajectories(projectId).stream()
@@ -67,7 +68,8 @@ public class FhirExportService {
 
     private FhirExportBuilder builder(Long projectId) {
         ReleaseSnapshot snap = dictionary.projectSnapshot(projectId);
-        return new FhirExportBuilder(props.getCanonicalBase(), snap, projectId, Instant.now().truncatedTo(ChronoUnit.SECONDS));
+        return new FhirExportBuilder(props.getCanonicalBase(), snap, projectId, Instant.now().truncatedTo(ChronoUnit.SECONDS),
+                snap == null ? vocabulary.sideEffectIdsByLabel() : Map.of());
     }
 
     private Map<String, FhirExportBuilder.NoteRef> notes(Long projectId, String patientId) {
