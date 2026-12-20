@@ -74,7 +74,7 @@ docker compose --profile llm up -d     # Ollama, for LLM or hybrid extraction (s
 ## What it does
 
 ### Users, projects and access control
-* Administrators create user accounts and projects. Users see **only the projects they are members of**.
+* Administrators create user accounts and projects. People can also **request an account** from the sign-in page, giving their email address and a note to the administrator; an administrator approves or declines each request on the *Users* page (the menu shows how many are waiting), and approval creates the account with the password the requester chose. Set `MEDTRAJ_SELF_REGISTRATION=false` to hide it. Users see **only the projects they are members of**.
   Requests for any other project return 404, so a project's existence is not revealed.
 * Project roles:
   * **Viewer**: small-number-suppressed cohort analytics only.
@@ -585,7 +585,7 @@ docs/                 design notes, conceptual architecture and deployment diagr
 ```
 
 ### API overview
-All endpoints are under `/api` and require a bearer token except `POST /api/auth/login`.
+All endpoints are under `/api` and require a bearer token except `POST /api/auth/login` and the account-request endpoints (`/api/auth/registration`, `/api/auth/register`).
 
 | Endpoint | Role |
 |---|---|
@@ -611,6 +611,8 @@ All endpoints are under `/api` and require a bearer token except `POST /api/auth
 | `POST /dictionary/mappings` | admin or mapping reviewer |
 | `POST /dictionary/mappings/{id}/review` | mapping reviewer |
 | `GET/POST/PUT /admin/users` | admin |
+| `GET /auth/registration`, `POST /auth/register` (account request: username, name, email, password, note) | anyone, without signing in (at most 5 an hour from one address) |
+| `GET /admin/registrations`, `GET /admin/registrations/count`, `POST /admin/registrations/{id}/approve`, `POST /admin/registrations/{id}/reject` | admin (audited) |
 | `GET/POST/PUT/DELETE /admin/datasources`, `POST /admin/datasources/{id}/test` | admin |
 
 ## Information governance notes

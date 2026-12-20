@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { useApi } from '../hooks'
-import { Badge, Card, ErrorBox, Spinner } from '../components/ui'
+import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
 import { fmtDateTime } from '../format'
 
 export default function AdminUsers() {
@@ -31,6 +31,7 @@ export default function AdminUsers() {
   return (
     <div className="page">
       <div className="page-head"><div><h1>Users</h1><p className="muted">Create accounts, then grant access per project from each project's settings.</p></div></div>
+      <AccountRequests onApproved={() => reload(true)} />
       <div className="grid-2-1">
         <Card title="Accounts">
           <ErrorBox error={error || rowError} />
@@ -75,3 +76,92 @@ export default function AdminUsers() {
     </div>
   )
 }
+
+/** Requests sent from the sign-in page: approve (creating the user) or decline. Shown while any are pending. */
+function AccountRequests({ onApproved }) {
+  const { data, error, reload } = useApi('/admin/registrations')
+  const [showDecided, setShowDecided] = useState(false)
+  const pending = data?.pending || []
+  const decided = data?.decided || []
+  const changed = () => { reload(true); window.dispatchEvent(new Event('medtraj:registrations')) }
+  if (!data && !error) return null
+  if (pending.length === 0 && !showDecided) {
+    return decided.length > 0
+      ? <p className="muted small">No account requests waiting. <button className="link" onClick={() => setShowDecided(true)}>Show recent decisions</button></p>
+      : null
+  }
+  return (
+    <Card title={`Account requests${pending.length ? ` (${pending.length} waiting)` : ''}`}
+          subtitle="Approving creates the account with the password the requester chose; add them to projects from each project's settings."
+          actions={decided.length > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setShowDecided(!showDecided)}>
+            {showDecided ? 'Hide recent decisions' : 'Show recent decisions'}</button>}>
+      <ErrorBox error={error} />
+      {pending.length === 0 ? <p className="muted">No requests waiting.</p> : (
+        <div className="table-scroll">
+          <table className="table">
+            <thead><tr><th>Requested account</th><th>Note to the administrator</th><th>Sent</th><th /></tr></thead>
+            <tbody>{pending.map(r => <RequestRow key={r.id} r={r} onDone={() => { changed(); onApproved() }} />)}</tbody>
+          </table>
+        </div>
+      )}
+      {showDecided && (
+        <div className="table-scroll">
+          <h3 className="small muted">Recent decisions</h3>
+          <table className="table">
+            <thead><tr><th>Account</th><th>Decision</th><th>By</th><th>When</th></tr></thead>
+            <tbody>{decided.map(r => (
+              <tr key={r.id}>
+                <td><b>{r.username}</b><div className="muted small">{r.email}</div></td>
+                <td>{r.status === 'APPROVED' ? <Badge tone="green">Approved</Badge> : <Badge tone="red">Declined</Badge>}
+                  {r.reason && <div className="small">{r.reason}</div>}</td>
+                <td className="small">{r.decidedBy}</td>
+                <td className="small">{fmtDateTime(r.decidedAt)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+function RequestRow({ r, onDone }) {
+  const [roles, setRoles] = useState({ admin: false, mappingReviewer: false })
+  const [declining, setDeclining] = useState(false)
+  const [reason, setReason] = useState('')
+  const [error, setError] = useState(null)
+  const act = async (path, body) => {
+    setError(null)
+    try { await api(`/admin/registrations/${r.id}/${path}`, { method: 'POST', body }); onDone() } catch (err) { setError(err) }
+  }
+  return (
+    <tr>
+      <td><b>{r.displayName || r.username}</b><div className="muted small">{r.username} · {r.email}</div></td>
+      <td className="small pre-wrap">{r.note || <span className="muted">No note</span>}</td>
+      <td className="small nowrap">{fmtDateTime(r.createdAt)}</td>
+      <td>
+        {declining ? (
+          <form className="inline-form" onSubmit={e => { e.preventDefault(); act('reject', { reason: reason || null }) }}>
+            <input value={reason} onChange={e => setReason(e.target.value)} maxLength={500} placeholder="Reason (optional, shown to them)"
+                   aria-label={`Reason for declining ${r.username}`} />
+            <button className="btn btn-danger btn-sm">Decline</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDeclining(false)}>Cancel</button>
+          </form>
+        ) : (
+          <div className="stack-sm">
+            <label className="check small"><input type="checkbox" checked={roles.admin} onChange={e => setRoles({ ...roles, admin: e.target.checked })} />Administrator</label>
+            <label className="check small"><input type="checkbox" checked={roles.mappingReviewer}
+                                                  onChange={e => setRoles({ ...roles, mappingReviewer: e.target.checked })} />Mapping reviewer</label>
+            <div className="row-actions">
+              <ConfirmButton className="btn btn-primary btn-sm" confirmText={roles.admin ? 'Approve as administrator' : 'Approve'}
+                             onConfirm={() => act('approve', roles)}>Approve</ConfirmButton>
+              <button className="btn btn-ghost btn-sm" onClick={() => setDeclining(true)}>Decline…</button>
+            </div>
+          </div>
+        )}
+        <ErrorBox error={error} />
+      </td>
+    </tr>
+  )
+}
+

@@ -62,6 +62,7 @@ medtraj:
       token-ttl: ${MEDTRAJ_TOKEN_TTL:8h}
       service-token: ${MEDTRAJ_SERVICE_TOKEN:}
       datasource-key: ${MEDTRAJ_DATASOURCE_KEY:}
+      self-registration: ${MEDTRAJ_SELF_REGISTRATION:true}   # "Request an account" on the sign-in page; admins approve
     # The extraction service's defaults, shown to project owners choosing an extraction type
     extraction:
       default-mode: ${EXTRACTION_MODE:MEDSPACY}

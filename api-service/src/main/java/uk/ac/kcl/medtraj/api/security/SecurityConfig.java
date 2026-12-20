@@ -43,7 +43,8 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/actuator/health/**", "/actuator/info").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/registration",
+                                "/actuator/health/**", "/actuator/info").permitAll()
                         // Internal endpoints are protected by the shared service token (see InternalController).
                         .requestMatchers("/internal/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

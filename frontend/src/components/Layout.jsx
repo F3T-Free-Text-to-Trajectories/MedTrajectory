@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { api } from '../api'
 import { useAuth } from '../auth'
 
 export default function Layout() {
@@ -17,7 +19,7 @@ export default function Layout() {
         <nav className="topnav">
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to="/ontology">Medication ontology</NavLink>
-          {user.admin && <NavLink to="/admin/users">Users</NavLink>}
+          {user.admin && <NavLink to="/admin/users">Users <PendingRequests /></NavLink>}
           {user.admin && <NavLink to="/admin/datasources">Databases</NavLink>}
         </nav>
         <div className="topbar-user">
@@ -37,3 +39,20 @@ export default function Layout() {
     </div>
   )
 }
+
+/** The number of account requests waiting, beside "Users" for administrators. */
+function PendingRequests() {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    let live = true
+    const load = () => api('/admin/registrations/count').then(r => live && setN(r.pending)).catch(() => {})
+    load()
+    const timer = setInterval(load, 120000)
+    window.addEventListener('medtraj:registrations', load)
+    return () => { live = false; clearInterval(timer); window.removeEventListener('medtraj:registrations', load) }
+  }, [])
+  if (!n) return null
+  return <span className="nav-count" title={`${n} account request${n === 1 ? '' : 's'} waiting`}
+               aria-label={`${n} account request${n === 1 ? '' : 's'} waiting`}>{n}</span>
+}
+

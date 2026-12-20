@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '../api'
 import { useAuth } from '../auth'
 
 export default function Login() {
@@ -7,6 +8,11 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [requesting, setRequesting] = useState(false)
+  const [registration, setRegistration] = useState(false)
+  useEffect(() => {
+    api('/auth/registration').then(r => setRegistration(!!r?.enabled)).catch(() => setRegistration(false))
+  }, [])
 
   const submit = async e => {
     e.preventDefault()
@@ -29,6 +35,7 @@ export default function Login() {
             <p className="muted">From free text to trajectories: medication patterns in psychosis care</p>
           </div>
         </div>
+        {requesting ? <RequestAccount onBack={() => setRequesting(false)} /> : <>
         <form onSubmit={submit} className="form">
           <label>Username
             <input autoFocus autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required />
@@ -39,11 +46,63 @@ export default function Login() {
           {error && <div className="alert alert-error" role="alert">{error}</div>}
           <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
+        {registration && <p className="small login-switch">No account? <button type="button" className="link"
+          onClick={() => { setError(null); setRequesting(true) }}>Request an account</button></p>}
+        </>}
         <p className="muted small login-foot">
           A research tool for population-level analysis of de-identified mental health records.
           It is not intended for individual clinical decision-making.
         </p>
       </div>
     </div>
+  )
+}
+
+/** Asks for an account; an administrator approves it, then the requester signs in with the password chosen here. */
+function RequestAccount({ onBack }) {
+  const [f, setF] = useState({ username: '', displayName: '', email: '', password: '', confirm: '', note: '' })
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(null)
+  const set = k => e => setF({ ...f, [k]: e.target.value })
+
+  const submit = async e => {
+    e.preventDefault()
+    setError(null)
+    if (f.password !== f.confirm) { setError('The two passwords do not match'); return }
+    setBusy(true)
+    try {
+      const r = await api('/auth/register', { method: 'POST', body: {
+        username: f.username, displayName: f.displayName || null, email: f.email, password: f.password, note: f.note || null } })
+      setSent(r.message)
+    } catch (err) { setError(err.message) } finally { setBusy(false) }
+  }
+
+  if (sent) return (
+    <div className="stack">
+      <div className="alert alert-info" role="status">{sent}</div>
+      <button className="btn btn-block" onClick={onBack}>Back to sign in</button>
+    </div>
+  )
+  return (
+    <form onSubmit={submit} className="form">
+      <h2 className="login-subhead">Request an account</h2>
+      <p className="muted small">An administrator reviews each request. You can sign in once it is approved.</p>
+      <label>Username
+        <input autoFocus autoComplete="username" value={f.username} onChange={set('username')} required minLength={3} maxLength={100}
+               pattern="[A-Za-z0-9._@-]+" title="Letters, digits and . _ @ - only" /></label>
+      <label>Full name<input autoComplete="name" value={f.displayName} onChange={set('displayName')} maxLength={200} /></label>
+      <label>Email<input type="email" autoComplete="email" value={f.email} onChange={set('email')} required maxLength={200} /></label>
+      <label>Password <span className="muted small">at least 8 characters</span>
+        <input type="password" autoComplete="new-password" value={f.password} onChange={set('password')} required minLength={8} maxLength={200} /></label>
+      <label>Confirm password
+        <input type="password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')} required minLength={8} maxLength={200} /></label>
+      <label>Note to the administrator <span className="muted small">optional</span>
+        <textarea rows={3} value={f.note} onChange={set('note')} maxLength={1000}
+                  placeholder="Who you are and what you need access to, e.g. F3T team, clozapine project" /></label>
+      {error && <div className="alert alert-error" role="alert">{error}</div>}
+      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
+      <button type="button" className="btn btn-ghost btn-block" onClick={onBack}>Back to sign in</button>
+    </form>
   )
 }

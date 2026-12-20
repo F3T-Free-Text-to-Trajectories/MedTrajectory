@@ -2,6 +2,7 @@ package uk.ac.kcl.medtraj.api.user;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,6 +30,7 @@ public class AuthController {
     private final CurrentUserService currentUser;
     private final AppUserRepository users;
     private final AuditService audit;
+    private final RegistrationService registrations;
 
     @PostMapping("/auth/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
@@ -37,6 +39,9 @@ public class AuthController {
             user = userService.authenticate(request.username(), request.password());
         } catch (RuntimeException e) {
             audit.record(request.username(), null, "LOGIN_FAILED", null);
+            // the right password for an account request (not a user): say it is awaiting approval, or was declined
+            java.util.Optional<String> pending = registrations.signInMessage(request.username(), request.password());
+            if (pending.isPresent()) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN, pending.get());
             throw e;
         }
         TokenService.IssuedToken token = tokenService.issue(user);

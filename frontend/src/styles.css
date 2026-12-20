@@ -337,3 +337,12 @@ td .error-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; wh
   border-bottom: 1px solid var(--border); }
 .dialog-head h2 { margin: 0; font-size: 16px; }
 .dialog-body { padding: 16px 20px 20px; overflow: auto; }
+
+/* self-registration */
+.login-switch { margin-top: 12px; text-align: center; }
+.login-switch .link { font-size: inherit; }
+.login-subhead { font-size: 17px; margin: 0; }
+.nav-count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: #eb6834;
+  color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: 1px; }
+.pre-wrap { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 420px; }
+.stack-sm { display: flex; flex-direction: column; gap: 4px; }

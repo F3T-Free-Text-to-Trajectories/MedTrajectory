@@ -33,6 +33,12 @@ public class ApiProperties {
         private String serviceToken;
         /** Key for encrypting stored database passwords; falls back to the JWT secret when unset. */
         private String datasourceKey;
+        /** Whether people can request an account from the sign-in page (an administrator approves each one). */
+        private boolean selfRegistration = true;
+        /** Account requests one network address may send per hour. */
+        private int registrationsPerHour = 5;
+        /** Pending requests at most; beyond this new requests are refused until administrators decide some. */
+        private int maxPendingRegistrations = 200;
     }
 
     @Data
