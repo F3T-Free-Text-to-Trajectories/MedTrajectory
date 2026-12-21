@@ -74,7 +74,9 @@ docker compose --profile llm up -d     # Ollama, for LLM or hybrid extraction (s
 ## What it does
 
 ### Users, projects and access control
-* Administrators create user accounts and projects. People can also **request an account** from the sign-in page, giving their email address and a note to the administrator; an administrator approves or declines each request on the *Users* page (the menu shows how many are waiting), and approval creates the account with the password the requester chose. Set `MEDTRAJ_SELF_REGISTRATION=false` to hide it. Users see **only the projects they are members of**.
+* Administrators create user accounts and projects. People can also **request an account** from the sign-in page, giving their email address and a note to the administrator; an administrator approves or declines each request on the *Users* page (the menu shows how many are waiting), and approval creates the account with the password the requester chose. Set `MEDTRAJ_SELF_REGISTRATION=false` to hide it. Administrators can correct a user's display name or email (*Edit* on
+the *Users* page; each email belongs to one account, and the change is audited); the username cannot change. Users see
+**only the projects they are members of**.
   Requests for any other project return 404, so a project's existence is not revealed.
 * Project roles:
   * **Viewer**: small-number-suppressed cohort analytics only.

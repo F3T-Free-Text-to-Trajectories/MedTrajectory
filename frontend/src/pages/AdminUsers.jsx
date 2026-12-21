@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { useApi } from '../hooks'
-import { Badge, Card, ConfirmButton, ErrorBox, Spinner } from '../components/ui'
+import { Badge, Card, ConfirmButton, Dialog, ErrorBox, Spinner } from '../components/ui'
 import { fmtDateTime } from '../format'
 
 export default function AdminUsers() {
@@ -9,6 +9,7 @@ export default function AdminUsers() {
   const [form, setForm] = useState({ username: '', displayName: '', email: '', password: '', admin: false, mappingReviewer: false })
   const [formError, setFormError] = useState(null)
   const [rowError, setRowError] = useState(null)
+  const [editing, setEditing] = useState(null)              // the user whose details are being corrected
 
   const create = async e => {
     e.preventDefault()
@@ -32,6 +33,7 @@ export default function AdminUsers() {
     <div className="page">
       <div className="page-head"><div><h1>Users</h1><p className="muted">Create accounts, then grant access per project from each project's settings.</p></div></div>
       <AccountRequests onApproved={() => reload(true)} />
+      {editing && <EditUser user={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(true) }} />}
       <div className="grid-2-1">
         <Card title="Accounts">
           <ErrorBox error={error || rowError} />
@@ -48,6 +50,7 @@ export default function AdminUsers() {
                       <td>{u.enabled ? <Badge tone="green">Active</Badge> : <Badge tone="red">Disabled</Badge>}</td>
                       <td className="small">{fmtDateTime(u.lastLoginAt)}</td>
                       <td className="num nowrap">
+                        <button className="btn btn-ghost btn-sm" onClick={() => setEditing(u)}>Edit</button>
                         <button className="btn btn-ghost btn-sm" onClick={() => update(u.id, { admin: !u.admin })}>{u.admin ? 'Remove admin' : 'Make admin'}</button>
                         <button className="btn btn-ghost btn-sm" onClick={() => update(u.id, { mappingReviewer: !u.mappingReviewer })}>{u.mappingReviewer ? 'Remove reviewer' : 'Make reviewer'}</button>
                         <button className="btn btn-ghost btn-sm" onClick={() => update(u.id, { enabled: !u.enabled })}>{u.enabled ? 'Disable' : 'Enable'}</button>
@@ -162,6 +165,39 @@ function RequestRow({ r, onDone }) {
         <ErrorBox error={error} />
       </td>
     </tr>
+  )
+}
+
+/** An administrator corrects a user's display name or email. The username cannot change. */
+function EditUser({ user, onClose, onSaved }) {
+  const [displayName, setDisplayName] = useState(user.displayName || '')
+  const [email, setEmail] = useState(user.email || '')
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const save = async e => {
+    e.preventDefault()
+    setError(null)
+    setBusy(true)
+    try {
+      await api(`/admin/users/${user.id}`, { method: 'PUT', body: { displayName, email } })
+      onSaved()
+    } catch (err) { setError(err) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog title={`Edit ${user.username}`} onClose={onClose}>
+      <form className="form" onSubmit={save}>
+        <label>Display name<input value={displayName} onChange={e => setDisplayName(e.target.value)} maxLength={200}
+                                  placeholder={user.username} /></label>
+        <label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={200} /></label>
+        <p className="muted small">The username ({user.username}) cannot change. A blank display name shows the username; a blank
+          email removes it. Each email can belong to one account only.</p>
+        <ErrorBox error={error} />
+        <div className="row-actions">
+          <button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+        </div>
+      </form>
+    </Dialog>
   )
 }
 

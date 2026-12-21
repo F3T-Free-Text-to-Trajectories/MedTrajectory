@@ -46,8 +46,9 @@ public class AdminUserController {
 
     @PutMapping("/users/{id}")
     public UserDto update(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
-        UserDto u = userService.update(id, request, currentUser.require());
-        audit.record(currentUser.username(), null, "USER_UPDATED", u.username());
+        UserService.Updated r = userService.updateWithChanges(id, request, currentUser.require());
+        UserDto u = r.user();
+        audit.record(currentUser.username(), null, "USER_UPDATED", u.username() + (r.changes().isEmpty() ? "" : ": " + r.changes()));
         return u;
     }
 
