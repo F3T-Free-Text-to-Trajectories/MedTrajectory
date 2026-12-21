@@ -383,23 +383,49 @@ A finding denied in a sentence without a drug ("the other side effects did not i
 to the drug of the sentence before.
 
 ### Stops of unknown date
-"Weight gain since stopping olanzapine", "low mood since coming off sertraline" or "relapsed after stopping
-quetiapine" describes what followed an earlier stop whose date the note does not give. Read as current, it would put a stop, and a day of exposure, on the note's
+"Weight gain since stopping olanzapine", "low mood since coming off sertraline", "relapsed after stopping
+quetiapine" or "sedation persists despite stopping olanzapine" describes what followed an earlier stop whose date the note does not give. Read as current, it would put a stop, and a day of exposure, on the note's
 date. Both the rules lexicon and medSpaCy's rules mark such a mention **historical**: it adds no exposure, and any
 stop reason it carries goes to the earlier course (see below). A stop on the note's own date ("olanzapine stopped
 today") stays current.
 
 What happens after a drug is stopped is recorded as such, not as its side effect or its response. When a mention
 follows "since stopping", "since coming off", "after stopping" and the like, its sentence is read for:
-* a side effect that **resolved** ("the tremor resolved after stopping haloperidol"), left as the extractor found it;
+* a side effect that **resolved** ("the tremor resolved after stopping haloperidol", "the sedation has eased"): a positive
+  dechallenge, left as the extractor found it;
+* a side effect that **persisted** ("the sedation has continued since stopping olanzapine", "still sedated since
+  stopping", "sedation persists despite stopping olanzapine"): a negative dechallenge, kept on the drug as present.
+  Each side effect is read in its own clause, so "the sedation persists but the tremor resolved" records one of each;
 * a **relapse** or worsening ("relapsed after coming off olanzapine"), taken off the drug's response;
 * an **improvement** ("much brighter since stopping sertraline"), likewise taken off its response;
 * **withdrawal symptoms** ("dizzy since stopping venlafaxine, likely discontinuation symptoms"), taken off its side effects;
 * a **new effect** that began after the stop ("weight gain since stopping olanzapine"), taken off its side effects.
 
-These are recorded with the mention and shown with the course they follow, on the timeline (episode and note tooltips,
-"After stopping: …") and in the exports (`after_stop` in mentions, `after_stopping` in episodes). They go to a course
+A dechallenge, positive or negative, does not by itself give the stop reason: only a side effect named with the stop
+does. These are recorded with the mention and shown with the course they follow, on the timeline (episode and note
+tooltips, "After stopping: Sedation (resolved: positive dechallenge)"; on the historical mention that reports it, a
+hollow side-effect triangle for a side effect that resolved and a filled one for one that persisted) and in the exports
+(`after_stop` in mentions, `after_stopping` in episodes; in FHIR, the side effect's `AdverseEvent.outcome` is
+`resolved` or `ongoing`). They go to a course
 by the same rule as other outcomes from later notes, and do not change how a course is classified.
+
+### Wording about a side effect
+Words that say how a side effect is going describe the side effect, not the illness: in "the sedation has settled",
+"tremor has not improved" or "sedation worse", "settled", "not improved" and "worse" are not the drug's response.
+A response phrase within three words after a side effect, in the same clause, is read that way, whichever extractor
+found the mention; the drug keeps a response only from other wording ("responded well to risperidone; the sedation has
+settled"). "Settled", "resolved" or "subsided" after a side effect also mark it as no longer present, in medSpaCy as in
+the rules lexicon, and medSpaCy's own "resolved" cues never mark a drug as not taken ("the tremor resolved after
+haloperidol was reduced"). The cues are in `medspacy-service/rules.json` (`finding_context`, `not_for_drugs`).
+
+A side effect named as the reason a drug is given is not that drug's side effect: in "metformin started for
+antipsychotic-induced weight gain" or "propranolol prescribed to treat akathisia", whichever extractor read the note,
+the weight gain and the akathisia are taken off metformin and propranolol ("for", "to treat", "to manage", "to help
+with" and the like, after the drug and in the same clause). They are not given to another drug, since the note does not
+say which; a side effect named with a drug ("procyclidine started for stiffness on haloperidol") stays that drug's, and
+a stop, switch away or dose reduction keeps its reason ("stopped because of weight gain"). In medSpaCy, as in the rules
+lexicon, a semicolon ends every cue's reach: "since stopping olanzapine; clozapine started" leaves clozapine current,
+and "no aripiprazole; olanzapine continued" leaves olanzapine taken.
 
 ### Outcomes recalled in later notes
 Historical mentions add no exposure, but they often say how an earlier course went: "olanzapine was stopped last
@@ -543,7 +569,10 @@ what happened since: a side effect resolving (SYN-0005, 0032), withdrawal sympto
 (SYN-0037, 0042), a new effect (SYN-0051, 0058) or an improvement (SYN-0068). It is shown with that course on the
 timeline as "After stopping: …" (see *Stops of unknown date* above). Six more have a progress note during their
 current course showing a request to stop it and try another drug (SYN-0030, 0033), drugs named only in discussion
-(SYN-0040, 0047) or a labelled side effect the vocabulary lacks, recorded as "Other: …" (SYN-0052, 0053). Prescribing records follow a review
+(SYN-0040, 0047) or a labelled side effect the vocabulary lacks, recorded as "Other: …" (SYN-0052, 0053). Four more
+have a progress note on a dechallenge (see *Stops of unknown date* above): a side effect that continued after the stop
+(SYN-0010), one that persists despite it (SYN-0014), one sentence with one that settled and one that persisted
+(SYN-0024), and one that eased (SYN-0031). Prescribing records follow a review
 every 8-12 weeks for tablets, with the dose changed only at reviews, and the depot's own interval for injections.
 
 For demos, **SYN-0013** has hand-written notes and records added to its simulated ones, so that one timeline shows
@@ -553,8 +582,11 @@ most of this:
   * lurasidone, switched for lack of response;
   * risperidone, then a paliperidone depot.
 * **Added within that course:**
-  * sedation settling after the olanzapine stop;
+  * weight gain on olanzapine;
+  * sedation settling after the olanzapine stop (a positive dechallenge), while the weight gain persisted (a negative
+    one);
   * akathisia on lurasidone, carried from the sentence before;
+  * akathisia resolving after the lurasidone stop (a positive dechallenge);
   * a relapse recalled after the risperidone stop.
 * **Its story extended from September 2024:**
   * paliperidone stops working despite confirmed adherence;

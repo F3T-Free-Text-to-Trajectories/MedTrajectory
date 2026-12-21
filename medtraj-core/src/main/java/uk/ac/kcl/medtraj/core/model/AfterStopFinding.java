@@ -10,6 +10,8 @@ public record AfterStopFinding(Kind kind, String name, String text, int start, i
     public enum Kind {
         /** a side effect that went away after the stop (a positive dechallenge) */
         SIDE_EFFECT_RESOLVED,
+        /** a side effect that continued after the stop (a negative dechallenge) */
+        SIDE_EFFECT_PERSISTED,
         /** the illness returned or worsened after the stop */
         RELAPSE,
         /** the patient got better after the stop */

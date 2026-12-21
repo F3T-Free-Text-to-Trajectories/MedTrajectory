@@ -114,8 +114,12 @@ public class ShowcasePatientTest {
         assertEquals(DiscontinuationReason.ADVERSE_EFFECT, episode(t, "olanzapine", "2020-11-15").discontinuationReason());
         assertTrue(episode(t, "lurasidone", "2021-03-20").sideEffects().contains("Akathisia"));
         assertEquals(List.of("Hypersalivation", "Other: night sweats"), episode(t, "clozapine", "2025-05-12").sideEffects());
-        // what followed two stops, shown with the course they followed
-        assertEquals(List.of("SIDE_EFFECT_RESOLVED: Sedation"), episode(t, "olanzapine", "2020-11-15").afterStop());
+        // what followed three stops, shown with the course they followed: after olanzapine the sedation settled (a
+        // positive dechallenge) but the weight gain persisted (a negative one); after lurasidone the akathisia
+        // resolved; after risperidone a relapse
+        assertEquals(List.of("SIDE_EFFECT_PERSISTED: Weight gain", "SIDE_EFFECT_RESOLVED: Sedation"),
+                episode(t, "olanzapine", "2020-11-15").afterStop());
+        assertEquals(List.of("SIDE_EFFECT_RESOLVED: Akathisia"), episode(t, "lurasidone", "2021-03-20").afterStop());
         assertEquals(List.of("RELAPSE"), episode(t, "risperidone", "2021-12-01").afterStop());
         // the medication review's history lines and allergy entry add outcomes, not exposure
         assertTrue(episode(t, "lurasidone", "2021-03-20").laterOutcomes() > 0);

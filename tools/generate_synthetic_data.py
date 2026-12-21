@@ -501,6 +501,10 @@ RESOLVES = {"olanzapine": "sedation", "risperidone": "stiffness", "aripiprazole"
             "clozapine": "hypersalivation", "paliperidone": "raised prolactin", "zuclopenthixol": "stiffness"}
 
 
+# a second side effect that plausibly goes with the first, for a dechallenge sentence with one of each
+ALSO_PERSISTS = {"sedation": "weight gain", "hypersalivation": "weight gain", "raised prolactin": "weight gain"}
+
+
 def after_stop_note(records, kind, rng):
     """A progress note a few months after one of the patient's courses ended, saying what happened since the stop
     (kind: resolved, relapse, improvement, withdrawal, new). Returns (date, type, text) or None."""
@@ -533,7 +537,14 @@ def after_stop_note(records, kind, rng):
             "improvement": f"Much more alert since stopping {name}.",
             "withdrawal": f"Dizzy and nauseous for two weeks since stopping {name}, likely discontinuation symptoms; "
                           "these have now passed.",
-            "new": f"Reports insomnia since stopping {name}; sleep hygiene advice given."}[kind]
+            "new": f"Reports insomnia since stopping {name}; sleep hygiene advice given.",
+            # dechallenge wording (21 Dec 2026): positive and negative, each side effect read in its own clause
+            "persisted": f"Since stopping {name} the {RESOLVES.get(drug, 'stiffness')} has continued; to monitor.",
+            "persisted_despite": f"{RESOLVES.get(drug, 'stiffness').capitalize()} persists despite stopping {name}; "
+                                 "physical health team to review.",
+            "mixed": f"Since stopping {name} the {RESOLVES.get(drug, 'stiffness')} has settled but the "
+                     f"{ALSO_PERSISTS.get(RESOLVES.get(drug, 'stiffness'), 'tremor')} has persisted.",
+            "eased": f"Since stopping {name} the {RESOLVES.get(drug, 'stiffness')} has eased."}[kind]
     text = (f"Seen for review. Remains on {now_name}, taking it regularly. {said} "
             f"Mental state stable, no new risks identified. Plan: continue {now_name} and review in three months.")
     return note_d, "Progress note", text
@@ -636,6 +647,14 @@ SHOWCASE_NOTES = [
                                      "clozapine 350mg at night and the hypersalivation is troubling him. Please "
                                      "advise."),
     ("2026-11-23", "Progress note", "Mental state settled on clozapine. No tremor, stiffness or akathisia."),
+    # added 21 Dec 2026, after the others so that their IDs stay: weight gain on olanzapine that persisted after the stop
+    # (a negative dechallenge, beside the sedation that settled), and the akathisia on lurasidone resolving after its stop
+    ("2021-01-11", "Progress note", "Seen for review. Taking olanzapine 10mg at night. Weight gain of 5kg since starting "
+                                    "olanzapine; dietary advice given."),
+    ("2021-05-17", "Physical health review", "Remains on lurasidone and metformin, taking them regularly. The weight "
+                                             "gain has persisted despite stopping olanzapine."),
+    ("2022-01-24", "Progress note", "Seen for review. Remains on risperidone, taking it regularly. The akathisia has "
+                                    "resolved since stopping lurasidone. No new risks identified."),
 ]
 
 
@@ -726,6 +745,21 @@ def main():
     # SYN-0013's hand-written additions, last, so every other note and record keeps its ID
     notes += [(SHOWCASE_ID, d, t, x) for d, t, x in SHOWCASE_NOTES]
     meds += [(SHOWCASE_ID, raw, d.isoformat()) for d, raw in showcase_records()]
+    # notes on dechallenge wording (added 21 Dec 2026; own generator), after everything else so every earlier note keeps
+    # its ID: a side effect that continued after a stop, one that persists despite it, one sentence with one of each,
+    # and one that eased
+    xrng, dechallenge = random.Random(a.seed + 5000), []
+    need = {"persisted": 1, "persisted_despite": 1, "mixed": 1, "eased": 1}
+    used |= {x[0] for x in discussed}
+    for pid in sorted(rec_by_patient):
+        if pid == SHOWCASE_ID or pid in used or xrng.random() >= 0.5:
+            continue
+        for kind in [k for k, n in need.items() if n]:
+            r = after_stop_note(rec_by_patient[pid], kind, xrng)
+            if r:
+                dechallenge.append((pid, r[0].isoformat(), r[1], r[2])); need[kind] -= 1
+                break
+    notes += dechallenge
     with open(os.path.join(a.out, "notes.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["note_id", "patient_id", "date", "note_type", "text"])
@@ -736,7 +770,8 @@ def main():
         w.writerows([f"SYN-M{i:06d}", *row] for i, row in enumerate(meds, 1))
     print(f"{a.patients} synthetic patients, {len(notes)} notes ({len(extra)} of them correspondence copying older "
           f"text, {len(reviews)} medication reviews with dated history lines, {len(after)} notes on what followed a stop, "
-          f"{len(discussed)} on requests, discussion and labelled side effects), plus hand-written additions for {SHOWCASE_ID}, "
+          f"{len(discussed)} on requests, discussion and labelled side effects, {len(dechallenge)} on dechallenges), plus "
+          f"hand-written additions for {SHOWCASE_ID}, "
           f"{len(meds)} medication records -> {a.out}/")
 
 

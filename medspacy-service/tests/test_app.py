@@ -153,6 +153,36 @@ def test_side_effects_and_response_with_context():
     assert fx("Previously had tardive dyskinesia on haloperidol.")[1] == [("side_effect", "Tardive dyskinesia", {"historical"})]
 
 
+def test_a_side_effect_said_to_have_settled_or_resolved_is_no_longer_present():
+    # finding_context in rules.json: for side effects only
+    assert fx("Since stopping olanzapine the sedation has settled.")[1][0] == ("side_effect", "Sedation", {"negated", "historical"})
+    assert fx("Akathisia has subsided since aripiprazole was lowered.")[1] == [("side_effect", "Akathisia", {"negated"})]
+    drugs, finds = fx("Sedation settled but the tremor persists on haloperidol.")
+    assert ("side_effect", "Sedation", {"negated"}) in finds and ("side_effect", "Tremor", set()) in finds
+    assert drugs == [("haloperidol", set())]
+    # never the drug, nor a response phrase
+    drugs, finds = fx("Remains on clozapine 400mg, settled.")
+    assert drugs == [("clozapine", set())] and finds == [("response", "GOOD", set())]
+    assert fx("Mental state settled on olanzapine.") == ([("olanzapine", set())], [("response", "GOOD", set())])
+    assert fx("Weight gain on olanzapine remains unresolved.")[1] == [("side_effect", "Weight gain", set())]
+
+
+def test_a_finding_going_away_does_not_negate_the_drug():
+    # medSpaCy's own "resolved" cues (not_for_drugs in rules.json)
+    drugs, finds = fx("The tremor resolved after haloperidol was reduced.")
+    assert drugs == [("haloperidol", set())] and finds == [("side_effect", "Tremor", {"negated"})]
+    drugs, finds = fx("Since stopping olanzapine the sedation has now resolved.")
+    assert drugs == [("olanzapine", {"historical"})] and finds[0] == ("side_effect", "Sedation", {"negated", "historical"})
+    assert fx("No haloperidol given.")[0] == [("haloperidol", {"negated"})]          # ordinary negation still applies
+
+
+def test_a_semicolon_ends_a_cue():
+    assert run("Since stopping olanzapine; clozapine started.") == \
+        [("olanzapine", "olanzapine", {"historical"}), ("clozapine", "clozapine", set())]
+    assert run("No aripiprazole; olanzapine continued.") == \
+        [("aripiprazole", "aripiprazole", {"negated"}), ("olanzapine", "olanzapine", set())]
+
+
 def test_a_side_effect_naming_a_drug_does_not_hide_the_drug():
     drugs, finds = fx("Lithium toxicity in 2019.")
     assert drugs == [("Lithium", {"historical"})] and finds == [("side_effect", "Lithium toxicity", {"historical"})]
@@ -176,6 +206,7 @@ def test_a_state_since_an_earlier_stop_is_historical():
     assert run("Relapsed after coming off olanzapine and needed a brief admission.") == \
         [("olanzapine", "olanzapine", {"historical"})]
     assert run("Olanzapine stopped today because of weight gain.") == [("Olanzapine", "olanzapine", set())]
+    assert run("Sedation persists despite stopping olanzapine.") == [("olanzapine", "olanzapine", {"historical"})]
 
 
 def test_a_request_to_try_and_a_drug_named_in_discussion_are_hypothetical():

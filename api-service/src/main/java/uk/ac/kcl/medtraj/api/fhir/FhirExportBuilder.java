@@ -51,7 +51,8 @@ import java.util.UUID;
  *   <li>episode → {@code MedicationStatement} (ongoing: active; stopped or switched: stopped; lapsed: completed),
  *       with the stop reason in {@code statusReason};</li>
  *   <li>side effect while on the drug → {@code AdverseEvent} with the episode as suspect entity; a side effect that
- *       resolved after the stop has {@code outcome} = resolved (a positive dechallenge, from existing R4 elements);</li>
+ *       resolved after the stop has {@code outcome} = resolved (a positive dechallenge), one that persisted after it
+ *       {@code outcome} = ongoing (a negative dechallenge), both from existing R4 elements;</li>
  *   <li>discontinuation symptoms → a new {@code AdverseEvent} with the stopped drug as suspect;</li>
  *   <li>treatment response → {@code Observation}; new effect, relapse and improvement after a stop →
  *       {@code Observation}; both {@code partOf} the episode's {@code MedicationStatement};</li>
@@ -162,13 +163,17 @@ public final class FhirExportBuilder {
             provenance.add(provenance(ms, evidence, notes, docs, subject));
             Reference msRef = new Reference("MedicationStatement/" + msId);
 
+            // dechallenge: a side effect that resolved (positive) or persisted (negative) after the stop
             Set<String> resolved = new LinkedHashSet<>();
+            Set<String> persisted = new LinkedHashSet<>();
             List<String[]> after = new ArrayList<>();
             for (String label : e.afterStop()) {
                 String[] kv = label.split(": ", 2);
                 if (kv[0].equals(AfterStopFinding.Kind.SIDE_EFFECT_RESOLVED.name()) && kv.length == 2) resolved.add(kv[1]);
+                else if (kv[0].equals(AfterStopFinding.Kind.SIDE_EFFECT_PERSISTED.name()) && kv.length == 2) persisted.add(kv[1]);
                 else after.add(kv);
             }
+            resolved.removeAll(persisted);                  // both reported: the later "still there" is kept
 
             int k = 0;
             for (String name : e.sideEffects()) {
@@ -176,18 +181,20 @@ public final class FhirExportBuilder {
                 List<MedicationObservation> ev = evidence.stream().filter(o -> o.sideEffects().contains(name)).toList();
                 AdverseEvent ae = adverseEvent(msId + "-ae-" + k, sideEffectConcept(name), subject, msRef, first(ev));
                 if (resolved.remove(name)) ae.setOutcome(outcome("resolved", "Resolved"));
+                else if (persisted.remove(name)) ae.setOutcome(outcome("ongoing", "Ongoing"));
                 findings.add(ae);
                 provenance.add(provenance(ae, ev, notes, docs, subject));
             }
-            // a side effect recorded only as resolving after the stop still had to happen on the drug
+            // a side effect recorded only as resolving or persisting after the stop still had to happen on the drug
             for (String name : resolved) {
                 k++;
-                String label = AfterStopFinding.Kind.SIDE_EFFECT_RESOLVED.name() + ": " + name;
-                List<MedicationObservation> ev = evidence.stream().filter(o -> o.afterStop().contains(label)).toList();
-                AdverseEvent ae = adverseEvent(msId + "-ae-" + k, sideEffectConcept(name), subject, msRef, null);
-                ae.setOutcome(outcome("resolved", "Resolved"));
-                findings.add(ae);
-                provenance.add(provenance(ae, ev, notes, docs, subject));
+                addDechallengeOnly(findings, provenance, msId + "-ae-" + k, name, AfterStopFinding.Kind.SIDE_EFFECT_RESOLVED,
+                        "resolved", "Resolved", evidence, notes, docs, subject, msRef);
+            }
+            for (String name : persisted) {
+                k++;
+                addDechallengeOnly(findings, provenance, msId + "-ae-" + k, name, AfterStopFinding.Kind.SIDE_EFFECT_PERSISTED,
+                        "ongoing", "Ongoing", evidence, notes, docs, subject, msRef);
             }
 
             int r = 0;
@@ -267,6 +274,19 @@ public final class FhirExportBuilder {
         ms.setEffective(period);
         for (String dose : new LinkedHashSet<>(e.doses())) ms.addDosage().setText(dose);
         return ms;
+    }
+
+    /** A side effect named only in a dechallenge ("the sedation has settled since stopping"): its AdverseEvent, with the outcome. */
+    private void addDechallengeOnly(List<Resource> findings, List<Provenance> provenance, String id, String name,
+                                    AfterStopFinding.Kind kind, String outcomeCode, String outcomeLabel,
+                                    List<MedicationObservation> evidence, Map<String, NoteRef> notes,
+                                    Map<String, DocumentReference> docs, Reference subject, Reference msRef) {
+        String label = kind.name() + ": " + name;
+        List<MedicationObservation> ev = evidence.stream().filter(o -> o.afterStop().contains(label)).toList();
+        AdverseEvent ae = adverseEvent(id, sideEffectConcept(name), subject, msRef, null);
+        ae.setOutcome(outcome(outcomeCode, outcomeLabel));
+        findings.add(ae);
+        provenance.add(provenance(ae, ev, notes, docs, subject));
     }
 
     private AdverseEvent adverseEvent(String id, CodeableConcept event, Reference subject, Reference suspect, LocalDate date) {

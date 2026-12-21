@@ -40,6 +40,7 @@ OUTCOME stop_reason:non_adherence
 OUTCOME stop_reason:patient_choice
 OUTCOME stop_reason:unknown
 OUTCOME after_stop:side_effect_resolved
+OUTCOME after_stop:side_effect_persisted
 OUTCOME after_stop:relapse
 OUTCOME after_stop:improvement
 OUTCOME after_stop:discontinuation_symptoms

@@ -119,6 +119,24 @@ class FhirExportBuilderTest {
     }
 
     @Test
+    void sideEffectThatPersistedAfterTheStopIsANegativeDechallenge() {
+        List<MedicationObservation> obs = new ArrayList<>(monthly("olanzapine", "2020-01-01", "2020-06-01"));
+        obs.add(note("olanzapine", "2020-03-02", MedicationAction.MENTION, Certainty.CURRENT, null, null,
+                List.of("Sedation"), "n1", List.of()));
+        obs.add(note("olanzapine", "2020-06-15", MedicationAction.STOP, Certainty.CURRENT, null, null, List.of(), "n2", List.of()));
+        obs.add(note("olanzapine", "2021-02-01", MedicationAction.STOP, Certainty.HISTORICAL, null, null, List.of("Sedation"), "n3",
+                List.of("SIDE_EFFECT_PERSISTED: Sedation", "SIDE_EFFECT_PERSISTED: Tremor")));
+        PatientTrajectory t = new TrajectoryBuilder(AnalyticsConfig.defaults()).build("SYN-9", obs, LocalDate.parse("2021-09-01"));
+        List<Resource> rs = new FhirExportBuilder(BASE, null, 1L, Instant.parse("2026-12-15T12:00:00Z")).patient(t, obs, Map.of());
+        Map<String, String> outcomes = new java.util.TreeMap<>();
+        for (AdverseEvent a : of(rs, AdverseEvent.class)) {
+            outcomes.put(a.getEvent().getCodingFirstRep().getCode(), a.getOutcome().getCodingFirstRep().getCode());
+        }
+        // sedation on the drug, still there after the stop; tremor named only as persisting
+        assertThat(outcomes).containsEntry("sedation", "ongoing").containsEntry("tremor", "ongoing");
+    }
+
+    @Test
     void sideEffectThatResolvedAfterTheStopIsAPositiveDechallenge() {
         List<Resource> rs = build(MappedCsvTest.snapshotForOthers());
         AdverseEvent sedation = of(rs, AdverseEvent.class).stream()

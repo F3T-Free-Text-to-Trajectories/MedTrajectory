@@ -28,7 +28,7 @@ standards are covered in Appendix A.
 | Response | `ResponseCategory` enum: GOOD, PARTIAL, NONE, WORSENING | enum name |
 | Stop reason | `DiscontinuationReason` enum: ADVERSE_EFFECT, INEFFECTIVE, NON_ADHERENCE, PATIENT_CHOICE, UNKNOWN | enum name |
 | Certainty, action, adherence | `Certainty`, `MedicationAction`, `Adherence` enums | enum name |
-| After a stop | `AfterStopFinding.Kind`: SIDE_EFFECT_RESOLVED, RELAPSE, IMPROVEMENT, DISCONTINUATION_SYMPTOMS, NEW_EFFECT | enum name |
+| After a stop | `AfterStopFinding.Kind`: SIDE_EFFECT_RESOLVED, SIDE_EFFECT_PERSISTED, RELAPSE, IMPROVEMENT, DISCONTINUATION_SYMPTOMS, NEW_EFFECT | enum name |
 
 These are the dictionary's sources: its side-effect and outcome concepts are generated from the lexicon and the
 enums, and its medication concepts mirror the medication list.
@@ -173,16 +173,18 @@ Handling of `after_stop` values (agreed 15 December 2026):
 | `after_stop` value | Proposed resource | Proposed coding |
 |---|---|---|
 | `SIDE_EFFECT_RESOLVED` | the side effect's `AdverseEvent` (created if the side effect was recorded only as resolving) | a positive dechallenge, expressed with existing R4 elements (below) |
+| `SIDE_EFFECT_PERSISTED` | the side effect's `AdverseEvent` (created if the side effect was recorded only as persisting) | a negative dechallenge: `outcome` = `ongoing` (below) |
 | `DISCONTINUATION_SYMPTOMS` | new `AdverseEvent` | suspect entity = the stopped drug; event = the named effect, or `after_stop:discontinuation_symptoms` |
 | `NEW_EFFECT` | `Observation` | linked to the stopped episode (`partOf` → its `MedicationStatement`), but not an `AdverseEvent` with the drug as suspect, because it began after the stop; the effect is named in a note on the Observation |
 | `RELAPSE`, `IMPROVEMENT` | `Observation` | linked to the stopped episode (`partOf` → its `MedicationStatement`) |
 
-R4 has no dechallenge element, so a positive dechallenge is expressed by combining existing ones, much as E2B
+R4 has no dechallenge element, so a dechallenge is expressed by combining existing ones, much as E2B
 reporting combines the action taken with the drug and the reaction outcome:
 
 | What is said | Where it goes |
 |---|---|
-| the reaction went away | `AdverseEvent.outcome` = `resolved` |
+| the reaction went away (positive) | `AdverseEvent.outcome` = `resolved` |
+| the reaction continued (negative) | `AdverseEvent.outcome` = `ongoing` |
 | the drug suspected | `AdverseEvent.suspectEntity.instance` → the episode's `MedicationStatement` |
 | the drug was stopped | that `MedicationStatement.status` = `stopped`, with `effectivePeriod.end` = the stop date |
 | it was stopped because of this reaction | `MedicationStatement.statusReason` coded `stop_reason:adverse_effect`; the link to this reaction is the `AdverseEvent`'s suspect entity (R4's `reasonReference` means why a drug was taken, so it is not used) |

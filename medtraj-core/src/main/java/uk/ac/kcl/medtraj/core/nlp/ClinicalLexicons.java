@@ -102,8 +102,9 @@ public final class ClinicalLexicons {
                     "(?:has|have|had) (?:previously |also )?(?:tried|trialled|had (?:a )?trials? of)",
                     "(?:treatment|medication|drug) history",
                     // what followed an earlier stop of unknown date ("weight gain since stopping olanzapine", "relapsed
-                    // after coming off olanzapine"): not a stop on the note's date, and no exposure
-                    "(?:since|after) (?:stopping|stopped|discontinuing|discontinued|ceasing|ceased|coming off|came off)");
+                    // after coming off olanzapine", "sedation persists despite stopping olanzapine"): not a stop on the
+                    // note's date, and no exposure
+                    "(?:since|after|despite) (?:stopping|stopped|discontinuing|discontinued|ceasing|ceased|coming off|came off)");
 
     /**
      * A time frame a month or more in the past ("at the end of last year she reduced her citalopram", "in 2019 he

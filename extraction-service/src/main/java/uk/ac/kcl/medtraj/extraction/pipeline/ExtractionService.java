@@ -21,6 +21,8 @@ import uk.ac.kcl.medtraj.core.nlp.AllergySections;
 import uk.ac.kcl.medtraj.core.model.ClinicalNote;
 import uk.ac.kcl.medtraj.core.nlp.MedicationHistory;
 import uk.ac.kcl.medtraj.core.nlp.PostStopEffects;
+import uk.ac.kcl.medtraj.core.nlp.PrescribingReasons;
+import uk.ac.kcl.medtraj.core.nlp.SideEffectStates;
 import uk.ac.kcl.medtraj.core.nlp.RequestedChanges;
 import uk.ac.kcl.medtraj.core.nlp.NoteText;
 import uk.ac.kcl.medtraj.core.nlp.ConceptMatcher;
@@ -127,6 +129,8 @@ public class ExtractionService {
         mentions = MedicationHistory.labelHistory(mentions, text, note.date());   // dated history lines: historical
         mentions = AllergySections.labelAllergies(mentions, text);                // allergy entries: historical
         mentions = RequestedChanges.apply(mentions, text);                        // asked to stop: current, no stop
+        mentions = SideEffectStates.apply(mentions, text, vocabulary);           // "the sedation has settled": no response
+        mentions = PrescribingReasons.apply(mentions, text);                      // "started for weight gain": the reason
         mentions = PostStopEffects.apply(mentions, text);                         // what followed a stop: recorded apart
         mentions = NoteText.restore(mentions, text, note.text());
         // Text copied from the patient's older notes (or an older document pasted in) is not current at this date.

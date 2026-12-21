@@ -1,5 +1,5 @@
 {
- "_comment": "Added to medSpaCy's default ConText and section rules, using the same cues as the rule-based extractor (ClinicalLexicons.java). Categories: NEGATED_EXISTENCE, HYPOTHETICAL, HISTORICAL, FAMILY, POSSIBLE_EXISTENCE. Directions: FORWARD (modifies what follows), BACKWARD, BIDIRECTIONAL, TERMINATE (ends other cues' scope), PSEUDO (matches but modifies nothing: stops a longer phrase such as 'no improvement on X' being read as negation). max_scope limits how many tokens a cue reaches. Mount your own copy with MEDSPACY_RULES=/path/rules.json. A family cue does not mark a mention as family when the relative is speaking or present (followed by a word in family_speaking_verbs, or preceded by one in family_accompanying_words). current_anchor: a present-tense phrase up to 40 characters before a medication, in the same clause, keeps it current (not historical) unless a history_between word sits between them. Time frames a month or more in the past (last year, N months/years ago, in 2019) make every medication in the sentence historical, up to a terminating word such as 'but'; more recent ones (2 weeks ago) do not. 'Since stopping X', 'after coming off X' and the like describe what followed an earlier stop of unknown date: X is historical (no exposure, and no stop on the note's date). A request to try or start a drug ('requesting to ... try Y') and a drug named for comparison or discussion ('a side effect also associated with clozapine', 'associated with X', 'unlike X', 'similar to X') are hypothetical. A request to stop or reduce a drug leaves it current: MedTrajectory changes its action to a mention after extraction.",
+ "_comment": "Added to medSpaCy's default ConText and section rules, using the same cues as the rule-based extractor (ClinicalLexicons.java). Categories: NEGATED_EXISTENCE, HYPOTHETICAL, HISTORICAL, FAMILY, POSSIBLE_EXISTENCE. Directions: FORWARD (modifies what follows), BACKWARD, BIDIRECTIONAL, TERMINATE (ends other cues' scope), PSEUDO (matches but modifies nothing: stops a longer phrase such as 'no improvement on X' being read as negation). max_scope limits how many tokens a cue reaches. Mount your own copy with MEDSPACY_RULES=/path/rules.json. A family cue does not mark a mention as family when the relative is speaking or present (followed by a word in family_speaking_verbs, or preceded by one in family_accompanying_words). current_anchor: a present-tense phrase up to 40 characters before a medication, in the same clause, keeps it current (not historical) unless a history_between word sits between them. Time frames a month or more in the past (last year, N months/years ago, in 2019) make every medication in the sentence historical, up to a terminating word such as 'but'; more recent ones (2 weeks ago) do not. 'Since stopping X', 'after coming off X' and the like describe what followed an earlier stop of unknown date: X is historical (no exposure, and no stop on the note's date). A request to try or start a drug ('requesting to ... try Y') and a drug named for comparison or discussion ('a side effect also associated with clozapine', 'associated with X', 'unlike X', 'similar to X') are hypothetical. A request to stop or reduce a drug leaves it current: MedTrajectory changes its action to a mention after extraction. finding_context: extra cues for the side-effect pass only (never the medication pass, and only for side effects, not response phrases): 'the sedation has settled', 'tremor resolved', 'akathisia subsided' mean the side effect is no longer present. BACKWARD with max_scope 3, like the rule-based extractor's cues after a term. not_for_drugs: medSpaCy's own cues that describe a finding going away ('resolved', 'now resolved', 'no longer present'); in the medication pass they must not mark a drug as not taken ('the tremor resolved after haloperidol was reduced'), so they skip drugs there. A semicolon ends every cue's reach, as in the rule-based extractor: 'since stopping olanzapine; metformin started' leaves metformin current, and 'no haloperidol; olanzapine continued' leaves olanzapine taken.",
  "context": [
   {
    "literal": "lack of response",
@@ -1206,7 +1206,8 @@
      "LOWER": {
       "IN": [
        "since",
-       "after"
+       "after",
+       "despite"
       ]
      }
     },
@@ -1234,7 +1235,8 @@
      "LOWER": {
       "IN": [
        "since",
-       "after"
+       "after",
+       "despite"
       ]
      }
     },
@@ -1250,7 +1252,37 @@
      "LOWER": "off"
     }
    ]
+  },
+  {
+   "literal": ";",
+   "category": "TERMINATE",
+   "direction": "TERMINATE"
   }
+ ],
+ "finding_context": [
+  {
+   "literal": "settled",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "BACKWARD",
+   "max_scope": 3
+  },
+  {
+   "literal": "resolved",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "BACKWARD",
+   "max_scope": 3
+  },
+  {
+   "literal": "subsided",
+   "category": "NEGATED_EXISTENCE",
+   "direction": "BACKWARD",
+   "max_scope": 3
+  }
+ ],
+ "not_for_drugs": [
+  "resolved",
+  "now resolved",
+  "no longer present"
  ],
  "sections": [
   {

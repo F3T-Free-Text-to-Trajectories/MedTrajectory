@@ -200,6 +200,12 @@ def other_descriptor(span_text):
 def build_findings_pipeline(vocab: Vocabulary):
     """Side effects and response phrases, matched in their own pass so that "lithium toxicity" never hides the drug."""
     nlp = base_pipeline()
+    # cues that apply to side effects only ("the sedation has settled"): never to drugs, which this pass does not match,
+    # nor to response phrases
+    nlp.get_pipe("medspacy_context").add([
+        ConTextRule(r["literal"], r["category"], direction=r.get("direction", "FORWARD"), pattern=r.get("pattern"),
+                    max_scope=r.get("max_scope"), allowed_types={"SIDE_EFFECT"})
+        for r in RULES.get("finding_context", [])])
     rules = []
     for kind, label in (("side_effects", "SIDE_EFFECT"), ("responses", "RESPONSE")):
         for e in getattr(vocab, kind):
@@ -223,6 +229,11 @@ def build_pipeline(concepts: List[Concept]):
                 seen.add(key)
                 targets.append(TargetRule(term, "DRUG", attributes={"concept_id": c.id}))
     nlp.get_pipe("medspacy_target_matcher").add(targets)
+    # medSpaCy's cues for a finding going away ("the tremor resolved after haloperidol was reduced") never negate a drug
+    not_for_drugs = {x.lower() for x in RULES.get("not_for_drugs", [])}
+    for rule in nlp.get_pipe("medspacy_context").rules:
+        if rule.literal.lower() in not_for_drugs:
+            rule.excluded_types = set(rule.excluded_types or ()) | {"DRUG"}
     return nlp
 
 

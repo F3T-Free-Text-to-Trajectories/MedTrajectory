@@ -60,6 +60,7 @@ export default function Timeline({ trajectory, onOpenDocument, selectedDocId, se
             <span key={k}><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill={r.color} /></svg>{r.short}</span>
           ))}
           <span><svg width="12" height="12"><path d="M6 1 L11 10 L1 10 Z" fill="#6250d6" /></svg>Side effect</span>
+          <span><svg width="12" height="12"><path d="M6 1.8 L10.6 9.6 L1.4 9.6 Z" fill="#fff" stroke="#6250d6" strokeWidth="1.5" /></svg>Side effect resolved after stop</span>
           <span><svg width="6" height="12"><line x1="3" y1="1" x2="3" y2="11" stroke="#52514e" strokeWidth="2" /></svg>Prescription record</span>
           <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#8a8984" strokeWidth="1.5" strokeDasharray="2 2" /></svg>Historical / planned / declined</span>
           {model.patternTypes.length > 0 && <span className="legend-group">Treatment events:</span>}
@@ -195,8 +196,15 @@ export default function Timeline({ trajectory, onOpenDocument, selectedDocId, se
                       <g key={`n${j}`} className="tl-hit" onMouseMove={ev => show(ev, <ObsTip o={o} />)}
                          onClick={() => onOpenDocument && onOpenDocument(o.docId, o.mentionStart)}>
                         <circle cx={ox} cy={cy} r={10} fill="transparent" />
-                        {o.sideEffects.length > 0 &&
+                        {/* a side effect present (filled), including one that persisted after a stop (negative
+                            dechallenge); one that resolved after a stop (positive dechallenge) is hollow */}
+                        {presentSideEffects(o).length > 0 &&
                           <path d={`M${ox} ${cy - 19} L${ox + 5} ${cy - 11} L${ox - 5} ${cy - 11} Z`} fill="#6250d6" />}
+                        {resolvedAfterStop(o).length > 0 && (() => {
+                          const dx = presentSideEffects(o).length > 0 ? 12 : 0
+                          return <path d={`M${ox + dx} ${cy - 18.2} L${ox + dx + 4.6} ${cy - 11.4} L${ox + dx - 4.6} ${cy - 11.4} Z`}
+                                       fill="#fff" stroke="#6250d6" strokeWidth="1.5" />
+                        })()}
                         {current ? (
                           <circle cx={ox} cy={cy} r={5} fill={fill} stroke={o.response ? '#fcfcfb' : color}
                                   strokeWidth={2} />
@@ -246,8 +254,17 @@ function EpisodeTip({ e }) {
 
 // what notes recorded after a drug was stopped, in words ("RELAPSE", "NEW_EFFECT: Weight gain")
 const AFTER_STOP = {
-  SIDE_EFFECT_RESOLVED: 'resolved', RELAPSE: 'relapse', IMPROVEMENT: 'improved',
-  DISCONTINUATION_SYMPTOMS: 'withdrawal symptoms', NEW_EFFECT: 'new',
+  SIDE_EFFECT_RESOLVED: 'resolved: positive dechallenge', SIDE_EFFECT_PERSISTED: 'persisted: negative dechallenge',
+  RELAPSE: 'relapse', IMPROVEMENT: 'improved', DISCONTINUATION_SYMPTOMS: 'withdrawal symptoms', NEW_EFFECT: 'new',
+}
+/** Side effects a note says resolved after the drug was stopped (drawn as a hollow triangle). */
+function resolvedAfterStop(o) {
+  return (o.afterStop || []).filter(x => x.startsWith('SIDE_EFFECT_RESOLVED: ')).map(x => x.slice('SIDE_EFFECT_RESOLVED: '.length))
+}
+/** Side effects present at the mention (filled triangle): not those it says resolved after a stop ("has eased"). */
+function presentSideEffects(o) {
+  const resolved = resolvedAfterStop(o)
+  return (o.sideEffects || []).filter(name => !resolved.includes(name))
 }
 function afterStopText(items) {
   return (items || []).map(x => {

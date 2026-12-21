@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class PostStopEffectsTest {
@@ -51,6 +52,31 @@ class PostStopEffectsTest {
         MedicationMention settled = only("Since stopping olanzapine the sedation has settled.");
         assertEquals(List.of("SIDE_EFFECT_RESOLVED: Sedation"), after(settled));
         assertNull(settled.response());                     // the effect eased: not a response, nor an improvement
+    }
+
+    @Test
+    void aSideEffectThatContinuedIsANegativeDechallengeKeptAsPresent() {
+        for (String text : List.of("Since stopping olanzapine the sedation has continued.",
+                "Still sedated since stopping olanzapine.",
+                "Sedation persists despite stopping olanzapine.",
+                "Since stopping olanzapine the sedation has not resolved.",
+                "Since stopping olanzapine the sedation hasn't settled.")) {
+            MedicationMention m = only(text);
+            assertEquals(List.of("SIDE_EFFECT_PERSISTED: Sedation"), after(m), text);
+            assertEquals(List.of("Sedation"), effects(m), text);
+            assertEquals(uk.ac.kcl.medtraj.core.model.Certainty.HISTORICAL, m.certainty(), text);   // an earlier stop
+            assertNotEquals(uk.ac.kcl.medtraj.core.model.DiscontinuationReason.ADVERSE_EFFECT, m.discontinuationReason(), text);
+        }
+    }
+
+    @Test
+    void eachSideEffectIsReadInItsOwnClause() {
+        MedicationMention m = only("Since stopping haloperidol the sedation persists but the tremor resolved.");
+        assertEquals(List.of("SIDE_EFFECT_PERSISTED: Sedation", "SIDE_EFFECT_RESOLVED: Tremor"), after(m));
+        // a resolving side effect is a positive dechallenge however it is worded, and gives no stop reason either
+        MedicationMention eased = only("Since stopping olanzapine the sedation has eased.");
+        assertEquals(List.of("SIDE_EFFECT_RESOLVED: Sedation"), after(eased));
+        assertNotEquals(uk.ac.kcl.medtraj.core.model.DiscontinuationReason.ADVERSE_EFFECT, eased.discontinuationReason());
     }
 
     @Test
