@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router'
 import { useApi } from '../hooks'
 import { Card, ErrorBox, Pager, Spinner } from '../components/ui'
 import { fmtDate } from '../format'

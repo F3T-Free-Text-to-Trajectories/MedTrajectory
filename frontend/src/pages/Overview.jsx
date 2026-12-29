@@ -1,4 +1,4 @@
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router'
 import { useApi } from '../hooks'
 import { BarList, Card, Empty, ErrorBox, Spinner, Stat, Swatch } from '../components/ui'
 import { CLASS_COLORS, PATTERN, RESPONSE, classColor, classLabel, countValue, fmtCount, fmtDateTime, fmtDays } from '../format'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router'
 import { useApi } from '../hooks'
 import { Badge, Card, ErrorBox, Pager, Spinner } from '../components/ui'
 import { fmtDate } from '../format'

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useApi } from '../hooks'

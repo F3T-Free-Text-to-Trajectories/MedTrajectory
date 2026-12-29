@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useOutletContext } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router'
 import { useApi } from '../hooks'
 import { Card, Empty, ErrorBox, Pager, Spinner } from '../components/ui'
 import { can } from './ProjectShell'

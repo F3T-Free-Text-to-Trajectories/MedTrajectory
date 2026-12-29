@@ -1,4 +1,4 @@
-import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router'
 import { useApi } from '../hooks'
 import { LinkedNote } from '../components/HighlightedText'
 import { Badge, Card, ErrorBox, Spinner, Swatch } from '../components/ui'

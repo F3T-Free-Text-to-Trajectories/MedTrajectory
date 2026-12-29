@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useOutletContext } from 'react-router'
 import { api } from '../api'
 import { useApi } from '../hooks'
 import { Card, ErrorBox, Spinner, Swatch } from '../components/ui'

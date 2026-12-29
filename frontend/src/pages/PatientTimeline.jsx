@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router'
 import { download } from '../api'
 import { useApi } from '../hooks'
 import { useDictionaryFeatures } from './Dictionary'
